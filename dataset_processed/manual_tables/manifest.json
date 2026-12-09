@@ -98,11 +98,29 @@
    "Phụ lục 2"
   ],
   "331_2024_danh_gia_ren_luyen": [
+   "Điều 4",
    "Phụ lục 1",
    "Phụ lục 2"
   ],
   "1089_2026_mien_giam_hoc_phi": [
-   "Phụ lục H"
+   "Phụ lục II"
   ]
+ },
+ "sua_doi_boi": {
+  "331_2024_danh_gia_ren_luyen": [
+   {
+    "articles": [
+     "Điều 4",
+     "Phụ lục 1",
+     "Phụ lục 2"
+    ],
+    "by": "543/QĐ-ĐHĐL",
+    "by_doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+    "can_cu": "543 Điều 1: điều chỉnh, bổ sung các tiêu chí đánh giá và khung điểm của Quy định ban hành kèm 331/QĐ-ĐHĐL (chi tiết ở Phụ lục 1 - phiếu đánh giá, Phụ lục 2 - hướng dẫn chấm của 543); 543 Điều 2: áp dụng từ học kỳ 2 năm học 2025-2026. Ở 331, tiêu chí và khung điểm nằm ở Điều 4, Phụ lục 1 (phiếu), Phụ lục 2 (hướng dẫn chấm)."
+   }
+  ]
+ },
+ "khong_tim_kiem_mac_dinh": {
+  "1030_2024_thi_dua_khen_thuong": "Đối tượng là viên chức, người lao động; khen thưởng sinh viên nằm ở Chương IV của 1314/QĐ-ĐHĐL. Vẫn được index, chỉ loại khỏi tìm kiếm mặc định."
  }
 }
