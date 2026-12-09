@@ -5,7 +5,7 @@
    "doc_id": "1018_2026_hoc_bong",
    "start_re": "^Điều 6\\.",
    "start_inclusive": false,
-   "end_re": "^Trong đó:",
+   "end_re": "^Điều 7\\.",
    "blocks": [
     {
      "kind": "inline",
@@ -79,8 +79,8 @@
  },
  "strip_re": {
   "2022_2026_quy_trinh_ky_luat": [
-   "^\\s*(Mã hiệu|Lần ban hành|Ngày hiệu lực)\\s*:",
-   "^\\s*Trang\\s*:\\s*\\d+\\s*/\\s*\\d+",
+   "(Mã hiệu|Lần ban hành|Ngày hiệu lực)\\s*:",
+   "Trang\\s*:\\s*\\d+\\s*/\\s*\\d+",
    "HỆ THỐNG QUẢN LÝ CHẤT LƯỢNG",
    "ISO 21001"
   ]
@@ -100,10 +100,17 @@
   "331_2024_danh_gia_ren_luyen": [
    "Điều 4",
    "Phụ lục 1",
-   "Phụ lục 2"
+   "Phụ lục 2",
+   "Điều 8"
   ],
   "1089_2026_mien_giam_hoc_phi": [
    "Phụ lục II"
+  ],
+  "1835_2024_quy_che_dao_tao": [
+   "Điều 7",
+   "Điều 20",
+   "Điều 23",
+   "Điều 24"
   ]
  },
  "sua_doi_boi": {

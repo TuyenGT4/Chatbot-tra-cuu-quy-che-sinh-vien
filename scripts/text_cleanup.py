@@ -78,6 +78,10 @@ def is_junk_line(line: str) -> bool:
         return True
     if "|" in t or len(t) > _MAX_JUNK_LEN:      # dòng bảng (kể cả bảng OCR nhiễu) luôn giữ
         return False
+    # >= 2 từ tiếng Việt có nghĩa (>=2 chữ cái) -> không phải rác (vd. 'định này./ #')
+    words = re.findall(r"[A-Za-zÀ-ỹĐđ]{2,}", t)
+    if sum(1 for w in words if sum(c.lower() in _VIET_LOWER or c in "Đð" for c in w) >= 2) >= 2:
+        return False
     if _ROMAN_RE.match(t):
         return False
     if re.fullmatch(r"[xX]{3,}", t):
@@ -93,26 +97,34 @@ def is_junk_line(line: str) -> bool:
     return noise >= 1 and (real < _MIN_REAL_LETTERS or noise / len(t) >= _MAX_NOISE_RATIO)
 
 
-_LONG_TOKEN_RE = re.compile(r"\S{%d,}" % 25)
+_LONG_TOKEN_RE = re.compile(r"\S{25,}")
+_DOT_LEADER_RE = re.compile(r"[.…]{4,}\S*")   # dòng chấm điền mẫu (+ rác OCR dính đuôi)
+_CODE_RE = re.compile(r"[/@]|www\.|\d{1,4}/\d{2,4}")  # URL / số hiệu văn bản / thông tư: KHÔNG gom
 FORM_BLANK = ".........."
 
 
 def collapse_garbage_tokens(line: str) -> tuple[str, int]:
-    """Chuỗi liền >= 25 ký tự (thường là dòng chấm điền mẫu bị OCR thành rác) -> '..........'.
+    """Gom rác do OCR về '..........', nhưng GIỮ nhãn trường và số hiệu văn bản.
 
-    Âm tiết tiếng Việt ngắn nên không có từ thật dài như vậy; giữ nguyên URL / email.
+    1) Dòng chấm điền (>= 4 dấu chấm + rác dính đuôi) -> '..........', giữ nhãn đứng trước
+       (vd. 'Số CCCD:.......' -> 'Số CCCD:..........').
+    2) Token liền >= 25 ký tự KHÔNG phải URL / email / số hiệu (không chứa '/','@','www.',
+       dạng '01/2006') mới coi là rác (âm tiết tiếng Việt ngắn, không dài như vậy).
     """
-    replaced = 0
+    n = 0
+
+    line, c1 = _DOT_LEADER_RE.subn(FORM_BLANK, line)
+    n += c1
 
     def _sub(m: re.Match) -> str:
-        nonlocal replaced
+        nonlocal n
         tok = m.group(0)
-        if "http" in tok or "@" in tok or "www." in tok:
+        if "http" in tok or FORM_BLANK in tok or _CODE_RE.search(tok):
             return tok
-        replaced += 1
+        n += 1
         return FORM_BLANK
 
-    return _LONG_TOKEN_RE.sub(_sub, line), replaced
+    return _LONG_TOKEN_RE.sub(_sub, line), n
 
 
 def is_title_continuation(title: str, next_line: str) -> bool:
@@ -196,7 +208,7 @@ def _table_header(units: list) -> list:
 
 
 _CLAUSE_START_RE = re.compile(r"^(\d+(\.\d+)*[\.\)]\s|[a-zđ][\)\.]\s|[-–•*+]\s|\|)")
-_MIN_FILL = 0.5          # chỉ lùi điểm cắt về đầu khoản/điểm nếu nhóm trước vẫn đầy >= 50% budget
+_MIN_FILL = 0.0          # luôn ưu tiên điểm cắt sạch (không đứt câu) gần nhất, kể cả nhóm trước còn ngắn
 MIN_TAIL_CHARS = 150     # nhóm cuối ngắn hơn mức này: mượn dòng từ nhóm trước
 
 
@@ -207,6 +219,54 @@ def is_clean_break(prev_text: str, next_text: str) -> bool:
 
 def _real_chars(group: list) -> int:
     return sum(len(u[0]) for u in group if u[1] is not None)
+
+
+# Ranh giới câu/mệnh đề: sau . ; : ! ? rồi khoảng trắng (cho cả câu xuống dòng cứng do OCR)
+_SENT_SPLIT_RE = re.compile(r"(?<=[.;:!?])\s+(?=\S)")
+
+
+def reflow_lines(units: list) -> list:
+    """Nối các dòng prose bị OCR ngắt cứng giữa câu (prev không kết thúc câu và next không mở khoản/điểm/bảng).
+
+    Trả về dòng logic trọn câu/mệnh đề; offset trỏ [đầu dòng đầu, cuối dòng cuối] trong clean_text.
+    Không nối qua dòng bảng, dòng mở đầu khoản/điểm, hay header bảng lặp (offset None).
+    """
+    out = []
+    for u in units:
+        txt, start, end = u[0], u[1], u[2]
+        if (out and start is not None and out[-1][1] is not None
+                and not _is_table_line(out[-1][0]) and not _is_table_line(txt)
+                and not is_clean_break(out[-1][0], txt)):
+            p = out[-1]
+            out[-1] = (p[0].rstrip() + " " + txt.lstrip(), p[1], end)
+        else:
+            out.append(u)
+    return out
+
+
+def presplit_sentences(units: list) -> list:
+    """Tách mỗi dòng dài (không phải dòng bảng) thành các câu, giữ đúng offset ký tự.
+
+    Giúp bộ tách theo token cắt ở cuối câu thay vì giữa câu khi OCR ngắt dòng cứng.
+    Offset vẫn trỏ vào clean_text; chỉ chèn '\\n' ở ranh giới câu khi ghép lại body.
+    """
+    out = []
+    for u in units:
+        txt, start, end = u[0], u[1], u[2]
+        if start is None or _is_table_line(txt) or len(txt) < 60:
+            out.append(u)
+            continue
+        cuts = [m.start() for m in _SENT_SPLIT_RE.finditer(txt)]
+        if not cuts:
+            out.append(u)
+            continue
+        prev = 0
+        for c in cuts + [len(txt)]:
+            piece = txt[prev:c]
+            if piece.strip():
+                out.append((piece, start + prev, start + c))
+            prev = c
+    return out
 
 
 def split_units_by_tokens(units: list, header: str, count_tokens: Callable[[str], int], budget: int) -> list:
@@ -222,6 +282,7 @@ def split_units_by_tokens(units: list, header: str, count_tokens: Callable[[str]
 
     if size(units) <= budget:
         return [units]
+    units = presplit_sentences(reflow_lines(units))   # gỡ ngắt dòng cứng rồi cắt theo câu
     tbl_hdr = _table_header(units)
     repeat = [(u[0], None, None) for u in tbl_hdr]
 

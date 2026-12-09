@@ -30,6 +30,12 @@ trường Đại học Điện lực.
 Điều 3. Trưởng Phòng Quản lý Đào tạo, Giám đốc Trung tâm Đào tạo
 thường xuyên, Trưởng các đơn vị và cá nhân có liên quan chịu trách nhiệm thi
 hành Quyết định này././Ð_
+BỘ CÔNG THƯƠNG CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC Độc lập - Tự do - Hạnh phúc
+QUY CHÉ
+Đào tạo trình độ đại học của Trường Đại học Điện lực
+(Ban hành kèm theo Quyết định sIš3⁄QĐ-ĐHĐDL ngày)2tháng 40 năm 2024
+của Hiệu trưởng Trường Đại học Điện lực)
 Chương I
 QUY ĐỊNH CHUNG
 Điều 1. Phạm vi điều chỉnh và đối tượng áp dụng
@@ -176,7 +182,7 @@ TCHP¡: số tín chỉ học phí của học phần thứ ¡ trong trong học
 MHP¡: mức học phí một tín chỉ của học phần thứ ¡ (có thể được điều
 chỉnh theo lộ trình tăng học phí của Trường).
 c) Học phí của các học phần sinh viên đã đăng ký được thể hiện trên cổng
-thông tin điện tử sizvien.epu.eđu.vn khi sinh viên đăng nhập bằng tài khoản cá
+thông tin điện tử sinhvien.epu.edu.vn khi sinh viên đăng nhập bằng tài khoản cá
 nhân. Sinh viên có trách nhiệm đóng học phí đầy đủ và đúng thời hạn quy định
 của Trường, tuân thủ các thời hạn quy định cho mỗi học kỳ.
 d) Trường sẽ chi trả kinh phí miễn, giảm học phí theo hình thức hoàn trả
@@ -208,7 +214,7 @@ mục đích tạo điều kiện cho sinh viên sinh hoạt đoàn thể; có v
 quản lý đào tạo tham mưu trình Hiệu trưởng ra quyết định phân công trên cơ sở
 đề xuất của các khoa quản lý chương trình đào tạo; được mã hóa theo quy định
 của Trường; sĩ số lớp danh nghĩa chỉ biến động trong trường hợp có tiếp nhận sinh
-viên chuyền trường, chuyên ngành/chuyên ngành, sinh viên trong lớp danh nghĩa
+viên chuyền trường, chuyền ngành/chuyên ngành, sinh viên trong lớp danh nghĩa
 bao gồm các trạng thái đang học, thôi học, bảo lưu, đã tốt nghiệp...; Hiệu trưởng
 quy định cụ thể các trạng thái khác của sinh viên (nếu có).
 2. Lớp học phân: là lớp học được tổ chức theo từng học phần dựa vào khối
@@ -301,27 +307,27 @@ Tiết | Giờbắt | Giờkết | Thời | Thờigian | S1 Hết
 "- học đầu thúc gian học nghỉ ghi trong
 ° L 'TKB
 BUỔI SÁNG. Ỷ
-1 | Tiết] 7:00 7:50 50 phút | 05phút |1.................
-2 | Tiết2 7:55 8:45 50 phút | 05phút |2..............
-3 | Tiết3 8:50 9:40 50 phút | 10phút |.3............
-4 | Tiết4 9:50 10:40 50 phút | 05phút |..4.............
+1 | Tiết] 7:00 7:50 50 phút | 05phút |1..........
+2 | Tiết2 7:55 8:45 50 phút | 05phút |2..........
+3 | Tiết3 8:50 9:40 50 phút | 10phút |.3..........
+4 | Tiết4 9:50 10:40 50 phút | 05phút |..4..........
 5 | Tiết5 10:45 11:35 50 phút | .
 a3... BUỔI CHIẾU - : .:
-6 | Tiết6 12:30 13:20 50 phút | 05phút |.... Ố...........
-7 | Tiết7 13:25 14:15 50 phút | 05phút |..... 7..........
+6 | Tiết6 12:30 13:20 50 phút | 05phút |.......... Ố..........
+7 | Tiết7 13:25 14:15 50 phút | 05phút |.......... 7..........
 “7.2,
 NN Sẽ
 Tiết | Giờbắt | Giờkết | Thời | Thờigian | STT Đểi
 +4 học đầu thúc gian học nghỉ chủ trong
 ° ° 'TKB
-8 | Tiết8§ 14:20 15:10 50 phút | 10phút |....... §.........
-9 | Tiết9 15:20 16:10 50 phút | 05phút |....... 9........
+8 | Tiết8§ 14:20 15:10 50 phút | 10phút |.......... §..........
+9 | Tiết9 15:20 16:10 50 phút | 05phút |.......... 9..........
 10 | Tiết 10 16:15 17:05 50 phút a1
 .. VRUIETIGOEESTSG TRE
-11 | Tiết l1 17:30 18:20 50 phút | 05phút |......... 1......
-12 | Tiết12 | 18:25 19:15 50 phút | 05phút |........... 2...
-13 | Tiết 13 19:20 20:10 50 phút | 05phút |........... 3...
-14 | Tiết l4 20:15 21:05 50 phút | ]|:........ 4....
+11 | Tiết l1 17:30 18:20 50 phút | 05phút |.......... 1..........
+12 | Tiết12 | 18:25 19:15 50 phút | 05phút |.......... 2...
+13 | Tiết 13 19:20 20:10 50 phút | 05phút |.......... 3...
+14 | Tiết l4 20:15 21:05 50 phút | ]|:.......... 4..........
 c) Thời gian tổ chức những hoạt động đặc thù của chương trình đào tạo được
 thực hiện theo qu#*định cụ thể của Trường hoặc do đơn vị quản lý chương trình
 đào tạo và đơn vị quản lý đào tạo đề xuất được Hiệu trưởng chấp thuận.
@@ -368,7 +374,7 @@ dịch vụ chung của Trường.
 Hàng năm, Trường tổ chức tuyên sinh liên thông đại học dành cho sinh viên
 đã có văn bằng đại học hoặc có bằng tốt nghiệp cao đẳng, trung cấp. Chỉ tiêu tuyên
 sinh liên thông được xác định theo quy định hiện hành của Bộ giáo dục và Đào
-tạo. Hội đồng tuyển sinh căn cứ vào tình hình thức tế ban hành các thông báo
+tạo. Hội đồng tuyển sinh căn cứ vào tình hình thực tế ban hành các thông báo
 tuyển sinh và hướng dẫn cần thiết cho mỗi đợt tuyển sinh.
 Sinh viên liên thông sau khi trúng tuyên, nhập học theo loại hình đào tạo nào
 sẽ được chọn hình thức theo học cùng lớp văn bằng thứ nhất hoặc theo lớp riêng
@@ -614,7 +620,7 @@ b) Kế hoạch đào tạo chi tiết cho từng học kỳ: có tính chất b
 trong toàn trường mà các đơn vị, cá nhân có liên quan phải tuân theo để triển khai
 kế hoạch giảng dạy và.học tập của năm học kế tiếp. Đơn vị quản lý đào tạo tổng
 hợp các dữ liệu liên quan đến công tác giảng dạy và học tập theo lĩnh vực quản lý
-(kế hoạch mở lớp học phần, phân công giảng viên, ....), trình Hiệu trưởng phê duyệt
+(kế hoạch mở lớp học phần, phân công giảng viên, .......... trình Hiệu trưởng phê duyệt
 phân công giảng dạy chậm nhất 01 tháng trước khi sinh viên đăng ký học phần;
 c) Đơn vị quản lý đào tạo chịu trách nhiệm theo dõi việc thực hiện và điều
 chỉnh thời khóa biểu đối với các trường hợp cụ thể theo Quyết định của Hiệu
@@ -641,7 +647,7 @@ kế hoạch học tập chuẩn để đăng ký học phần tự động cho 
 tiếp theo, sinh viên căn cứ quy định tại khoản 2 Điều 9 lập kế hoạch học tập chi
 tiết dự kiến của cá nhân theo chuyên ngành trong chương trình đào tạo đã trúng
 tuyên; kết quả học tập của các học phần đã học; lịch đăng ký học phần được công
-bố trên cổng thông tin điện tử (hftps://www.epu.edu.vn) và công thông tin sinh
+bố trên cổng thông tin điện tử (https://www.epu.edu.vn) và cổng thông tin sinh
 viên (https://www.sinhvien.epu.edu.vn) của Trường để đăng ký các học phần sẽ
 học trong học kỳ tiếp theo. Sinh viên chỉ được đăng ký học phần hoặc hỗ trợ đăng
 ký học phần trong trường hợp không nợ học phí tính đến ngày mở đăng ký học
@@ -751,7 +757,7 @@ thực hành, thí nghiệm; xác định và giao các nhiệm vụ tự học,
 sinh viên hoặc nhóm sinh viên;
 đ) Được hưởng các quyền lợi chung và ưu đãi theo quy định hiện hành, các
 chế độ bồi dưỡng, thù lao theo Quy định về chế độ làm việc của giảng viên và
-Quy chế chỉ tiêu nội bộ của Trường;
+Quy chế chi tiêu nội bộ của Trường;
 4. Trách nhiệm của các đơn vị chuyên môn và các đơn vị quản lý, hỗ trợ liên
 quan đến sinh viên:
 a) Đơn vị quản lý đào tạo: lập tiến độ đào tạo trong năm học, lên kế hoạch
@@ -837,7 +843,7 @@ theo quy định. Trường hợp đặc biệt, Hiệu trưởng quyết địn
 được trở lại học tiếp.
 Điều 16. Chuyển ngành, chuyển chuyên ngành, chuyển hình thức đào
 tạo trong Trường
-Trường xem xét việc chuyên ngành, chuyên chuyên ngành, chuyên hình thức
+Trường xem xét việc chuyền ngành, chuyên chuyên ngành, chuyên hình thức
 học của sinh viên mỗi năm học một lần, thời điểm tiếp nhận hồ sơ và xử lý đơn
 trong thời gian 20 ngày làm việc, trước khi năm học mới bắt đầu.
 1. Chuyên ngành: sinh viên được xem xét chuyên sang học một chương trình,
@@ -854,7 +860,7 @@ quản lý đào tạo: kiểm tra các điều kiện chuyển ngành của sin
 xin chuyển ngành của sinh viên; chuyên trưởng khoa quản lý ngành đào tạo để
 L
 xem xét việc tiếp nhận sinh viên chuyên ngành; trình Hiệu trưởng ký quyết định
-cho phép sinh viên chuyên ngành.
+cho phép sinh viên chuyền ngành.
 2. Chuyển chuyên ngành: sinh viên được chuyên chuyên ngành đào tạo trong _
 ngành đào tạo một lần trong cả khóa học, thời điểm chuyên chuyên ngành (nếu
 có) được thực hiện sau khi kết thúc năm học thứ nhất. Thủ tục thực hiện như sau:
@@ -1034,8 +1040,8 @@ thực trong học tập đã bị xử lý theo quy định hiện hành. Đố
 giảng viên dạy lớp học phần có sinh viên vi phạm kỷ luật, gửi đề xuất về phòng
 Khảo thí và Đảm bảo chất lượng kèm minh chứng (Quyết định kỷ luật hoặc Biên
 bản xét kỷ luật) để xét trạng thái dự thi của sinh viên.
-- Phần mềm quản trị Trường sẽ loại sinh viên bị cắm thi ra khỏi danh sách
-dự thi. Điểm học phần bị cắm thi của sinh viên sẽ là điểm F.
+- Phần mềm quản trị Trường sẽ loại sinh viên bị cấm thi ra khỏi danh sách
+dự thi. Điểm học phần bị cấm thi của sinh viên sẽ là điểm F.
 4Ì
 c) Miễn thi, quy đổi điểm tương đương là một hình thức thưởng điểm cho
 sinh viên:
@@ -1144,6 +1150,7 @@ a) Tổng số tín chỉ của những học phần mà sinh viên không đạ
 kỳ, trong một năm học, hoặc nợ đọng từ đầu khoá học;
 b) Tổng số tín chỉ của những học phần mà sinh viên đã đạt từ đầu khóa học
 (số tín chỉ tích lũy), tính cả các học phần được miễn học, được công nhận tín chỉ;
+Nà ÑÄ* @mantx⁄ý
 3⁄7 dc...
 c) Điểm trung bình của những học phần mà sinh viên đã học trong một học
 kỳ (điểm trung bình học kỳ), trong một năm học (điểm trung bình năm học) hoặc
@@ -1438,7 +1445,7 @@ trình đào tạo, được hoàn thiện các điều kiện còn thiếu và 
 tốt nghiệp.
 4. Sinh viên không tốt nghiệp được cấp chứng nhận về các học phần đã tích
 lũy trong chương trình đào tạo của Trường.
-5. Thời điểm xét tốt nghiệp do đơn vị quản lý căn cứ tình hình thức tế đề
+5. Thời điểm xét tốt nghiệp do đơn vị quản lý căn cứ tình hình thực tế đề
 xuất, ít nhất mỗi học,kỳ chính xét 01 lần. Đơn vị quản lý đào tạo căn cứ các điều
 kiện công nhận tốt nghiệp quy định tại khoản 1 Điều này để lập danh sách những
 sinh viên đủ điều kiện tốt nghiệp trình Hội đồng xét tốt nghiệp Trường được thành

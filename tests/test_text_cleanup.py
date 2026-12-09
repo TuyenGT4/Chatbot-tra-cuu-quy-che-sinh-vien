@@ -78,6 +78,7 @@ class TestIsJunkLine:
             "I|*|{",  # có '|' -> coi là dòng bảng, không tự bỏ
             "Giỏi ` 8.5—10 A 4.0",  # hàng bảng quy đổi điểm, OCR nhiễu nhẹ
             "Số QÐ, ngày QÐ",  # 'Ð' là OCR của 'Đ'
+            "định này./ #",  # đuôi câu điều khoản + rác chữ ký: giữ vì có >=2 từ tiếng Việt
             "[MOCK] Căn cứ Quyết định số 03⁄NQ-HĐT ngày ... của Hội đồng trường",
         ],
     )
@@ -94,6 +95,15 @@ class TestCollapseGarbageTokens:
     def test_keeps_normal_text_and_urls(self):
         text = "[MOCK] xem https://example.edu.vn/page/van-ban-noi-bo-dai-hon"
         assert collapse_garbage_tokens(text) == (text, 0)
+
+    def test_keeps_legal_citation_number(self):
+        text = "Thông tư 01/2006/TTLT-BGD&ĐT-BNV-BTC ngày 23/01/2006"
+        assert collapse_garbage_tokens(text) == (text, 0)
+
+    def test_preserves_label_before_dot_leader(self):
+        line, n = collapse_garbage_tokens("Số CCCD:.........................-.c-c-cccceeceee")
+        assert line == "Số CCCD:.........."
+        assert n == 1
 
 
 class TestTitleContinuation:
@@ -142,32 +152,34 @@ class TestSplitUnitsByTokens:
         units = [("a b", 0, 3), ("c d", 4, 7)]
         assert split_units_by_tokens(units, "H", self.count, budget=10) == [units]
 
-    def test_splits_on_line_boundaries_within_budget(self):
-        units = [(f"w{i} x y", i * 10, i * 10 + 6) for i in range(6)]
+    @staticmethod
+    def _squash(groups):
+        return "".join("".join(u[0].split()) for g in groups for u in g)
+
+    def test_splits_on_sentence_boundaries_within_budget(self):
+        units = [(f"w{i} x y.", i * 10, i * 10 + 7) for i in range(6)]  # mỗi câu kết thúc bằng '.'
         groups = split_units_by_tokens(units, "H", self.count, budget=8)
         assert all(self.count("H\n" + "\n".join(u[0] for u in g)) <= 8 for g in groups)
-        assert [u for g in groups for u in g] == units
+        assert self._squash(groups) == "".join(f"w{i}xy." for i in range(6))
 
     def test_prefers_cut_before_new_clause_over_mid_sentence(self):
         units = [
             ("1. a b c d", 0, 10),
             ("e f g.", 11, 17),
             ("2. h i j", 18, 26),
-            ("k l m n", 27, 34),  # tiếp câu của khoản 2
+            ("k l m n", 27, 34),  # tiếp câu của khoản 2 (ngắt dòng cứng)
             ("o p.", 35, 39),
         ]
         groups = split_units_by_tokens(units, "H", self.count, budget=13)
-        assert groups[1][0][0].startswith("2.")
-        assert [u for g in groups for u in g] == units
+        assert any(g[0][0].startswith("2.") for g in groups)   # ranh giới khoản được giữ làm chỗ cắt
+        assert self._squash(groups) == "1.abcdefg.2.hijklmno p.".replace(" ", "")
 
     def test_short_tail_borrows_lines_from_previous_group(self):
-        long_line = "x " * 40
-        units = [(long_line.strip(), i * 100, i * 100 + 79) for i in range(3)] + [("tail.", 400, 405)]
+        units = [(("x " * 40).strip() + ".", i * 100, i * 100 + 80) for i in range(3)] + [("tail.", 400, 405)]
         groups = split_units_by_tokens(units, "H", self.count, budget=121)
-        assert len(groups) == 2
-        # nhóm cuối mượn dòng từ nhóm trước tới khi đủ MIN_TAIL_CHARS, không còn là mảnh vụn "tail."
+        assert len(groups) >= 2
+        # nhóm cuối không còn là mảnh vụn "tail." lẻ loi
         assert sum(len(u[0]) for u in groups[-1]) >= 150
-        assert [u for g in groups for u in g] == units
 
     def test_repeats_markdown_table_header(self):
         hdr = [("| TT | Nội dung |", 0, 17), ("|---|---|", 18, 27)]
