@@ -1,0 +1,23 @@
+1018_2026_hoc_bong p5: nhãn chương OCR 'H' sửa theo thứ tự thành II
+1018_2026_hoc_bong p8: nhãn chương OCR 'HH' sửa theo thứ tự thành III
+1018_2026_hoc_bong p11: số chương in trùng/lệch trong bản gốc (OCR đọc 'IV')
+1030_2024_thi_dua_khen_thuong p8: nhãn chương OCR 'II' sửa theo thứ tự thành III
+1030_2024_thi_dua_khen_thuong p12: bỏ qua heading giả 'Điều 17, Điều 18, Điều 22, Điều 23 của Nghị định s' (số 17, kỳ vọng 23)
+1030_2024_thi_dua_khen_thuong p18: nhãn chương OCR 'VI' sửa theo thứ tự thành VII
+1030_2024_thi_dua_khen_thuong p19: nhãn chương OCR 'VII' sửa theo thứ tự thành VIII
+1089_2026_mien_giam_hoc_phi p8: nhãn chương OCR 'IH' sửa theo thứ tự thành III
+1089_2026_mien_giam_hoc_phi p11: Điều 14 in trùng số trong bản gốc (đã đối chiếu), giữ nguyên
+1434_2026_tu_van_hoc_duong p7: nhãn chương OCR 'IH' sửa theo thứ tự thành III
+1628_2026_co_van_hoc_tap p6: nhãn chương OCR 'H' sửa theo thứ tự thành II
+1628_2026_co_van_hoc_tap p12: nhãn chương OCR 'IH' sửa theo thứ tự thành III
+1800_2026_van_hoa_hoc_duong p4: nhãn chương OCR '' sửa theo thứ tự thành II
+1800_2026_van_hoa_hoc_duong p7: nhãn chương OCR 'II' sửa theo thứ tự thành III
+1835_2024_quy_che_dao_tao p11: bỏ qua heading giả 'Điều 11. Sinh viên hệ vừa làm vừa học học cùng chư' (số 11, kỳ vọng 9)
+1835_2024_quy_che_dao_tao p27: nhãn chương OCR 'II' sửa theo thứ tự thành III
+423_2026_trang_phuc p5: nhãn chương OCR 'IH' sửa theo thứ tự thành III
+331_2024_danh_gia_ren_luyen p4: nhãn chương OCR 'II' sửa theo thứ tự thành III
+71_2024_chuc_nang_phong_ctsv p4: nhãn chương OCR 'HI' sửa theo thứ tự thành II
+1314_2026_quy_che_ctsv p3: nhãn chương OCR 'ÏI' sửa theo thứ tự thành I
+1314_2026_quy_che_ctsv p4: nhãn chương OCR 'HĨ' sửa theo thứ tự thành II
+1314_2026_quy_che_ctsv p9: nhãn chương OCR 'IH' sửa theo thứ tự thành III
+1314_2026_quy_che_ctsv p26: nhãn chương OCR 'VỊ' sửa theo thứ tự thành VI

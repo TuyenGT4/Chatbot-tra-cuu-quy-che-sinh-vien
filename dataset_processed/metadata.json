@@ -1,0 +1,286 @@
+{
+  "mo_ta": "Metadata hiệu lực cho dataset chatbot RAG tra cứu quy chế sinh viên EPU",
+  "cap_nhat": "2026-12-09",
+  "nguon": "https://epu.edu.vn/page/van-ban-noi-bo - mục 'Văn bản về sinh viên, người học'",
+  "tong_so_van_ban_con_hieu_luc": 13,
+  "van_ban_da_loai_bo": [
+    {
+      "so_hieu": "1019/QĐ-ĐHĐL (2018)",
+      "ly_do": "Bị 1314/2026 thay thế (có 2 bản trùng)"
+    },
+    {
+      "so_hieu": "1475/QĐ-ĐHĐL (2023)",
+      "ly_do": "Sửa Điều 7,8 của 1019 -> bị 1314/2026 thay thế"
+    },
+    {
+      "so_hieu": "658/QĐ-ĐHĐL (2022)",
+      "ly_do": "Bị 1628/2026 thay thế"
+    },
+    {
+      "so_hieu": "1289/QĐ-ĐHĐL (2024)",
+      "ly_do": "Bị 1800/2026 thay thế"
+    },
+    {
+      "so_hieu": "367/QĐ-ĐHĐL (2022)",
+      "ly_do": "Bị 1018/2026 thay thế"
+    },
+    {
+      "so_hieu": "1653/QĐ-ĐHĐL (2023)",
+      "ly_do": "Sửa Phần I của 367 -> hết cơ sở khi 367 bị thay thế"
+    }
+  ],
+  "van_ban_thieu_can_bo_sung": [],
+  "van_ban": [
+    {
+      "doc_id": "1018_2026_hoc_bong",
+      "so_hieu": "1018/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy chế xét, cấp học bổng dành cho sinh viên",
+      "chu_de": "hoc_bong",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ HK2 năm học 2025-2026",
+      "thay_the_cho": [
+        "367/QĐ-ĐHĐL (2022)",
+        "1653/QĐ-ĐHĐL (2023)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 20,
+      "ocr_file": "ocr_text/1018_2026_hoc_bong.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ HK2 năm học 2025-2026"
+    },
+    {
+      "doc_id": "1030_2024_thi_dua_khen_thuong",
+      "so_hieu": "1030/QĐ-ĐHĐL",
+      "nam": 2024,
+      "tieu_de": "Quy chế thi đua, khen thưởng",
+      "chu_de": "thi_dua_khen_thuong",
+      "doi_tuong": "vien chuc, nguoi lao dong",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ năm học 2023-2024",
+      "thay_the_cho": [
+        "1229/QĐ-ĐHĐL (2022)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "Chủ yếu cho viên chức/NLĐ, không phải sinh viên. Khen thưởng SV nằm ở Chương IV của 1314.",
+      "so_trang": 42,
+      "ocr_file": "ocr_text/1030_2024_thi_dua_khen_thuong.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2023-2024"
+    },
+    {
+      "doc_id": "1089_2026_mien_giam_hoc_phi",
+      "so_hieu": "1089/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập",
+      "chu_de": "hoc_phi_ho_tro",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ năm học 2026-2027",
+      "thay_the_cho": [],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 21,
+      "ocr_file": "ocr_text/1089_2026_mien_giam_hoc_phi.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2026-2027"
+    },
+    {
+      "doc_id": "1434_2026_tu_van_hoc_duong",
+      "so_hieu": "1434/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy định công tác tư vấn học đường và công tác xã hội",
+      "chu_de": "tu_van_hoc_duong",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ ngày ký (2026)",
+      "thay_the_cho": [],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 9,
+      "ocr_file": "ocr_text/1434_2026_tu_van_hoc_duong.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2026)"
+    },
+    {
+      "doc_id": "1628_2026_co_van_hoc_tap",
+      "so_hieu": "1628/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy định công tác cố vấn học tập",
+      "chu_de": "co_van_hoc_tap",
+      "doi_tuong": "sinh vien, co van hoc tap",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ năm học 2026-2027",
+      "thay_the_cho": [
+        "658/QĐ-ĐHĐL (2022)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 30,
+      "ocr_file": "ocr_text/1628_2026_co_van_hoc_tap.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": "2026-06-30",
+      "effective_date_note": "Ghi rõ trong văn bản"
+    },
+    {
+      "doc_id": "1800_2026_van_hoa_hoc_duong",
+      "so_hieu": "1800/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy định văn hóa học đường và quy tắc ứng xử của người học",
+      "chu_de": "van_hoa_hoc_duong",
+      "doi_tuong": "nguoi hoc",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ năm học 2026-2027",
+      "thay_the_cho": [
+        "1289/QĐ-ĐHĐL (2024)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 11,
+      "ocr_file": "ocr_text/1800_2026_van_hoa_hoc_duong.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2026-2027"
+    },
+    {
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "so_hieu": "1835/QĐ-ĐHĐL",
+      "nam": 2024,
+      "tieu_de": "Quy chế đào tạo trình độ đại học",
+      "chu_de": "dao_tao",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "các khóa tuyển sinh sau 03/5/2021",
+      "thay_the_cho": [
+        "208/QĐ-ĐHĐL (2022)",
+        "754/QĐ-ĐHĐL (2023)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 43,
+      "ocr_file": "ocr_text/1835_2024_quy_che_dao_tao.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: các khóa tuyển sinh sau 03/5/2021"
+    },
+    {
+      "doc_id": "2022_2026_quy_trinh_ky_luat",
+      "so_hieu": "2022/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy trình công tác kỷ luật sinh viên (QT.CTSV.02)",
+      "chu_de": "ky_luat",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "hiệu lực 07/7/2026",
+      "thay_the_cho": [
+        "1397/QĐ-ĐHĐL (2022)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 29,
+      "ocr_file": "ocr_text/2022_2026_quy_trinh_ky_luat.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": "2026-07-07",
+      "effective_date_note": "Header QT.CTSV.02: Ngày hiệu lực 07/7/2026 (đã đối chiếu ảnh scan)"
+    },
+    {
+      "doc_id": "423_2026_trang_phuc",
+      "so_hieu": "423/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy định về sử dụng trang phục, đồng phục và lễ phục của người học",
+      "chu_de": "trang_phuc",
+      "doi_tuong": "nguoi hoc",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ ngày ký (2026)",
+      "thay_the_cho": [],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "",
+      "so_trang": 13,
+      "ocr_file": "ocr_text/423_2026_trang_phuc.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2026)"
+    },
+    {
+      "doc_id": "331_2024_danh_gia_ren_luyen",
+      "tieu_de": "Quy định đánh giá kết quả rèn luyện sinh viên trình độ đại học",
+      "nam": 2024,
+      "so_hieu": "331/QĐ-ĐHĐL",
+      "chu_de": "ren_luyen",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ ngày ký (2024), đã được 543/2026 điều chỉnh bổ sung",
+      "thay_the_cho": [],
+      "bi_thay_the_boi": null,
+      "so_trang": 17,
+      "ocr_file": "ocr_text/331_2024_danh_gia_ren_luyen.txt",
+      "nguon": "https://media.epu.edu.vn/.../331-qd-ban-hanh-quy-dinh-danh-gia-kqrl-...pdf",
+      "ghi_chu": "Văn bản GỐC về đánh giá kết quả rèn luyện (phân loại, quy trình, sử dụng kết quả, khiếu nại). 543/2026 chỉ điều chỉnh/bổ sung tiêu chí & khung điểm của văn bản này.",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2024), đã được 543/2026 điều chỉnh bổ sung"
+    },
+    {
+      "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+      "so_hieu": "543/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Điều chỉnh, bổ sung tiêu chí đánh giá và khung điểm rèn luyện",
+      "chu_de": "ren_luyen",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ HK2 năm học 2025-2026",
+      "thay_the_cho": [],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "Điều chỉnh/bổ sung tiêu chí & khung điểm của 331/QĐ-ĐHĐL (2024). Văn bản gốc 331 ĐÃ có trong dataset (331_2024_danh_gia_ren_luyen). Chứa đủ bảng chấm điểm (PL1+PL2).",
+      "so_trang": 10,
+      "ocr_file": "ocr_text/543_2026_dieu_chinh_danh_gia_ren_luyen.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ HK2 năm học 2025-2026"
+    },
+    {
+      "doc_id": "71_2024_chuc_nang_phong_ctsv",
+      "so_hieu": "71/NQ-HĐT",
+      "nam": 2024,
+      "tieu_de": "Quy định chức năng, nhiệm vụ, cơ cấu tổ chức phòng CTSV",
+      "chu_de": "to_chuc",
+      "doi_tuong": "don vi",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ ngày ký (2024)",
+      "thay_the_cho": [],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "Thông tin tổ chức, ít liên quan truy vấn sinh viên trực tiếp.",
+      "so_trang": 7,
+      "ocr_file": "ocr_text/71_2024_chuc_nang_phong_ctsv.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": null,
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2024)"
+    },
+    {
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "so_hieu": "1314/QĐ-ĐHĐL",
+      "nam": 2026,
+      "tieu_de": "Quy chế công tác sinh viên",
+      "chu_de": "cong_tac_sinh_vien",
+      "doi_tuong": "sinh vien",
+      "hieu_luc": "con_hieu_luc",
+      "ap_dung": "từ năm học 2026-2027",
+      "thay_the_cho": [
+        "1019/QĐ-ĐHĐL (2018)",
+        "1475/QĐ-ĐHĐL (2023)"
+      ],
+      "bi_thay_the_boi": null,
+      "ghi_chu": "Văn bản khung quan trọng nhất; chứa khen thưởng & kỷ luật SV.",
+      "so_trang": 37,
+      "ocr_file": "ocr_text/1314_2026_quy_che_ctsv.txt",
+      "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
+      "effective_date": "2026-06-30",
+      "effective_date_note": "Ghi rõ trong văn bản"
+    }
+  ]
+}
