@@ -50,7 +50,9 @@
       "ocr_file": "ocr_text/1018_2026_hoc_bong.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ HK2 năm học 2025-2026"
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ HK2 năm học 2025-2026",
+      "ngay_ban_hanh": null,
+      "ngay_ban_hanh_nguon": "Ngày ký viết tay, OCR không đọc được; chỉ chắc năm 2026 (sau 12/3/2026 vì có căn cứ QĐ 543)."
     },
     {
       "doc_id": "1030_2024_thi_dua_khen_thuong",
@@ -70,7 +72,9 @@
       "ocr_file": "ocr_text/1030_2024_thi_dua_khen_thuong.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2023-2024"
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2023-2024",
+      "ngay_ban_hanh": null,
+      "ngay_ban_hanh_nguon": "Ngày ký viết tay, OCR không đọc được; chỉ chắc năm 2024."
     },
     {
       "doc_id": "1089_2026_mien_giam_hoc_phi",
@@ -88,7 +92,9 @@
       "ocr_file": "ocr_text/1089_2026_mien_giam_hoc_phi.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2026-2027"
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2026-2027",
+      "ngay_ban_hanh": null,
+      "ngay_ban_hanh_nguon": "Ngày ký viết tay, OCR không đọc được; header cho thấy tháng 5/2026 (chưa chắc ngày)."
     },
     {
       "doc_id": "1434_2026_tu_van_hoc_duong",
@@ -105,8 +111,10 @@
       "so_trang": 9,
       "ocr_file": "ocr_text/1434_2026_tu_van_hoc_duong.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
-      "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2026)"
+      "effective_date": "2026-06-05",
+      "effective_date_note": "Văn bản ghi 'có hiệu lực kể từ ngày ký' -> bằng ngay_ban_hanh",
+      "ngay_ban_hanh": "2026-06-05",
+      "ngay_ban_hanh_nguon": "Căn cứ đánh máy trong 1628/2026: 'Quyết định số 1434/QĐ-ĐHĐL ngày 05 tháng 6 năm 2026' (khớp header bản OCR 'ngày 5 tháng 6 năm 2026')"
     },
     {
       "doc_id": "1628_2026_co_van_hoc_tap",
@@ -126,7 +134,9 @@
       "ocr_file": "ocr_text/1628_2026_co_van_hoc_tap.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": "2026-06-30",
-      "effective_date_note": "Ghi rõ trong văn bản"
+      "effective_date_note": "Ghi rõ trong văn bản",
+      "ngay_ban_hanh": "2026-06-22",
+      "ngay_ban_hanh_nguon": "Căn cứ đánh máy trong 2022/2026: 'Quyết định số 1628/QĐ-ĐHĐL ngày 22 tháng 6 năm 2026'"
     },
     {
       "doc_id": "1800_2026_van_hoa_hoc_duong",
@@ -146,7 +156,9 @@
       "ocr_file": "ocr_text/1800_2026_van_hoa_hoc_duong.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2026-2027"
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ năm học 2026-2027",
+      "ngay_ban_hanh": null,
+      "ngay_ban_hanh_nguon": "Ngày ký viết tay, OCR không đọc được; header cho thấy tháng 6/2026 (chưa chắc ngày)."
     },
     {
       "doc_id": "1835_2024_quy_che_dao_tao",
@@ -166,8 +178,10 @@
       "so_trang": 43,
       "ocr_file": "ocr_text/1835_2024_quy_che_dao_tao.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
-      "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: các khóa tuyển sinh sau 03/5/2021"
+      "effective_date": "2024-10-22",
+      "effective_date_note": "Văn bản ghi 'có hiệu lực kể từ ngày ký' -> bằng ngay_ban_hanh",
+      "ngay_ban_hanh": "2024-10-22",
+      "ngay_ban_hanh_nguon": "Căn cứ đánh máy trong 1018/2026 và 2022/2026: 'Quyết định số 1835/QĐ-ĐHĐL ngày 22 tháng 10 năm 2024'"
     },
     {
       "doc_id": "2022_2026_quy_trinh_ky_luat",
@@ -187,7 +201,9 @@
       "ocr_file": "ocr_text/2022_2026_quy_trinh_ky_luat.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": "2026-07-07",
-      "effective_date_note": "Header QT.CTSV.02: Ngày hiệu lực 07/7/2026 (đã đối chiếu ảnh scan)"
+      "effective_date_note": "Header QT.CTSV.02: Ngày hiệu lực 07/7/2026 (đã đối chiếu ảnh scan)",
+      "ngay_ban_hanh": "2026-07-07",
+      "ngay_ban_hanh_nguon": "Suy ra: Điều 2 ghi 'có hiệu lực kể từ ngày ký' và header quy trình ghi 'Ngày hiệu lực: 07/7/2026', 'Phát hành lần đầu 07/7/2026'"
     },
     {
       "doc_id": "423_2026_trang_phuc",
@@ -205,7 +221,9 @@
       "ocr_file": "ocr_text/423_2026_trang_phuc.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2026)"
+      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2026)",
+      "ngay_ban_hanh": null,
+      "ngay_ban_hanh_nguon": "Ngày ký viết tay, OCR không đọc được; chỉ chắc năm 2026."
     },
     {
       "doc_id": "331_2024_danh_gia_ren_luyen",
@@ -222,8 +240,10 @@
       "ocr_file": "ocr_text/331_2024_danh_gia_ren_luyen.txt",
       "nguon": "https://media.epu.edu.vn/.../331-qd-ban-hanh-quy-dinh-danh-gia-kqrl-...pdf",
       "ghi_chu": "Văn bản GỐC về đánh giá kết quả rèn luyện (phân loại, quy trình, sử dụng kết quả, khiếu nại). 543/2026 chỉ điều chỉnh/bổ sung tiêu chí & khung điểm của văn bản này.",
-      "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2024), đã được 543/2026 điều chỉnh bổ sung"
+      "effective_date": "2024-03-04",
+      "effective_date_note": "Văn bản ghi 'có hiệu lực kể từ ngày ký' -> bằng ngay_ban_hanh",
+      "ngay_ban_hanh": "2024-03-04",
+      "ngay_ban_hanh_nguon": "Tiêu đề và căn cứ đánh máy trong 543/2026: 'Quyết định số 331/QĐ-ĐHĐL ngày 04/3/2024'"
     },
     {
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
@@ -240,8 +260,10 @@
       "so_trang": 10,
       "ocr_file": "ocr_text/543_2026_dieu_chinh_danh_gia_ren_luyen.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
-      "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ HK2 năm học 2025-2026"
+      "effective_date": "2026-03-12",
+      "effective_date_note": "Văn bản ghi 'có hiệu lực kể từ ngày ký' -> bằng ngay_ban_hanh",
+      "ngay_ban_hanh": "2026-03-12",
+      "ngay_ban_hanh_nguon": "Căn cứ đánh máy trong 1018/2026: 'Quyết định số 543/QĐ-ĐHĐL ngày 12 tháng 3 năm 2026'"
     },
     {
       "doc_id": "71_2024_chuc_nang_phong_ctsv",
@@ -258,8 +280,10 @@
       "so_trang": 7,
       "ocr_file": "ocr_text/71_2024_chuc_nang_phong_ctsv.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
-      "effective_date": null,
-      "effective_date_note": "Không ghi ngày cụ thể; theo ap_dung: từ ngày ký (2024)"
+      "effective_date": "2024-11-12",
+      "effective_date_note": "Văn bản ghi 'có hiệu lực kể từ ngày ký' -> bằng ngay_ban_hanh",
+      "ngay_ban_hanh": "2024-11-12",
+      "ngay_ban_hanh_nguon": "Căn cứ đánh máy trong 2022/2026: 'Nghị quyết số 71/NQ-ĐHĐL ngày 12 tháng 11 năm 2024' (ký hiệu ghi NQ-ĐHĐL, văn bản gốc in NQ-HĐT) và dòng 'Ban hành kèm theo Nghị quyết số 71 ... ngày 12 tháng 11 năm 2024' của chính văn bản"
     },
     {
       "doc_id": "1314_2026_quy_che_ctsv",
@@ -280,7 +304,9 @@
       "ocr_file": "ocr_text/1314_2026_quy_che_ctsv.txt",
       "nguon": "https://epu.edu.vn/page/van-ban-noi-bo (mục: Văn bản về sinh viên, người học)",
       "effective_date": "2026-06-30",
-      "effective_date_note": "Ghi rõ trong văn bản"
+      "effective_date_note": "Ghi rõ trong văn bản",
+      "ngay_ban_hanh": "2026-05-29",
+      "ngay_ban_hanh_nguon": "Căn cứ đánh máy trong 2022/2026 và các văn bản khác (5 lần): 'Quyết định số 1314/QĐ-ĐHĐL ngày 29 tháng 5 năm 2026'"
     }
   ]
 }

@@ -12,16 +12,32 @@ Quy tắc chính:
 - Nhãn Chương bị OCR đọc sai (H, HH, IH...) được suy ra theo thứ tự; trừ số in trùng trong bản gốc (manifest).
 - Bảng OCR hỏng được thay bằng bảng chép tay từ ảnh scan (manual_tables/), cờ ocr_corrected=true.
 - Mỗi chunk có char_start/char_end trỏ vào clean_text/<doc_id>.txt.
+v3 (trước embedding):
+- Sửa lỗi dấu OCR theo danh sách duyệt tay (manual_tables/ocr_fixes.json), bỏ dòng rác con dấu/chữ ký,
+  thay dòng chấm điền mẫu bị OCR thành rác; thống kê ở ocr_cleanup_report.json.
+- Ghép tên Điều bị xuống dòng; gộp mảnh chunk quá nhỏ vào mảnh liền kề.
+- Mỗi chunk (header + nội dung) <= --max-tokens token theo tokenizer bge-m3 (cùng bộ từ vựng XLM-R với
+  multilingual-e5), chừa chỗ cho tiền tố "passage: " của e5.
+- Nhãn Phụ lục / Mẫu số bị OCR đọc sai được suy theo thứ tự; chunk_id không còn hậu tố -dupN.
+- Gắn cờ chunk bị văn bản khác sửa đổi (manifest.sua_doi_boi), mẫu biểu, văn bản không tìm kiếm mặc định.
+
+Chạy: uv run python scripts/chunk.py dataset_processed [--max-tokens 480] [--tokenizer BAAI/bge-m3]
 """
-import json, os, re, sys, unicodedata
+import argparse, json, os, re, sys, unicodedata
 from collections import Counter
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/deliver"
-OCR = os.path.join(BASE, "ocr_text")
-MAN = os.path.join(BASE, "manual_tables")
-CLEAN = os.path.join(BASE, "clean_text")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from text_cleanup import (  # noqa: E402
+    OcrFixer, collapse_garbage_tokens, is_junk_line, is_title_continuation,
+    normalize_mau_label, normalize_phuluc_label, split_units_by_tokens,
+)
+
+BASE = OCR = MAN = CLEAN = ""  # gán trong main() từ tham số dòng lệnh
 MAX_CHARS = 1600      # Điều dài hơn mức này thì tách theo khoản
 MAX_TABLE = 2400      # bảng chép tay: tối đa ký tự mỗi chunk (tách theo nhóm dòng, lặp header)
+MAX_TOKENS = 480      # mặc định; 512 (e5) - tiền tố "passage: " - dư phòng
+MIN_PART_CHARS = 150  # mảnh nhỏ hơn mức này được gộp vào mảnh liền kề cùng Điều (nếu vẫn <= MAX_TOKENS)
+FORM_MIN_BLANKS = 3   # >= 3 dòng chấm điền "........" => mẫu biểu
 
 PAGE_RE = re.compile(r"^=====\s*PAGE\s+(\d+)\s*=====\s*$")
 DIEU_RE = re.compile(r"^\s*[ĐD]i[êeéèẻẽẹềếểễệ]u\s+(\d{1,3})\s*[\.\:,]*\s+(\S.*)$")
@@ -65,10 +81,15 @@ def is_upperish(s):
     return len(letters) >= 3 and sum(c.isupper() for c in letters) / len(letters) >= 0.7
 
 
-def load_lines(path, strip_res):
-    """[(page, text)] bỏ marker trang, số trang rò rỉ, header lặp. Giữ cả dấu mốc trang."""
+def load_lines(path, strip_res, fixer, report):
+    """[(page, text)] bỏ marker trang, số trang rò rỉ, header lặp, dòng rác; sửa lỗi dấu OCR.
+
+    report: dict của văn bản, ghi lại dòng rác đã bỏ, số chuỗi rác đã thay, dòng đã sửa dấu.
+    """
     out, page, first = [], 1, True
-    for raw in open(path, encoding="utf-8"):
+    with open(path, encoding="utf-8") as fh:
+        raw_lines = fh.readlines()
+    for raw in raw_lines:
         line = nfc(raw.rstrip("\n"))
         m = PAGE_RE.match(line)
         if m:
@@ -82,7 +103,17 @@ def load_lines(path, strip_res):
                 continue                       # số trang / nhiễu ở đầu trang
         if any(re.search(p, line) for p in strip_res):
             continue
-        out.append((page, line.strip()))
+        line = line.strip()
+        line, n_blank = collapse_garbage_tokens(line)
+        report["chuoi_rac_thay_bang_dong_cham"] += n_blank
+        structural = any(r.match(line) for r in (CHUONG_RE, PHULUC_RE, MAU_RE, DIEU_RE, SUBMUC_RE))
+        if not structural and is_junk_line(line):
+            report["dong_rac_da_bo"].append(f"p{page}: {line}")
+            continue
+        line, n_fix = fixer.fix(line)
+        if n_fix:
+            report["fixed_lines"][line] = report["fixed_lines"].get(line, 0) + n_fix
+        out.append((page, line))
     return out
 
 
@@ -218,16 +249,143 @@ def split_manual(text):
     return out
 
 
-def main():
-    meta = json.load(open(os.path.join(BASE, "metadata.json"), encoding="utf-8"))
-    man = json.load(open(os.path.join(MAN, "manifest.json"), encoding="utf-8"))
+SEPARATOR_RE = re.compile(r"^\|[\s\-:|]+\|?$")
+KHOAN_LAB_RE = re.compile(r"^Khoản (\d+)(?:-(\d+))?$")
+FORM_BLANK_RE = re.compile(r"\.{8,}|…{3,}")
+
+
+def khoan_label(lo, hi):
+    if lo is None:
+        return None
+    return f"Khoản {lo}" if lo == hi else f"Khoản {lo}-{hi}"
+
+
+def merge_labels(a, b):
+    """Nhãn của 2 mảnh liền kề sau khi gộp: khoản -> dải khoản; còn lại giữ nhãn có giá trị."""
+    if not a or not b or a == b:
+        return a or b
+    ma, mb = KHOAN_LAB_RE.match(a), KHOAN_LAB_RE.match(b)
+    if ma and mb:
+        return khoan_label(int(ma.group(1)), int(mb.group(2) or mb.group(1)))
+    return f"{a}; {b}"
+
+
+def manual_units(txt, full, base):
+    """Mảnh bảng chép tay -> units có offset trong clean_text; dòng header lặp / phân cách bảng: offset None."""
+    out, cursor = [], 0
+    for line in txt.split("\n"):
+        pos = -1 if SEPARATOR_RE.match(line.strip()) else full.find(line, cursor)
+        if pos < 0:
+            out.append((line, None, None))
+            continue
+        out.append((line, base + pos, base + pos + len(line)))
+        cursor = pos + len(line)
+    if all(u[1] is None for u in out):
+        pos = max(full.find(out[0][0]), 0)
+        out[0] = (out[0][0], base + pos, base + pos + len(out[0][0]))
+    return out
+
+
+def body_chars(units):
+    return sum(len(u[0]) for u in units if u[1] is not None)
+
+
+def fit_parts(parts, ctx, count_tokens, budget):
+    """Tách mảnh vượt budget token (theo dòng, lặp header bảng) rồi gộp mảnh quá nhỏ vào mảnh trước."""
+    def head(lab):
+        return ctx + (f" | {lab}" if lab else "")
+
+    split = [(lab, g) for lab, us in parts for g in split_units_by_tokens(us, head(lab), count_tokens, budget)]
+    out = []
+    for lab, us in split:
+        if out and (body_chars(out[-1][1]) < MIN_PART_CHARS or body_chars(us) < MIN_PART_CHARS):
+            lead = 0
+            while lead < len(us) and us[lead][1] is None:   # bỏ header bảng lặp khi nối liền
+                lead += 1
+            m_lab, m_us = merge_labels(out[-1][0], lab), out[-1][1] + us[lead:]
+            if count_tokens(head(m_lab) + "\n" + "\n".join(u[0] for u in m_us)) <= budget:
+                out[-1] = (m_lab, m_us)
+                continue
+        out.append((lab, us))
+    return out
+
+
+def content_type(sg, art, body):
+    if art.startswith("Mẫu"):
+        return "mau_bieu"
+    if sg["kind"] == "mo_dau":
+        return "mo_dau"
+    if sg["phan"] == "phu_luc":
+        blanks = sum(1 for ln in body.split("\n") if FORM_BLANK_RE.search(ln))
+        return "mau_bieu" if blanks >= FORM_MIN_BLANKS else "phu_luc"
+    return "quyet_dinh" if sg["phan"] == "quyet_dinh" else "noi_dung"
+
+
+def disambiguate_ids(chunks):
+    """Nhiều đoạn khác nhau cùng một id gốc (vd. 'Phụ lục' không số): thêm '-tr<trang bắt đầu>'."""
+    segs_by_base = {}
+    for c in chunks:
+        base = c["chunk_id"][: len(c["chunk_id"]) - len(c["_suffix"])] if c["_suffix"] else c["chunk_id"]
+        segs_by_base.setdefault(base, {}).setdefault(c["_seg"], c["page_start"])
+    rename = {}
+    for base, segs in segs_by_base.items():
+        if len(segs) < 2:
+            continue
+        used = Counter()
+        for seg, page in segs.items():
+            used[page] += 1
+            rename[seg] = f"{base}-tr{page}" + (chr(ord("a") + used[page] - 1) if used[page] > 1 else "")
+    out = []
+    for c in chunks:
+        new = {k: v for k, v in c.items() if k not in ("_seg", "_suffix")}
+        if c["_seg"] in rename:
+            new["chunk_id"] = rename[c["_seg"]] + c["_suffix"]
+        out.append(new)
+    return out
+
+
+def parse_args(argv):
+    ap = argparse.ArgumentParser(description="Chunk văn bản quy chế EPU (v3)")
+    ap.add_argument("base", help="thư mục dataset_processed")
+    ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="giới hạn token mỗi chunk (header + nội dung)")
+    ap.add_argument("--tokenizer", default="BAAI/bge-m3", help="tên/đường dẫn tokenizer HuggingFace dùng để đếm token")
+    return ap.parse_args(argv)
+
+
+def load_token_counter(name):
+    """Hàm đếm token theo tokenizer thật của mô hình embedding (có token đặc biệt)."""
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(name)
+    tok.model_max_length = 10 ** 6          # chỉ đếm, không cắt; tắt cảnh báo độ dài
+    return lambda text: len(tok(text, add_special_tokens=True)["input_ids"])
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def main(argv=None):
+    global BASE, OCR, MAN, CLEAN
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    BASE = args.base
+    OCR, MAN, CLEAN = (os.path.join(BASE, x) for x in ("ocr_text", "manual_tables", "clean_text"))
+    count_tokens = load_token_counter(args.tokenizer)
+    budget = args.max_tokens
+    meta = load_json(os.path.join(BASE, "metadata.json"))
+    man = load_json(os.path.join(MAN, "manifest.json"))
+    fixer = OcrFixer(load_json(os.path.join(MAN, "ocr_fixes.json")))
     os.makedirs(CLEAN, exist_ok=True)
     chunks, warnings = [], []
+    cleanup_report = {}
 
     for d in meta["van_ban"]:
         doc_id = d["doc_id"]
-        items = load_lines(os.path.join(OCR, doc_id + ".txt"), man["strip_re"].get(doc_id, []))
+        rep = cleanup_report[doc_id] = {"dong_rac_da_bo": [], "chuoi_rac_thay_bang_dong_cham": 0, "fixed_lines": {}}
+        items = load_lines(os.path.join(OCR, doc_id + ".txt"), man["strip_re"].get(doc_id, []), fixer, rep)
         items = apply_patches(items, doc_id, man["patches"])
+        sua_doi = {a: s for s in man.get("sua_doi_boi", {}).get(doc_id, []) for a in s["articles"]}
+        pl_num, pl_roman, mau_num = 0, False, 0
         muc_re = re.compile(man["muc_start_re"][doc_id]) if doc_id in man["muc_start_re"] else None
         keep_print = set(man["chuong_giu_nguyen_theo_ban_in"].get(doc_id, []))
         title_muc = doc_id in man["muc_titlecase_reset_per_chuong"]
@@ -275,8 +433,13 @@ def main():
             if pg == "MANUAL":
                 blk = ln
                 if blk["kind"] == "inline":
+                    # bảng chép tay chèn giữa Điều: tách thành từng dòng (offset riêng) để có thể cắt theo token
                     u = emit(blk["text"])
-                    cur["units"].append(u + (True,))
+                    off = u[1]
+                    for line in blk["text"].split("\n"):
+                        if line.strip():
+                            cur["units"].append((line, off, off + len(line), True))
+                        off += len(line) + 1
                     cur["page_end"] = max(cur["page_end"], blk["page_end"])
                     cur["ocr_corrected"] = True
                 else:
@@ -359,9 +522,16 @@ def main():
                 in_phuluc = True
                 pl_count += 1
                 if pm:
-                    lab = "Phụ lục" + (f" {pm.group(2)}" if pm.group(2) else "")
+                    raw_pl = pm.group(2) or ""
+                    pl_lab, pl_num, pl_roman = normalize_phuluc_label(raw_pl, pl_num, pl_roman)
+                    if raw_pl and pl_lab != raw_pl:
+                        warnings.append(f"{doc_id} p{page_here}: nhãn Phụ lục OCR '{raw_pl}' sửa theo thứ tự thành {pl_lab}")
+                    lab = "Phụ lục" + (f" {pl_lab}" if pl_lab else "")
                 else:
-                    lab = f"Mẫu số {mm.group(2)}"
+                    mau_lab, mau_num, mau_fixed = normalize_mau_label(mm.group(2), mau_num)
+                    if mau_fixed:
+                        warnings.append(f"{doc_id} p{page_here}: nhãn Mẫu số OCR '{mm.group(2)}' sửa theo thứ tự thành {mau_lab}")
+                    lab = f"Mẫu số {mau_lab}"
                 tl = []
                 while idx < len(items) and items[idx][0] not in ("PAGE", "MANUAL") and is_upperish(items[idx][1]) and len(tl) < 2 \
                         and not PHULUC_RE.match(items[idx][1]):
@@ -402,10 +572,16 @@ def main():
                     skip_noinhan = False
                     close()
                     last_dieu = n
-                    ttl = dm.group(2).strip().rstrip(".")
+                    ttl = dm.group(2).strip()
+                    heads = [emit(ln)]
+                    # tên Điều bị xuống dòng: dòng kế bắt đầu chữ thường -> ghép vào tên
+                    if phan_idx >= 2 and idx < len(items) and items[idx][0] not in ("PAGE", "MANUAL") \
+                            and is_title_continuation(ttl, items[idx][1]):
+                        ttl = f"{ttl} {items[idx][1].strip()}"
+                        heads.append(emit(items[idx][1])); idx += 1
+                    ttl = ttl.rstrip(".")
                     long_title = (phan_idx == 1) or len(ttl) > 120
-                    hu = emit(ln)
-                    cur = dict(kind="dieu", head=[hu], sub_muc=sub_muc, heading_in_body=long_title, phan=phan_code(), chuong=(f"Chương {chuong_no} - {chuong_title}" if chuong_no and phan_idx >= 2 else None),
+                    cur = dict(kind="dieu", head=heads, sub_muc=sub_muc, heading_in_body=long_title, phan=phan_code(), chuong=(f"Chương {chuong_no} - {chuong_title}" if chuong_no and phan_idx >= 2 else None),
                                article=f"Điều {n}", title=("" if long_title else ttl), khoan=None,
                                page_start=page_here, page_end=page_here, units=[], manual=False, dieu_no=n)
                     continue
@@ -444,7 +620,7 @@ def main():
                     i += len(take); continue
             merged.append(sg); i += 1
         segs = merged
-        for sg in segs:
+        for seg_no, sg in enumerate(segs):
             units = sg["units"]
             if sg.get("heading_in_body"):
                 units = sg["head"] + units
@@ -474,40 +650,46 @@ def main():
             head_art = art + (f". {sg['title']}" if sg["title"] and sg["kind"] in ("dieu", "muc") else (f" - {sg['title']}" if sg["title"] else ""))
             ctx = ctx_doc + (f" {sg['chuong']}" if sg.get("chuong") else "") + (f" | {sg['sub_muc']}" if sg.get("sub_muc") else "") + f" | {head_art}"
 
-            parts = []   # (khoan_label, text, start, end, page_s, page_e)
+            amend = sua_doi.get(art)
+            if amend:
+                ctx += f" | [ĐÃ ĐƯỢC SỬA ĐỔI, BỔ SUNG BỞI {amend['by']}]"
+
+            # parts: [(nhãn khoản/phần, [units])]; unit = (text, start, end), header bảng lặp lại có offset None
+            parts = []
             if sg["manual"]:
-                full = units[0][0]
+                full, base_off = units[0][0], units[0][1]
                 for txt, lab in split_manual(full):
-                    # vị trí: tìm dòng đầu và cuối của mảnh trong full để quy ra offset
-                    first = txt.split("\n")[-1 if False else 0]
-                    s0 = units[0][1] + full.find(txt.split("\n")[0]) if full.find(txt.split("\n")[0]) >= 0 else units[0][1]
-                    last_line = txt.split("\n")[-1]
-                    e_idx = full.find(last_line)
-                    e0 = units[0][1] + (e_idx + len(last_line) if e_idx >= 0 else len(full))
-                    parts.append((lab, txt, s0, e0))
+                    parts.append((lab, manual_units(txt, full, base_off)))
             else:
                 total = sum(len(u[0]) + 1 for u in units)
                 if sg["kind"] == "dieu" and total > MAX_CHARS:
                     for lo, hi, us in split_by_khoan(units):
-                        lab = None if lo is None else (f"Khoản {lo}" if lo == hi else f"Khoản {lo}-{hi}")
-                        parts.append((lab, "\n".join(u[0] for u in us), us[0][1], us[-1][2]))
+                        parts.append((khoan_label(lo, hi), us))
                 elif total > MAX_CHARS * 1.15:       # phụ lục / mục / chương dài: gói theo dòng
-                    for g in pack_units(units, MAX_CHARS):
-                        parts.append((None, "\n".join(u[0] for u in g), g[0][1], g[-1][2]))
+                    parts += [(None, g) for g in pack_units(units, MAX_CHARS)]
                 else:
-                    parts.append((None, "\n".join(u[0] for u in units), units[0][1], units[-1][2]))
+                    parts.append((None, units))
+            parts = fit_parts(parts, ctx, count_tokens, budget)
 
-            for k, (lab, txt, s0, e0) in enumerate(parts, 1):
+            for k, (lab, us) in enumerate(parts, 1):
+                offs = [u for u in us if u[1] is not None]
+                s0, e0 = offs[0][1], offs[-1][2]
                 if k == 1 and sg.get("head") and not sg.get("heading_in_body"):
                     s0 = min(s0, sg["head"][0][1])
                 suffix = f"-p{k}" if len(parts) > 1 else ""
                 head = ctx + (f" | {lab}" if lab else "")
                 cit_art = art + (f", {lab}" if lab and lab.startswith("Khoản") else "")
-                body = txt.strip()
+                body = "\n".join(u[0] for u in us).strip()
+                text = head + "\n" + body
+                loai = content_type(sg, art, body)
                 chunks.append({
+                    "_seg": (doc_id, seg_no), "_suffix": suffix,
                     "chunk_id": cid + suffix,
                     "doc_id": doc_id, "so_hieu": d["so_hieu"], "doc_title": d["tieu_de"], "nam": d["nam"],
-                    "chu_de": d["chu_de"], "doi_tuong": d["doi_tuong"], "hieu_luc": d["hieu_luc"],
+                    "chu_de": d["chu_de"], "doi_tuong": d["doi_tuong"],
+                    "hieu_luc": "bi_sua_doi" if amend else d["hieu_luc"],
+                    "bi_sua_doi_boi": amend["by"] if amend else None,
+                    "ngay_ban_hanh": d.get("ngay_ban_hanh"),
                     "effective_date": d.get("effective_date"),
                     "phan": sg["phan"], "chuong": sg.get("chuong"), "muc": sg.get("sub_muc"),
                     "article": art, "article_title": sg["title"] or None,
@@ -516,18 +698,18 @@ def main():
                     "page": str(sg["page_start"]) if sg["page_start"] == sg["page_end"] else f"{sg['page_start']}-{sg['page_end']}",
                     "page_start": sg["page_start"], "page_end": sg["page_end"],
                     "citation": f"[{d['so_hieu']} - {cit_art}]",
-                    "text": head + "\n" + body,
-                    "n_chars": len(body), "char_start": s0, "char_end": e0,
+                    "text": text,
+                    "n_chars": len(body), "n_tokens": count_tokens(text), "char_start": s0, "char_end": e0,
+                    "loai_noi_dung": loai,
+                    "tim_kiem_mac_dinh": not (amend or loai == "mau_bieu" or doc_id in man.get("khong_tim_kiem_mac_dinh", {})),
                     "ocr_corrected": bool(sg.get("ocr_corrected")),
                     "ocr_noisy_table": art in man["bang_ocr_nhieu"].get(doc_id, []),
+                    "ocr_fixes": sum(rep["fixed_lines"].get(u[0], 0) for u in us if u[1] is not None),
                 })
 
     # ---- kiểm tra ----
-    seen = Counter()
-    for c in chunks:
-        seen[c["chunk_id"]] += 1
-        if seen[c["chunk_id"]] > 1:
-            c["chunk_id"] += f"-dup{seen[c['chunk_id']]}"
+    # chunk_id trùng (vd. nhiều "Phụ lục" không số trong cùng văn bản): thêm trang bắt đầu, không phụ thuộc thứ tự
+    chunks = disambiguate_ids(chunks)
     ids = [c["chunk_id"] for c in chunks]
     dup = [k for k, v in Counter(ids).items() if v > 1]
     if dup:
@@ -538,16 +720,40 @@ def main():
     with open(os.path.join(BASE, "chunks_warnings.txt"), "w", encoding="utf-8") as w:
         w.write("\n".join(warnings) + "\n")
 
+    report_out = {
+        "_ghi_chu": "Thống kê làm sạch OCR của chunk.py v3. ocr_text/ giữ nguyên bản OCR gốc để đối chiếu.",
+        "so_lan_sua_dau_theo_cum_tu": dict(fixer.counts.most_common()),
+        "theo_van_ban": {
+            k: {"so_lan_sua_dau": sum(v["fixed_lines"].values()),
+                "chuoi_rac_thay_bang_dong_cham": v["chuoi_rac_thay_bang_dong_cham"],
+                "so_dong_rac_da_bo": len(v["dong_rac_da_bo"]), "dong_rac_da_bo": v["dong_rac_da_bo"]}
+            for k, v in cleanup_report.items()},
+    }
+    with open(os.path.join(BASE, "ocr_cleanup_report.json"), "w", encoding="utf-8") as w:
+        json.dump(report_out, w, ensure_ascii=False, indent=1)
+
     per_doc = Counter(c["doc_id"] for c in chunks)
     lens = [c["n_chars"] for c in chunks]
+    toks = sorted(c["n_tokens"] for c in chunks)
     stats = {"tong_chunk": len(chunks), "trung_binh_chars": round(sum(lens) / len(lens)),
              "min_chars": min(lens), "max_chars": max(lens),
+             "tokenizer": args.tokenizer, "max_tokens_cau_hinh": budget,
+             "token_min": toks[0], "token_trung_vi": toks[len(toks) // 2],
+             "token_p95": toks[min(len(toks) - 1, int(0.95 * len(toks)))], "token_max": toks[-1],
+             "chunk_vuot_max_tokens": sum(t > budget for t in toks),
              "chunk_id_trung": len(dup), "chunk_ocr_corrected": sum(c["ocr_corrected"] for c in chunks),
              "chunk_bang_ocr_nhieu_chua_chep_tay": sum(c["ocr_noisy_table"] for c in chunks),
+             "chunk_bi_sua_doi": sum(bool(c["bi_sua_doi_boi"]) for c in chunks),
+             "chunk_tim_kiem_mac_dinh": sum(c["tim_kiem_mac_dinh"] for c in chunks),
+             "chunk_theo_loai_noi_dung": dict(Counter(c["loai_noi_dung"] for c in chunks)),
+             "tong_so_lan_sua_dau_ocr": sum(fixer.counts.values()),
+             "tong_dong_rac_da_bo": sum(len(v["dong_rac_da_bo"]) for v in cleanup_report.values()),
              "so_canh_bao": len(warnings), "chunk_theo_van_ban": dict(per_doc)}
-    json.dump(stats, open(os.path.join(BASE, "chunks_stats.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    with open(os.path.join(BASE, "chunks_stats.json"), "w", encoding="utf-8") as w:
+        json.dump(stats, w, ensure_ascii=False, indent=2)
     with open(os.path.join(BASE, "chunks_preview.md"), "w", encoding="utf-8") as w:
-        w.write(f"# Preview chunking v2 ({len(chunks)} chunk)\n\nTB {stats['trung_binh_chars']} ký tự/chunk, min {stats['min_chars']}, max {stats['max_chars']}\n\n")
+        w.write(f"# Preview chunking v3 ({len(chunks)} chunk)\n\nTB {stats['trung_binh_chars']} ký tự/chunk, min {stats['min_chars']}, max {stats['max_chars']}; "
+                f"token trung vị {stats['token_trung_vi']}, max {stats['token_max']} (giới hạn {budget})\n\n")
         for doc_id in per_doc:
             w.write(f"## {doc_id} ({per_doc[doc_id]} chunk)\n\n")
             for c in [x for x in chunks if x["doc_id"] == doc_id][:3]:
