@@ -43,11 +43,12 @@ PAGE_RE = re.compile(r"^=====\s*PAGE\s+(\d+)\s*=====\s*$")
 DIEU_RE = re.compile(r"^\s*[ĐD]i[êeéèẻẽẹềếểễệ]u\s+(\d{1,3})\s*[\.\:,]*\s+(\S.*)$")
 CHUONG_RE = re.compile(r"^\s*(?:CHƯƠNG|Chương)\s*([IVXLYÏHĨỊ1]*)\s*$", re.IGNORECASE)
 PHULUC_RE = re.compile(r"^\s*(PHỤ LỤC|Phụ lục)\s*([0-9IVXHÏĨ]{0,4})\s*[:;\.]?\s*$")
-MAU_RE = re.compile(r"^\s*(Mẫu số|Mẫu sô|MẪU SỐ|Mẫu)\s*([0-9Il]{1,3})\s*[!:;\.]?\s*$")
+MAU_RE = re.compile(r"^\s*(Mẫu\s*số|Mẫu\s*sô|Mẫu)\s*([0-9Il]{1,3})\s*[!:;\.]?\s*$", re.IGNORECASE)
 KHOAN_RE = re.compile(r"^\s*(\d{1,2})\s*[\.,]\s+(\S.*)$")
 SUBMUC_RE = re.compile(r"^\s*Mục\s+([0-9Il]{1,3})\s*[-–:]\s*(.+)$")
 MUC_RE = re.compile(r"^\s*(\d)\s*\.\s+(\S.{3,})$")
-NOINHAN_RE = re.compile(r"^\s*Nơi nhận\b", re.IGNORECASE)
+NOINHAN_RE = re.compile(r"^\s*N[ơởo]{1,2}i?\s*nh[aậ]n\b", re.IGNORECASE)  # gồm cả OCR 'Nởơi nhận'
+BM_CODE_RE = re.compile(r"^\s*BM\.\d")   # mã biểu mẫu (BM.05.CTSV.02): mốc dừng khối Nơi nhận
 PAGENUM_RE = re.compile(r"^\s*[\(\[]?\d{1,2}[\)\]]?\s*$")
 ROMAN = {"I": 1, "V": 5, "X": 10}
 
@@ -179,14 +180,8 @@ def split_by_khoan(units):
             hi = k
     if buf:
         merged.append((lo, hi, buf))
-    # khoản đơn vẫn quá dài (không có khoản/bảng): chẻ theo dòng
-    out = []
-    for lo, hi, us in merged:
-        if sum(len(x[0]) + 1 for x in us) <= MAX_CHARS * 1.15:
-            out.append((lo, hi, us)); continue
-        for g in pack_units(us, MAX_CHARS):
-            out.append((lo, hi, g))
-    return out
+    # Khoản dài để nguyên 1 phần; bộ tách theo token (clean break + presplit) sẽ chẻ đúng ranh giới câu
+    return [(lo, hi, us) for lo, hi, us in merged]
 
 
 def idx_next_is_table(paras, p):
@@ -427,6 +422,7 @@ def main(argv=None):
             pg, ln = items[idx]; idx += 1
             if pg == "PAGE":
                 page = ln
+                skip_noinhan = False      # khối 'Nơi nhận' kết thúc ở ranh giới trang, không nuốt biểu mẫu trang sau
                 if cur is not None:
                     cur["page_end"] = max(cur["page_end"], page)
                 continue
@@ -462,6 +458,8 @@ def main(argv=None):
             # ---- Nơi nhận / chữ ký: bỏ tới heading kế ----
             if NOINHAN_RE.match(ln):
                 skip_noinhan = True; continue
+            if skip_noinhan and BM_CODE_RE.match(ln):
+                skip_noinhan = False      # gặp mã biểu mẫu mới -> dừng bỏ khối Nơi nhận
             cm = CHUONG_RE.match(ln)
             if cm and not in_phuluc:
                 # cần dòng tiêu đề viết hoa theo sau thì mới là heading chương
@@ -665,11 +663,14 @@ def main(argv=None):
                 if sg["kind"] == "dieu" and total > MAX_CHARS:
                     for lo, hi, us in split_by_khoan(units):
                         parts.append((khoan_label(lo, hi), us))
-                elif total > MAX_CHARS * 1.15:       # phụ lục / mục / chương dài: gói theo dòng
-                    parts += [(None, g) for g in pack_units(units, MAX_CHARS)]
-                else:
+                else:                                # phụ lục / mục / chương: để token splitter chẻ theo câu
                     parts.append((None, units))
             parts = fit_parts(parts, ctx, count_tokens, budget)
+            # loai_noi_dung tính 1 lần trên toàn seg để mọi phần tách (-p1,-p2,...) kế thừa đúng
+            seg_loai = content_type(sg, art, "\n".join(u[0] for u in units))
+            # chunk thủ tục/mẫu biểu/văn bản viên chức: không nằm trong tìm kiếm mặc định
+            seg_searchable = not (amend or seg_loai in ("mau_bieu", "mo_dau", "quyet_dinh")
+                                  or doc_id in man.get("khong_tim_kiem_mac_dinh", {}))
 
             for k, (lab, us) in enumerate(parts, 1):
                 offs = [u for u in us if u[1] is not None]
@@ -681,7 +682,6 @@ def main(argv=None):
                 cit_art = art + (f", {lab}" if lab and lab.startswith("Khoản") else "")
                 body = "\n".join(u[0] for u in us).strip()
                 text = head + "\n" + body
-                loai = content_type(sg, art, body)
                 chunks.append({
                     "_seg": (doc_id, seg_no), "_suffix": suffix,
                     "chunk_id": cid + suffix,
@@ -700,8 +700,8 @@ def main(argv=None):
                     "citation": f"[{d['so_hieu']} - {cit_art}]",
                     "text": text,
                     "n_chars": len(body), "n_tokens": count_tokens(text), "char_start": s0, "char_end": e0,
-                    "loai_noi_dung": loai,
-                    "tim_kiem_mac_dinh": not (amend or loai == "mau_bieu" or doc_id in man.get("khong_tim_kiem_mac_dinh", {})),
+                    "loai_noi_dung": seg_loai,
+                    "tim_kiem_mac_dinh": seg_searchable,
                     "ocr_corrected": bool(sg.get("ocr_corrected")),
                     "ocr_noisy_table": art in man["bang_ocr_nhieu"].get(doc_id, []),
                     "ocr_fixes": sum(rep["fixed_lines"].get(u[0], 0) for u in us if u[1] is not None),

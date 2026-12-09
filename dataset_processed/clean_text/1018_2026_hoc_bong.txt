@@ -32,7 +32,7 @@ Căn cứ Quyết định số 1019/QĐ-ĐHĐL ngày 24 tháng 7 năm 2018 của
 Trường Đại học Điện lực ban hành Quy chế công tác sinh viên Trường Đại học
 Điện lực đối với chương trình đào tạo hệ đại học chính qwy;
 Căn cứ Quyết định số 36/QĐ-ĐHĐL ngày l6 tháng 01 năm 2020 của
-Trường Đại học Điện lực về việc ban hành Owy chế chỉ tiêu nội bộ Trường Đại
+Trường Đại học Điện lực về việc ban hành Owy chế chi tiêu nội bộ Trường Đại
 học Điện lực;
 Căn cứ Quyết định số 831/QĐÐ-ĐHĐL ngày 27 tháng 5 năm 2024 của
 Trường Đại học Điện lực về việc sửa đổi, bổ Sung mỘI số điều của Quy chế chỉ
@@ -46,6 +46,12 @@ năm học 2025-2026. Những quy chế, quy định trước đây trái với 
 được bãi bỏ.
 Điều 3. Các đơn vị thuộc, trực thuộc Trường Đại học Điện lực và các tổ
 chức, cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./. @/_
+. BỘ CÔNG THƯƠNG CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC Độc lập - Tự do - Hạnh phúc
+QUY CHẺ
+Xét, cấp học bổng dành cho sinh viên Trường Đại học Điện lực
+(Ban hành kèm theo Quyết định số {OI#fQĐÐ-ĐHĐL ngày t†(háng?† năm 2026
+của Trường Đại học Điện lực)
 Chương Ï
 NHỮNG QUY ĐỊNH CHUNG
 Điều 1. Phạm vi điều chỉnh và đối tượng áp dụng
@@ -85,7 +91,7 @@ và học phí của các học phần cấp chứng chỉ).
 b) Nguồn học bổng KKHT thực tế là số kinh phí được Nhà trường ban hành
 quyết định cấp học bổng KKHT sau khi hoàn thành quá trình xét học bổng KKHT
 mỗi kỳ học. Nguồn học bổng KKHT thực tế không thấp hơn nguồn học bổng
-KKHT dự kiến và không vượt kế hoạch vốn hàng năm dành cho học bổng kkht
+KKHT dự kiến và không vượt kế hoạch vốn hàng năm dành cho học bổng KKHT
 tính theo từng học kỳ.
 2. Nguồn học bổng dành cho sinh viên đi du học là nguồn kinh phí được
 trích từ nguồn thu hợp pháp của Trường Đại học Điện lực và được phân bố theo
@@ -133,11 +139,9 @@ Bảng phân loại học bổng và mức học bổng khuyến khích học t�
 Học phí học kỳ được tính như sau:
 Học phí học kỳ = Σ (i=1..n) TCHP_i * MHP_i
 Trong đó:
-+ n là số học phần đăng ký trong học kỳ đó của sinh viên (không tính
-các học phân học lại, học cải thiện và các môn học câp chứng chỉ).
-+ TCHP:: số tín chỉ học phí của học phần thứ ¡ trong trong học kỳ đó.
-+ MHP:: đơn giá học phí một tín chỉ của học phần thứ ¡ trong học kỳ
-xét học bổng KKHT.
++ n là số học phần đăng ký trong học kỳ đó của sinh viên (không tính các học phần học lại, học cải thiện và các môn học cấp chứng chỉ).
++ TCHP_i: số tín chỉ học phí của học phần thứ i trong học kỳ đó.
++ MHP_i: đơn giá học phí một tín chỉ của học phần thứ i trong học kỳ xét học bổng KKHT.
 Điều 7. Nguyên tắc xét học bổng
 1. Đảm bảo tính chính xác, công khai, dân chủ, công bằng, đúng quy trình,
 kịp thời trên cơ sở đánh giá đúng thành tích học tập và rèn luyện của sinh viên.
@@ -171,8 +175,8 @@ tiêu chuẩn thì được xét, cấp học bổng KKHT như những sinh viê
 8. Các trường hợp phát sinh khác, Hiệu trưởng xem xét, quyết định trên cơ sở
 ý kiến và phương án đề xuất của Hội đồng xét, cấp học bổng KKHT của Nhà trường.
 Điều 8. Thời gian xét và cấp học bổng
-I1. Học bổng kkht được xét, cấp theo từng học kỳ chính của năm học. Mỗi
-năm học có 02 học kỳ xét học bổng KKHIT.
+I1. Học bổng KKHT được xét, cấp theo từng học kỳ chính của năm học. Mỗi
+năm học có 02 học kỳ xét học bổng KKHT.
 2. Thời hạn ban hành quyết định cấp học bổng không quá 5 tháng kể từ khi
 kết thúc thi học kỳ.
 Điều 9. Điều kiện được xét, cấp học bổng
@@ -225,7 +229,7 @@ dự kiến được xét học bổng (nếu có).
 5. Tổ chức họp Hội đồng xét, cấp học bổng KKHT cho sinh viên.
 6. Trên cơ sở kết luận của Hội đồng xét, cấp học bổng KKHT, Phòng Công
 tác Sinh viên trình Hiệu trưởng ban hành quyết định cấp học bổng KKHT học kỳ
-và công bố danh sách sinh viên được nhận học bổng KKHT trên công thông tin
+và công bố danh sách sinh viên được nhận học bổng KKHT trên cổng thông tin
 sinh viên của Trường.
 7. Phòng Kế hoạch — Tài chính thực hiện chi tiền học bổng KKHT cho sinh
 viên theo quyết định cấp học bổng KKHT.
@@ -292,7 +296,7 @@ bổng Nhà trường sẽ xét cụ thể từng trường hợp để đề xu
 quyết định.
 2. Mức học bổng
 Nhà trường cấp 01 suất học bổng cho Thủ khoa tuyên sinh của Trường, giá
-trị học bổng theo mức chỉ quy định tại Quy chế chỉ tiêu nội bộ của Trường Đại
+trị học bổng theo mức chỉ quy định tại Quy chế chi tiêu nội bộ của Trường Đại
 học Điện lực.
 Điều 20. Quy trình xét, cấp học bổng tuyển sinh đại học chính quy
 1. Sau khi có kết quả trúng tuyển nhập học, Phòng Công tác Sinh viên phối
@@ -395,13 +399,13 @@ bông cho sinh viên.
 b) Cung cấp danh sách sinh viên đủ điều kiện được xét học bổng cho Phòng
 Kế hoạch - Tài chính.
 c) Công bố công khai điều kiện, số lượng, danh sách sinh viên được cấp
-học bổng trên công thông tin sinh viên của Nhà trường.
+học bổng trên cổng thông tin sinh viên của Nhà trường.
 d) Tiếp nhận ý kiến phản hồi của sinh viên về những sai lệch (nếu có),
 chuyên cho các đơn vị có liên quan đề xử lý và trả lời sinh viên.
 2. Phòng Khảo thí và Đảm bảo chất lượng
 a) Cung cấp kết quả thi của sinh viên cho Phòng Quản lý Đào tạo sau 03
 tuân kể từ thời điễm kết thúc thi học kỳ chính của từng khóa đào tạo.
-b) Cung cấp danh sách sinh viên vắng thi, cắm thi, bị xử lý vi phạm quy
+b) Cung cấp danh sách sinh viên vắng thi, cấm thi, bị xử lý vi phạm quy
 chế thi cho Phòng Công tác Sinh viên.
 3. Phòng Quản lý Đào tạo
 Cung cấp cho Phòng Công tác Sinh viên (ï) khối lượng học tập sinh viên
@@ -454,11 +458,11 @@ MẪU BIÊN BẢN HỌP XÉT HỌC BỔNG TÀI TRỢ
 Hiệu trưởng Trường Đại học Điện lực)
 TRƯỜNG ĐẠI HỌC ĐIỆNLỰC CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM
 NHA eyaenennsveeeesen Độc lập - Tự do - Hạnh phúc
-Số:........./BB-KHOA Hà Nội, ngày....... tháng....... năm 202..
+Số:.......... Hà Nội, ngày.......... tháng.......... năm 202..
 BIÊN BẢN
-Về việc họp xét Học bổng .....(tên học bổng)................ .-
+Về việc họp xét Học bổng .......... học bổng).......... .-
 THỜN MIN TH Gaa gan ..........
-0u 07... . ..................
+0u 07... . ..........
 CHñ B1 E06 BH eeueưgugdadaddda-gagtgitdgastadqGsisgbäqoigi0ggs8lzs@Gigt6tisga4esest
 THỨ Kỷ phí biện DẪN ..........
 Thành viên dự hỌp:: .......... c1 nh TH HT KH ng
@@ -469,19 +473,19 @@ II. Nội dung cuộc họp:
 STT | Mã sinh viên | Họ và tên | Lớp Ngành học tập KOQRL
 năm học... | năm học...
 2.2. Nội dung họp
-.......... ( a ..........
-" .......... .( (ÍaAÁA.. (CÁ.
-"- .......... (di... (da ai aaa.-aa-a---......-
-.......... ..aa ..........
+.ÔŒÓ.......... ( a (aiaiaiaaiaiaiiaaia.a..aaa..........
+" ằẶẮẶẮẶẮKX<K.W.......... .( (ÍaAÁA.. (CÁ.
+"- .......... (di... (da ai aaa.-aa-a---..........
+"ẦẦẮẦẦẮẮ.......... ..aa ..........
 II. Kết luận:
-Sau khi thảo luận, Khoa .......... thống nhất, lựa chọn được ...... sinh viên
-đủ tiêu chuẩn, điều kiện đề xuất nhận Học bổng ....(/ên học bổng tài trợ)..... với tỷ lệ
+Sau khi thảo luận, Khoa .......... thống nhất, lựa chọn được .......... sinh viên
+đủ tiêu chuẩn, điều kiện đề xuất nhận Học bổng .......... học bổng tài trợ).......... với tỷ lệ
 % thành viên dự họp nhất trí thông qua. Cụ thể như sau:
-.....
+..........
 STT | Mã sinh viên | Họ và tên | Lớp Ngành Đối tượng
 |
 Biên bản được tất cả các thành viên tham dự nhất trí và thông qua tại cuộc họp.
-Cuộc họp kết thúc vào ....h...... cùng ngày./.
+Cuộc họp kết thúc vào .......... cùng ngày./.
 THƯ KÝ CHỦ TRÌ
 (Ký và ghi rõ họ tên) (Ký và ghi rõ họ tên)
 Xx&
@@ -491,36 +495,51 @@ MẪU TỜ TRÌNH HỌP XÉT HỌC BỔNG TÀI TRỢ
 Hiệu trưởng Trường Đại học Điện lực)
 TRƯỜNG ĐẠI HỌC ĐIỆN LỰC CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM
 KHOA se enieennseseeeeee Độc lập - Tự do - Hạnh phúc
-Sô ¬..... /TTr-KHOA ......... Hà Nội, ngày ¬ tháng ¬ năm 2025
+Sô ¬.......... /TTr-KHOA .......... Hà Nội, ngày ¬ tháng ¬ năm 2025
 TỜ TRÌNH
-Về việc đề xuất sinh viên nhận Học bổng .....(tên học bổng)............
+Về việc đề xuất sinh viên nhận Học bổng .......... học bổng)..........
 Kính gửi: Hội đồng xét, cấp học bổng từ nguồn tài trợ Trường Đại học Điện lực
-Căn cứ Thông báo số ...../TB-ĐHĐL ngày .../../2025 của Trường Đại học Điện
-lực về việc đăng ký xét Học bổng ..........(tên học bổng)........... đành cho sinh viên
+Căn cứ Thông báo số .......... ngày .../../2025 của Trường Đại học Điện
+lực về việc đăng ký xét Học bổng .......... học bổng).......... đành cho sinh viên
 Trường Đại học Điện lực;
-Căn cứ Biên bản số ....../BB-KHOA ngày .../../2025 của Khoa ........... về việc họp
-xét Học bổng .......... (rên học bổng)............
-Khoa ......... đề xuất danh sách ......... sinh viên (số lượng sinh viên nhận học
+Căn cứ Biên bản số .......... ngày .../../2025 của Khoa .......... về việc họp
+xét Học bổng .......... (rên học bổng)..........
+Khoa .......... đề xuất danh sách .......... sinh viên (số lượng sinh viên nhận học
 bồng) nhận Học bổng ¬— (tên học bổng); danh sách chi tiết được đính kèm tại
 Phụ lục;
 KHỔ  usabGangunaaasa trình Hội đồng xét, cấp học bổng từ nguồn tài trợ của
 Nhà trường xem xét, phê duyệt./.
+- DANH SÁCH TRÍCH NGANG SINH VIÊN ĐỀ NGHỊ ĐƯỢC CÁP
+HỌC BỔNG
+(Kèm theo Tờ trình số
+1 .......... ndaaa
+Điểm TBC | p¡á
+học tập — Ấ £ Số tài 2 R
+STT MSV | Họ và tên Lớp Ngành ' UỆN..- KORL Đối tượng | Số điện thoại ~ Tên ngân
+: HK...năm % khoản :
+- HK... năm hàng
+học.......... h
+ọc..........
+|
+Hà Nội ngày tháng năm 202...
+KHOÁ cerinorir... NGƯỜI LẬP
+GP ĐỒ VN LƯU ESÙ (Kỹ và ghi rõ họ tên)
 Phụ lục 3:
 MẪU BIÊN BẢN BÀN GIAO TÀI LIỆU PHỤC VỤ XÉT, CÁP
 HỌC BỔNG TÀI TRỢ
 TRƯỜNG ĐẠI HỌC ĐIỆN LỰC CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM
 KHUA ggaqauaaeooee Độc lập - Tự do - Hạnh phúc
-QC se essoasi /BB-KHOA......... Hà Nội, ngày...... tháng...... năm 202...
+QC se essoasi /BB-KHOA.......... Hà Nội, ngày.......... tháng.......... năm 202...
 BIÊN BẢN
-Về việc bàn giao các tài liệu phục vụ xét, cấp .....(tên học bổng)........
+Về việc bàn giao các tài liệu phục vụ xét, cấp .......... học bổng)..........
 1. Thời gian, địa điểm:
-- Thời .......... HH kg ng
+- Thời ØI4N::.......... HH kg ng
 - Địa điềm: .......... Ăn neeeeeeee “`.
 2. Đanh mục các tài liệu bàn giao
 2.1. Tờ trình đề nghị xét học bổng của Khoa
 2.2. Biên bản họp xét học bổng của Khoa
 2.3. Các tài liệu khác (bao gồm số lượng hồ sơ bàn giao...)
-....ÔÔÔÔÔÔÔÔÔÔÔÔÓÔ ..........
+.......... ó.ó.ó..........
 lu ung và Phòng Công tác Sinh viên đã kiểm tra và thống nhất số -:
 lượng và nội dung các hồ sơ được bàn giao. Kể từ thời điểm ký biên bản, Phòng Công
 tác Sinh viên chịu trách nhiệm tiếp nhận các tài liệu từ Khoa, kiểm tra và tổ chức q1

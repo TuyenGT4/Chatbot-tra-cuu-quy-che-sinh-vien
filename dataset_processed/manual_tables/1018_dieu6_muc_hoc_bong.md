@@ -15,3 +15,7 @@ Bảng phân loại học bổng và mức học bổng khuyến khích học t�
 
 Học phí học kỳ được tính như sau:
 Học phí học kỳ = Σ (i=1..n) TCHP_i * MHP_i
+Trong đó:
++ n là số học phần đăng ký trong học kỳ đó của sinh viên (không tính các học phần học lại, học cải thiện và các môn học cấp chứng chỉ).
++ TCHP_i: số tín chỉ học phí của học phần thứ i trong học kỳ đó.
++ MHP_i: đơn giá học phí một tín chỉ của học phần thứ i trong học kỳ xét học bổng KKHT.
