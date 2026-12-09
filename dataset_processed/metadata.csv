@@ -1,0 +1,14 @@
+doc_id,so_hieu,nam,chu_de,doi_tuong,hieu_luc,effective_date,so_trang,ap_dung,thay_the_cho,ghi_chu
+1018_2026_hoc_bong,1018/QĐ-ĐHĐL,2026,hoc_bong,sinh vien,con_hieu_luc,,20,từ HK2 năm học 2025-2026,367/QĐ-ĐHĐL (2022); 1653/QĐ-ĐHĐL (2023),
+1030_2024_thi_dua_khen_thuong,1030/QĐ-ĐHĐL,2024,thi_dua_khen_thuong,"vien chuc, nguoi lao dong",con_hieu_luc,,42,từ năm học 2023-2024,1229/QĐ-ĐHĐL (2022),"Chủ yếu cho viên chức/NLĐ, không phải sinh viên. Khen thưởng SV nằm ở Chương IV của 1314."
+1089_2026_mien_giam_hoc_phi,1089/QĐ-ĐHĐL,2026,hoc_phi_ho_tro,sinh vien,con_hieu_luc,,21,từ năm học 2026-2027,,
+1434_2026_tu_van_hoc_duong,1434/QĐ-ĐHĐL,2026,tu_van_hoc_duong,sinh vien,con_hieu_luc,,9,từ ngày ký (2026),,
+1628_2026_co_van_hoc_tap,1628/QĐ-ĐHĐL,2026,co_van_hoc_tap,"sinh vien, co van hoc tap",con_hieu_luc,2026-06-30,30,từ năm học 2026-2027,658/QĐ-ĐHĐL (2022),
+1800_2026_van_hoa_hoc_duong,1800/QĐ-ĐHĐL,2026,van_hoa_hoc_duong,nguoi hoc,con_hieu_luc,,11,từ năm học 2026-2027,1289/QĐ-ĐHĐL (2024),
+1835_2024_quy_che_dao_tao,1835/QĐ-ĐHĐL,2024,dao_tao,sinh vien,con_hieu_luc,,43,các khóa tuyển sinh sau 03/5/2021,208/QĐ-ĐHĐL (2022); 754/QĐ-ĐHĐL (2023),
+2022_2026_quy_trinh_ky_luat,2022/QĐ-ĐHĐL,2026,ky_luat,sinh vien,con_hieu_luc,2026-07-07,29,hiệu lực 07/7/2026,1397/QĐ-ĐHĐL (2022),
+423_2026_trang_phuc,423/QĐ-ĐHĐL,2026,trang_phuc,nguoi hoc,con_hieu_luc,,13,từ ngày ký (2026),,
+331_2024_danh_gia_ren_luyen,331/QĐ-ĐHĐL,2024,ren_luyen,sinh vien,con_hieu_luc,,17,"từ ngày ký (2024), đã được 543/2026 điều chỉnh bổ sung",,"Văn bản GỐC về đánh giá kết quả rèn luyện (phân loại, quy trình, sử dụng kết quả, khiếu nại). 543/2026 chỉ điều chỉnh/bổ sung tiêu chí & khung điểm của văn bản này."
+543_2026_dieu_chinh_danh_gia_ren_luyen,543/QĐ-ĐHĐL,2026,ren_luyen,sinh vien,con_hieu_luc,,10,từ HK2 năm học 2025-2026,,Điều chỉnh/bổ sung tiêu chí & khung điểm của 331/QĐ-ĐHĐL (2024). Văn bản gốc 331 ĐÃ có trong dataset (331_2024_danh_gia_ren_luyen). Chứa đủ bảng chấm điểm (PL1+PL2).
+71_2024_chuc_nang_phong_ctsv,71/NQ-HĐT,2024,to_chuc,don vi,con_hieu_luc,,7,từ ngày ký (2024),,"Thông tin tổ chức, ít liên quan truy vấn sinh viên trực tiếp."
+1314_2026_quy_che_ctsv,1314/QĐ-ĐHĐL,2026,cong_tac_sinh_vien,sinh vien,con_hieu_luc,2026-06-30,37,từ năm học 2026-2027,1019/QĐ-ĐHĐL (2018); 1475/QĐ-ĐHĐL (2023),Văn bản khung quan trọng nhất; chứa khen thưởng & kỷ luật SV.

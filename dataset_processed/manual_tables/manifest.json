@@ -1,0 +1,108 @@
+{
+ "_ghi_chu": "Cấu hình cho chunk.py v2. Bảng chép tay từ ảnh scan (ocr_corrected). Không sửa câu chữ pháp lý.",
+ "patches": [
+  {
+   "doc_id": "1018_2026_hoc_bong",
+   "start_re": "^Điều 6\\.",
+   "start_inclusive": false,
+   "end_re": "^Trong đó:",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1018_dieu6_muc_hoc_bong.md",
+     "page_start": 5,
+     "page_end": 5
+    }
+   ]
+  },
+  {
+   "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+   "start_re": "^PHỤ LỤC 1$",
+   "start_inclusive": true,
+   "end_re": "^PHỤ LỤC 2$",
+   "blocks": [
+    {
+     "kind": "segment",
+     "file": "543_PL1_phieu_danh_gia_ren_luyen.md",
+     "label": "Phụ lục 1",
+     "title": "Phiếu đánh giá kết quả rèn luyện sinh viên",
+     "phan": "phu_luc",
+     "page_start": 2,
+     "page_end": 5
+    }
+   ]
+  },
+  {
+   "doc_id": "2022_2026_quy_trinh_ky_luat",
+   "start_re": "^5\\. NỘI DUNG QUY TRÌNH",
+   "start_inclusive": true,
+   "end_re": "^8\\. RỦI RO",
+   "blocks": [
+    {
+     "kind": "segment",
+     "file": "2022_muc5_noi_dung_quy_trinh.md",
+     "label": "Mục 5",
+     "title": "NỘI DUNG QUY TRÌNH",
+     "phan": "van_ban_kem_theo",
+     "page_start": 6,
+     "page_end": 8
+    },
+    {
+     "kind": "segment",
+     "file": "2022_muc6_ho_so_luu_tru.md",
+     "label": "Mục 6",
+     "title": "HỒ SƠ VÀ LƯU TRỮ",
+     "phan": "van_ban_kem_theo",
+     "page_start": 8,
+     "page_end": 10
+    },
+    {
+     "kind": "segment",
+     "file": "2022_muc7_phu_luc.md",
+     "label": "Mục 7",
+     "title": "PHỤ LỤC",
+     "phan": "van_ban_kem_theo",
+     "page_start": 10,
+     "page_end": 10
+    }
+   ]
+  }
+ ],
+ "chuong_giu_nguyen_theo_ban_in": {
+  "1018_2026_hoc_bong": [
+   5
+  ]
+ },
+ "muc_start_re": {
+  "2022_2026_quy_trinh_ky_luat": "^\\s*1\\.\\s*MỤC ĐÍCH",
+  "71_2024_chuc_nang_phong_ctsv": "^\\s*1\\.\\s*Mục đích"
+ },
+ "strip_re": {
+  "2022_2026_quy_trinh_ky_luat": [
+   "^\\s*(Mã hiệu|Lần ban hành|Ngày hiệu lực)\\s*:",
+   "^\\s*Trang\\s*:\\s*\\d+\\s*/\\s*\\d+",
+   "HỆ THỐNG QUẢN LÝ CHẤT LƯỢNG",
+   "ISO 21001"
+  ]
+ },
+ "muc_titlecase_reset_per_chuong": [
+  "71_2024_chuc_nang_phong_ctsv"
+ ],
+ "dieu_trung_so_ban_in": {
+  "1089_2026_mien_giam_hoc_phi": [
+   14
+  ]
+ },
+ "bang_ocr_nhieu": {
+  "543_2026_dieu_chinh_danh_gia_ren_luyen": [
+   "Phụ lục 2"
+  ],
+  "331_2024_danh_gia_ren_luyen": [
+   "Phụ lục 1",
+   "Phụ lục 2"
+  ],
+  "1089_2026_mien_giam_hoc_phi": [
+   "Phụ lục H"
+  ]
+ }
+}

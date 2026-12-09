@@ -1,0 +1,21 @@
+# Môi trường
+.env
+.venv/
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# IDE / hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+
+# Dữ liệu sinh ra khi chạy
+*.log
+chroma_db/
+uploads/
+
+# PDF gốc, nặng, tải lại từ epu.edu.vn
+data/
