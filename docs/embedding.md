@@ -1,0 +1,35 @@
+# Bước embedding: nạp chunks vào PostgreSQL + pgvector
+
+Pipeline: `dataset_processed/chunks.jsonl` → sinh vector `bge-m3` (1024 chiều, cosine) → upsert vào bảng `chunks` theo `chunk_id`.
+
+## 1. Chuẩn bị `.env`
+Điền giá trị thật vào `.env` (đã có sẵn khóa mẫu): `POSTGRES_*`, `GEMINI_API_KEY`. Không commit `.env`.
+
+## 2. Chạy PostgreSQL có pgvector (Docker)
+```bash
+docker run -d --name rag-pg -p 5432:5432 \
+  -e POSTGRES_USER="$POSTGRES_USER" -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+  -e POSTGRES_DB="$POSTGRES_DB" pgvector/pgvector:pg17
+```
+
+## 3. Tạo schema
+```bash
+psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" -f db/schema.sql
+```
+(Hoặc thêm cờ `--apply-schema` ở bước 4 để tự chạy `db/schema.sql`.)
+
+## 4. Nạp dữ liệu
+Lần đầu sẽ tự tải model `bge-m3` từ HuggingFace (~2 GB). Cần `PYTHONPATH=src`:
+```bash
+PYTHONPATH=src uv run python -m rag.ingest --chunks dataset_processed/chunks.jsonl --apply-schema
+```
+Lệnh idempotent: chạy lại sẽ upsert theo `chunk_id` (không nhân bản). In ra số chunk đã nạp (hiện tại 523).
+
+## 5. Tạo index vector
+`db/schema.sql` đã tạo HNSW cosine. Nếu muốn build lại sau khi nạp đủ dữ liệu cho nhanh, chạy lại phần `CREATE INDEX ... hnsw`.
+
+## Ghi chú thiết kế
+- Giữ nguyên tên trường metadata theo `chunks.jsonl` (RULES.md §2); trường `text` của chunk lưu ở cột `content` (vì `text` là từ khóa SQL).
+- Truy vấn mặc định phải lọc `tim_kiem_mac_dinh = TRUE` để bỏ mẫu biểu / văn bản không dành cho SV / điều khoản đã bị sửa đổi; đã có index hỗ trợ.
+- Ngưỡng liên quan (`SIMILARITY_THRESHOLD`, mặc định 0.45) dùng ở bước truy xuất: nếu không chunk nào đạt ngưỡng thì không gọi LLM (RULES.md §4).
+- Chunk gắn `ocr_noisy_table = TRUE` vẫn được nạp nhưng bước sinh câu trả lời phải cảnh báo đối chiếu bản PDF gốc (RULES.md §3).
