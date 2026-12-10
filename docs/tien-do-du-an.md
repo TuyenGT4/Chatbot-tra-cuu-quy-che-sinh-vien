@@ -7,14 +7,14 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] `scripts/verify_dataset.py` 6/6 PASS
 - [x] Bảng/công thức chép tay P2 tích hợp (`manual_tables/`)
 
-## GĐ1 — Hạ tầng DB
+## GĐ1 — Hạ tầng DB ✅ (xong 2026-12-10)
 - [x] `docker-compose.yml` (pgvector/pgvector:pg17, container `rag_postgres`; đã bỏ mount `db/init.sql` không tồn tại)
 - [x] `db/schema.sql` (bảng `chunks`, HNSW cosine, index `tim_kiem_mac_dinh`)
 - [x] `src/rag/config.py` (pydantic-settings, đọc `.env`)
 - [x] Nạp 531 chunk kèm vector bge-m3 1024 chiều (DB: 531 dòng, 336 dòng `tim_kiem_mac_dinh = true`)
 - [x] Pool kết nối `src/rag/db.py` (psycopg_pool + register_vector, `get_pool`/`close_pool`/`healthcheck`, dùng cho FastAPI lifespan) + `tests/test_db.py`
 - [x] `scripts/spike_gemini.py` (đo TTFT/tổng thời gian streaming) + `tests/test_spike_gemini.py`
-- [ ] Chạy spike Gemini, ghi `docs/spike_gemini_results.md`, chọn model chính — **chờ điền `GEMINI_API_KEY` vào `.env`**
+- [x] Chạy spike Gemini (`docs/spike_gemini_results.md`) và **chốt model: `gemini-3.5-flash` + `thinking_level=minimal`** (TTFT trung vị 0,87 s, tổng 3,34 s); `GEMINI_MODEL`/`GEMINI_THINKING_LEVEL` trong `config.py`, `.env.example`
 
 ## GĐ2 — Truy xuất hybrid
 - [x] `src/rag/embedder.py` (bge-m3)
@@ -30,6 +30,7 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [ ] `prompts/system_prompt.md` (ràng buộc RULES.md §3)
 - [ ] `threshold.py` — fallback không gọi LLM khi không chunk nào đạt ngưỡng (RULES.md §4)
 - [ ] Sinh câu trả lời Gemini + `sources`; cảnh báo chunk `ocr_noisy_table`
+- [ ] `generation/llm_client.py` — chọn provider qua `.env` (`LLM_PROVIDER=gemini|openai_compat`, `LLM_BASE_URL`, `LLM_MODEL`); dự phòng agentrouter.org (chuẩn OpenAI; nhóm default của tài khoản chỉ có `gpt-6.2-sol`, `gpt-6.2-astra`) khi Gemini bị 429/503
 
 ## GĐ4 — API FastAPI
 - [ ] Endpoint chat SSE, lifespan dùng `rag.db.get_pool/close_pool`, `/health` dùng `healthcheck()`

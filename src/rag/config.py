@@ -5,6 +5,7 @@ Không hardcode bí mật trong mã nguồn (security.md); mọi khóa lấy t�
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,7 +23,12 @@ class Settings(BaseSettings):
 
     # LLM sinh câu trả lời
     gemini_api_key: str = Field("", alias="GEMINI_API_KEY")
-    gemini_model: str = Field("gemini-2.5-flash", alias="GEMINI_MODEL")
+    # Chốt 2026-12-10 theo spike (docs/spike_gemini_results.md): gemini-2.5-flash đã trả 404.
+    gemini_model: str = Field("gemini-3.5-flash", alias="GEMINI_MODEL")
+    # Mức thinking của Gemini 3+; "minimal" cho TTFT ~0,9 s, mặc định của model ~7,5 s.
+    gemini_thinking_level: Literal["minimal", "low", "medium", "high"] = Field(
+        "minimal", alias="GEMINI_THINKING_LEVEL"
+    )
 
     # Embedding
     embedding_model: str = Field("BAAI/bge-m3", alias="EMBEDDING_MODEL")
