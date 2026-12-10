@@ -16,19 +16,20 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] `scripts/spike_gemini.py` (đo TTFT/tổng thời gian streaming) + `tests/test_spike_gemini.py`
 - [x] Chạy spike Gemini (`docs/spike_gemini_results.md`) và **chốt model: `gemini-3.5-flash` + `thinking_level=minimal`** (TTFT trung vị 0,87 s, tổng 3,34 s); `GEMINI_MODEL`/`GEMINI_THINKING_LEVEL` trong `config.py`, `.env.example`
 
-## GĐ2 — Truy xuất hybrid
+## GĐ2 — Truy xuất hybrid ✅ (code xong 2026-12-10; chờ duyệt golden set)
 - [x] `src/rag/embedder.py` (bge-m3)
 - [x] `src/rag/ingest.py` (upsert theo `chunk_id`, idempotent)
-- [ ] `validity_filter` — lọc trước (pre-filter) `tim_kiem_mac_dinh = TRUE`
-- [ ] Dense search (pgvector cosine)
-- [ ] `bm25_search` — tokenizer giữ nguyên dấu `+` ở B+/C+/D+
-- [ ] `rrf` — hợp nhất kết quả, giữ kèm `dense_score` gốc cho `threshold.py` (GĐ3)
-- [ ] `eval/golden_set.json` — bộ câu hỏi ground truth (câu hỏi → chunk_id kỳ vọng) để đo `eval/metrics.py`
-- [ ] `eval/metrics.py` (Recall@k, MRR, …)
+- [x] `src/rag/retrieval/validity_filter.py` — pre-filter `tim_kiem_mac_dinh = TRUE`; doc_id/chu_de/ap_dung tùy chọn (mặc định không lọc)
+- [x] `vector_search.py` — cosine, quét chính xác trên tập đã lọc (CTE MATERIALIZED), luôn đủ top-20
+- [x] `tokenizer.py` + `bm25_search.py` — underthesea, giữ B+/C+/D+ và số hiệu QĐ; chỉ mục trong bộ nhớ, dựng lại được
+- [x] `rrf.py` + `retriever.py` — RRF k=60, giữ dense_score gốc, tính bù cosine thật cho chunk chỉ lên từ BM25; metadata luôn có ap_dung; CLI `python -m rag.retrieval.cli`
+- [x] `eval/golden_set.json` — NHÁP 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), `verified=false`
+- [ ] **Người dùng đối chiếu văn bản gốc, đặt `verified=true`, bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề**
+- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (SƠ BỘ: hybrid Recall@5 0,90 > dense 0,85 > BM25 0,80)
 
 ## GĐ3 — Sinh câu trả lời + trích dẫn
 - [ ] `prompts/system_prompt.md` (ràng buộc RULES.md §3)
-- [ ] `threshold.py` — fallback không gọi LLM khi không chunk nào đạt ngưỡng (RULES.md §4)
+- [ ] `threshold.py` — fallback không gọi LLM khi không chunk nào đạt ngưỡng (RULES.md §4); dùng `dense_score` (luôn có, đã tính bù). Ngưỡng sơ bộ 0,55–0,60 (0,45 hiện tại quá thấp), giữ lớp từ chối thứ hai trong prompt
 - [ ] Sinh câu trả lời Gemini + `sources`; cảnh báo chunk `ocr_noisy_table`
 - [ ] `generation/llm_client.py` — chọn provider qua `.env` (`LLM_PROVIDER=gemini|openai_compat`, `LLM_BASE_URL`, `LLM_MODEL`); dự phòng agentrouter.org (chuẩn OpenAI; nhóm default của tài khoản chỉ có `gpt-6.2-sol`, `gpt-6.2-astra`) khi Gemini bị 429/503
 

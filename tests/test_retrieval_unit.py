@@ -247,3 +247,28 @@ def test_format_result_marks_backfilled_dense():
     res = finalize([FusedResult("a", 0.02, None, 3.5, None, 1)], {"a": _detail("a", 0.4)})[0]
     text = format_result(1, res)
     assert "(bù)" in text and "bm25=3.50" in text and "[MOCK] a" in text
+
+
+def test_cli_main_prints_results(monkeypatch, capsys):
+    import rag.db as dbmod
+    import rag.embedder as embmod
+    import rag.retrieval.cli as cli
+    import rag.retrieval.retriever as retmod
+
+    res = finalize([FusedResult("a", 0.02, 0.6, None, 1, None)], {"a": _detail("a", 0.6)})
+
+    class _Ret:
+        def __init__(self, *a, **kw):
+            pass
+
+        def retrieve(self, q, k, mode):
+            return res
+
+    closed = []
+    monkeypatch.setattr(retmod, "HybridRetriever", _Ret)
+    monkeypatch.setattr(dbmod, "get_pool", lambda: None)
+    monkeypatch.setattr(dbmod, "close_pool", lambda: closed.append(1))
+    monkeypatch.setattr(embmod, "BgeM3Embedder", lambda *a: None)
+    monkeypatch.setattr(sys, "argv", ["cli", "[MOCK] câu hỏi"])
+    cli.main()
+    assert "[MOCK] a" in capsys.readouterr().out and closed == [1]
