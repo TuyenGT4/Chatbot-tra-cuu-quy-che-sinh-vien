@@ -25,7 +25,8 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] `rrf.py` + `retriever.py` — RRF k=60, giữ dense_score gốc, tính bù cosine thật cho chunk chỉ lên từ BM25; metadata luôn có ap_dung; CLI `python -m rag.retrieval.cli`
 - [x] `eval/golden_set.json` (v1) — 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), **người dùng đã duyệt 58/58**, chỉnh nhãn 12 câu; phiếu `docs/golden_set_review.md`
 - [ ] `eval/golden_set_v2.json` — 50 câu theo đặc tả Bước 2 (4 nhóm, `expected_citations`, bẫy 331–543), `verified=false`, **chờ duyệt riêng**; phiếu `docs/golden_set_v2_review.md`
-- [ ] **Người dùng đối chiếu văn bản gốc, đặt `verified=true`, bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề**
+- [x] Người dùng đối chiếu văn bản gốc, duyệt golden set v1 58/58 (2026-12-10)
+- [ ] (Tùy chọn) Bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề để chốt ngưỡng chắc hơn
 - [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (**CHÍNH THỨC** trên v1: Recall@5 hybrid 0,944 > dense 0,878 > BM25 0,817; Hit@5 hybrid 1,000; MRR@5 0,922; nDCG@5 0,898)
 
 ## GĐ3 — Sinh câu trả lời + trích dẫn
