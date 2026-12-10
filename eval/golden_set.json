@@ -1,0 +1,726 @@
+{
+  "_note": "Bản 58 câu (v1) đã được người dùng đối chiếu văn bản gốc và duyệt 58/58 ngày 2026-12-10 (kèm 12 chỉnh sửa nhãn). Đây là golden set CHÍNH THỨC dùng cho eval GĐ2.",
+  "version": 1,
+  "items": [
+    {
+      "id": "q001",
+      "question": "Điểm chữ B+ quy đổi sang thang điểm 4 là bao nhiêu?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d20-p2"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "so_lieu_tu_khoa",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q002",
+      "question": "Khi nào sinh viên bị cảnh báo học tập?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d24-p1"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q003",
+      "question": "Những trường hợp nào sinh viên bị buộc thôi học?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d24-p1",
+        "1835_2024_quy_che_dao_tao#vb-d15-p3",
+        "1835_2024_quy_che_dao_tao#vb-d33",
+        "1314_2026_quy_che_ctsv#pl-phulucii"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q004",
+      "question": "Thời gian tối đa để hoàn thành khóa học đại học chính quy là bao lâu?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d3-p4"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q005",
+      "question": "Sinh viên được nghỉ học tạm thời và bảo lưu kết quả trong những trường hợp nào?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d15-p1"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q006",
+      "question": "Muốn phúc khảo điểm thi kết thúc học phần thì làm thế nào?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d21"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q007",
+      "question": "Điều kiện để sinh viên được công nhận tốt nghiệp là gì?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d27-p1"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q008",
+      "question": "Hạng tốt nghiệp được xếp loại như thế nào?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d28"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q009",
+      "question": "Điểm trung bình học kỳ được tính thế nào và dùng để xét những gì?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d23-p3"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q010",
+      "question": "Sinh viên muốn học cùng lúc hai chương trình cần điều kiện gì?",
+      "expected_chunk_ids": [
+        "1835_2024_quy_che_dao_tao#vb-d18-p1",
+        "1835_2024_quy_che_dao_tao#vb-d18-p2"
+      ],
+      "doc_id": "1835_2024_quy_che_dao_tao",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q011",
+      "question": "Sinh viên có những quyền gì?",
+      "expected_chunk_ids": [
+        "1314_2026_quy_che_ctsv#vb-d18-p1",
+        "1314_2026_quy_che_ctsv#vb-d18-p2",
+        "1314_2026_quy_che_ctsv#vb-d18-p3"
+      ],
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q012",
+      "question": "Những hành vi nào sinh viên không được làm?",
+      "expected_chunk_ids": [
+        "1314_2026_quy_che_ctsv#vb-d19-p1",
+        "1314_2026_quy_che_ctsv#vb-d19-p2"
+      ],
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q013",
+      "question": "Có những hình thức kỷ luật sinh viên nào?",
+      "expected_chunk_ids": [
+        "1314_2026_quy_che_ctsv#vb-d27"
+      ],
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q014",
+      "question": "Học hộ hoặc nhờ người khác học hộ bị kỷ luật ở mức nào?",
+      "expected_chunk_ids": [
+        "1314_2026_quy_che_ctsv#pl-phulucii"
+      ],
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "type": "tu_khoa",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q015",
+      "question": "Thủ khoa tuyển sinh được khen thưởng như thế nào?",
+      "expected_chunk_ids": [
+        "1314_2026_quy_che_ctsv#vb-d21",
+        "1018_2026_hoc_bong#vb-d19"
+      ],
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "type": "tu_khoa",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q016",
+      "question": "Thời hiệu xử lý kỷ luật và hiệu lực của quyết định kỷ luật sinh viên là bao lâu?",
+      "expected_chunk_ids": [
+        "1314_2026_quy_che_ctsv#vb-d31-p1",
+        "1314_2026_quy_che_ctsv#vb-d31-p2"
+      ],
+      "doc_id": "1314_2026_quy_che_ctsv",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q017",
+      "question": "Những đối tượng nào được miễn học phí?",
+      "expected_chunk_ids": [
+        "1089_2026_mien_giam_hoc_phi#vb-d5-p1",
+        "1089_2026_mien_giam_hoc_phi#vb-d5-p2",
+        "1089_2026_mien_giam_hoc_phi#vb-d5-p3",
+        "1089_2026_mien_giam_hoc_phi#vb-d5-p4"
+      ],
+      "doc_id": "1089_2026_mien_giam_hoc_phi",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q018",
+      "question": "Sinh viên dân tộc thiểu số được giảm học phí bao nhiêu phần trăm?",
+      "expected_chunk_ids": [
+        "1089_2026_mien_giam_hoc_phi#vb-d6"
+      ],
+      "doc_id": "1089_2026_mien_giam_hoc_phi",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q019",
+      "question": "Hồ sơ xin miễn, giảm học phí gồm những giấy tờ gì?",
+      "expected_chunk_ids": [
+        "1089_2026_mien_giam_hoc_phi#vb-d11",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4"
+      ],
+      "doc_id": "1089_2026_mien_giam_hoc_phi",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q020",
+      "question": "Hỗ trợ EPU dành cho đối tượng nào và mức hỗ trợ ra sao?",
+      "expected_chunk_ids": [
+        "1089_2026_mien_giam_hoc_phi#vb-d9"
+      ],
+      "doc_id": "1089_2026_mien_giam_hoc_phi",
+      "type": "tu_khoa",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q021",
+      "question": "Mức học bổng khuyến khích học tập theo từng loại là bao nhiêu?",
+      "expected_chunk_ids": [
+        "1018_2026_hoc_bong#vb-d6-p1",
+        "1018_2026_hoc_bong#vb-d6-p2"
+      ],
+      "doc_id": "1018_2026_hoc_bong",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q022",
+      "question": "Điều kiện và tiêu chuẩn để được xét học bổng khuyến khích học tập là gì?",
+      "expected_chunk_ids": [
+        "1018_2026_hoc_bong#vb-d9",
+        "1018_2026_hoc_bong#vb-d10"
+      ],
+      "doc_id": "1018_2026_hoc_bong",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q023",
+      "question": "Học bổng du học dành cho sinh viên nào và mức hưởng ra sao?",
+      "expected_chunk_ids": [
+        "1018_2026_hoc_bong#vb-d13"
+      ],
+      "doc_id": "1018_2026_hoc_bong",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q024",
+      "question": "Trường hợp nào sinh viên bị hủy bỏ và phải bồi hoàn học bổng?",
+      "expected_chunk_ids": [
+        "1018_2026_hoc_bong#vb-d15"
+      ],
+      "doc_id": "1018_2026_hoc_bong",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q025",
+      "question": "Cố vấn học tập có nhiệm vụ gì trong quản lý lớp sinh viên?",
+      "expected_chunk_ids": [
+        "1628_2026_co_van_hoc_tap#vb-d8-p1",
+        "1628_2026_co_van_hoc_tap#vb-d8-p2",
+        "1628_2026_co_van_hoc_tap#vb-d8-p3"
+      ],
+      "doc_id": "1628_2026_co_van_hoc_tap",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q026",
+      "question": "Tiêu chuẩn để làm cố vấn học tập là gì?",
+      "expected_chunk_ids": [
+        "1628_2026_co_van_hoc_tap#vb-d5"
+      ],
+      "doc_id": "1628_2026_co_van_hoc_tap",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q027",
+      "question": "Cố vấn học tập tổ chức họp lớp như thế nào?",
+      "expected_chunk_ids": [
+        "1628_2026_co_van_hoc_tap#vb-d12-p1",
+        "1628_2026_co_van_hoc_tap#vb-d12-p2",
+        "1628_2026_co_van_hoc_tap#vb-d12-p3",
+        "1628_2026_co_van_hoc_tap#vb-d12-p4"
+      ],
+      "doc_id": "1628_2026_co_van_hoc_tap",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q028",
+      "question": "Thẻ sinh viên điện tử trên App OneUni được dùng như thế nào?",
+      "expected_chunk_ids": [
+        "1800_2026_van_hoa_hoc_duong#vb-d7"
+      ],
+      "doc_id": "1800_2026_van_hoa_hoc_duong",
+      "type": "tu_khoa",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q029",
+      "question": "Sinh viên cần ứng xử thế nào trên không gian mạng?",
+      "expected_chunk_ids": [
+        "1800_2026_van_hoa_hoc_duong#vb-d14"
+      ],
+      "doc_id": "1800_2026_van_hoa_hoc_duong",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q030",
+      "question": "Quy định về giữ gìn an ninh trật tự, an toàn giao thông đối với người học là gì?",
+      "expected_chunk_ids": [
+        "1800_2026_van_hoa_hoc_duong#vb-d9"
+      ],
+      "doc_id": "1800_2026_van_hoa_hoc_duong",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q031",
+      "question": "Tiêu chí ý thức công dân trong quan hệ cộng đồng của phiếu rèn luyện được tối đa bao nhiêu điểm?",
+      "expected_chunk_ids": [
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
+      ],
+      "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q032",
+      "question": "Hướng dẫn chấm điểm rèn luyện cho việc tham gia công tác cán bộ lớp, đoàn thể như thế nào?",
+      "expected_chunk_ids": [
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9"
+      ],
+      "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q033",
+      "question": "Tiêu chí tham gia hoạt động chính trị, xã hội, văn hóa, văn nghệ, thể thao trong phiếu rèn luyện gồm những gì?",
+      "expected_chunk_ids": [
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+        "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6"
+      ],
+      "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q034",
+      "question": "Công tác tư vấn học đường gồm những nội dung gì?",
+      "expected_chunk_ids": [
+        "1434_2026_tu_van_hoc_duong#vb-d5-p1",
+        "1434_2026_tu_van_hoc_duong#vb-d5-p2"
+      ],
+      "doc_id": "1434_2026_tu_van_hoc_duong",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q035",
+      "question": "Sinh viên có thể được tư vấn học đường qua những hình thức nào?",
+      "expected_chunk_ids": [
+        "1434_2026_tu_van_hoc_duong#vb-d6-p1",
+        "1434_2026_tu_van_hoc_duong#vb-d6-p2"
+      ],
+      "doc_id": "1434_2026_tu_van_hoc_duong",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q036",
+      "question": "Nguyên tắc thực hiện công tác tư vấn học đường và công tác xã hội là gì?",
+      "expected_chunk_ids": [
+        "1434_2026_tu_van_hoc_duong#vb-d4"
+      ],
+      "doc_id": "1434_2026_tu_van_hoc_duong",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q037",
+      "question": "Kết quả rèn luyện được xếp loại thế nào theo thang điểm?",
+      "expected_chunk_ids": [
+        "331_2024_danh_gia_ren_luyen#vb-d6"
+      ],
+      "doc_id": "331_2024_danh_gia_ren_luyen",
+      "type": "so_lieu",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q038",
+      "question": "Kết quả rèn luyện được sử dụng vào những việc gì?",
+      "expected_chunk_ids": [
+        "331_2024_danh_gia_ren_luyen#vb-d10"
+      ],
+      "doc_id": "331_2024_danh_gia_ren_luyen",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q039",
+      "question": "Quy trình đánh giá kết quả rèn luyện diễn ra như thế nào?",
+      "expected_chunk_ids": [
+        "331_2024_danh_gia_ren_luyen#vb-d8-p1",
+        "331_2024_danh_gia_ren_luyen#vb-d8-p2",
+        "331_2024_danh_gia_ren_luyen#vb-d8-p3"
+      ],
+      "doc_id": "331_2024_danh_gia_ren_luyen",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q040",
+      "question": "Quy trình xử lý kỷ luật sinh viên gồm những bước nào?",
+      "expected_chunk_ids": [
+        "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
+        "2022_2026_quy_trinh_ky_luat#vb-m5-p2",
+        "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
+        "2022_2026_quy_trinh_ky_luat#vb-m5-p4",
+        "2022_2026_quy_trinh_ky_luat#vb-m5-p5",
+        "1314_2026_quy_che_ctsv#vb-d29-p1"
+      ],
+      "doc_id": "2022_2026_quy_trinh_ky_luat",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q041",
+      "question": "Hồ sơ xử lý kỷ luật sinh viên được lưu trữ ra sao?",
+      "expected_chunk_ids": [
+        "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
+        "2022_2026_quy_trinh_ky_luat#vb-m6-p2"
+      ],
+      "doc_id": "2022_2026_quy_trinh_ky_luat",
+      "type": "thu_tuc",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q042",
+      "question": "Quy trình kỷ luật QT.CTSV.02 áp dụng cho đối tượng và phạm vi nào?",
+      "expected_chunk_ids": [
+        "2022_2026_quy_trinh_ky_luat#vb-m2"
+      ],
+      "doc_id": "2022_2026_quy_trinh_ky_luat",
+      "type": "tu_khoa",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q043",
+      "question": "Sinh viên phải mặc đồng phục trong những trường hợp nào?",
+      "expected_chunk_ids": [
+        "423_2026_trang_phuc#vb-d6",
+        "1800_2026_van_hoa_hoc_duong#vb-d5"
+      ],
+      "doc_id": "423_2026_trang_phuc",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q044",
+      "question": "Lễ phục tốt nghiệp được quy định như thế nào?",
+      "expected_chunk_ids": [
+        "423_2026_trang_phuc#vb-d7",
+        "423_2026_trang_phuc#pl-phuluc2"
+      ],
+      "doc_id": "423_2026_trang_phuc",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q045",
+      "question": "Vi phạm quy định về trang phục, đồng phục bị xử lý thế nào?",
+      "expected_chunk_ids": [
+        "423_2026_trang_phuc#vb-d8"
+      ],
+      "doc_id": "423_2026_trang_phuc",
+      "type": "dieu_kien",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q046",
+      "question": "Phòng Công tác sinh viên có chức năng gì?",
+      "expected_chunk_ids": [
+        "71_2024_chuc_nang_phong_ctsv#vb-cIIm1",
+        "1314_2026_quy_che_ctsv#vb-d34-p1"
+      ],
+      "doc_id": "71_2024_chuc_nang_phong_ctsv",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q047",
+      "question": "Phòng Công tác sinh viên có những nhiệm vụ gì?",
+      "expected_chunk_ids": [
+        "71_2024_chuc_nang_phong_ctsv#vb-cIIm2-p1",
+        "71_2024_chuc_nang_phong_ctsv#vb-cIIm2-p2",
+        "71_2024_chuc_nang_phong_ctsv#vb-cIIm2-p3",
+        "1314_2026_quy_che_ctsv#vb-d34-p1"
+      ],
+      "doc_id": "71_2024_chuc_nang_phong_ctsv",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q048",
+      "question": "Cơ cấu tổ chức của phòng Công tác sinh viên gồm những bộ phận nào?",
+      "expected_chunk_ids": [
+        "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p1"
+      ],
+      "doc_id": "71_2024_chuc_nang_phong_ctsv",
+      "type": "khai_niem",
+      "in_scope": true,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q049",
+      "question": "Thư viện trường mở cửa lúc mấy giờ?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q050",
+      "question": "Lương của giảng viên được tính như thế nào?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q051",
+      "question": "Trường có bãi đỗ xe ô tô cho sinh viên không?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q052",
+      "question": "Làm sao để đăng ký vào đội bóng đá của trường?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q053",
+      "question": "Thủ tục làm hộ chiếu để đi du lịch nước ngoài là gì?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q054",
+      "question": "Căng tin trường bán những món gì?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q055",
+      "question": "Điểm chuẩn tuyển sinh ngành Hệ thống điện năm 2025 là bao nhiêu?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q056",
+      "question": "Mật khẩu wifi của trường là gì?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "test",
+      "verified": true
+    },
+    {
+      "id": "q057",
+      "question": "Thời tiết Hà Nội tuần này thế nào?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "dev",
+      "verified": true
+    },
+    {
+      "id": "q058",
+      "question": "Cách cài đặt Python trên máy tính?",
+      "expected_chunk_ids": [],
+      "doc_id": null,
+      "type": "ngoai_pham_vi",
+      "in_scope": false,
+      "split": "test",
+      "verified": true
+    }
+  ]
+}

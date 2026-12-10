@@ -1,0 +1,59 @@
+# Tiến độ dự án — Chatbot RAG tra cứu quy chế sinh viên EPU
+
+Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowledge của project không truy cập được từ máy dev nên được dựng lại ở đây — cần đối chiếu/đồng bộ với bản knowledge.)
+
+## GĐ0 — Dataset
+- [x] OCR + làm sạch + chunk theo cấu trúc pháp lý → `dataset_processed/chunks.jsonl` **531 chunk** (trước đây 485), có trường `ap_dung`
+- [x] `scripts/verify_dataset.py` 6/6 PASS
+- [x] Bảng/công thức chép tay P2 tích hợp (`manual_tables/`)
+
+## GĐ1 — Hạ tầng DB ✅ (xong 2026-12-10)
+- [x] `docker-compose.yml` (pgvector/pgvector:pg17, container `rag_postgres`; đã bỏ mount `db/init.sql` không tồn tại)
+- [x] `db/schema.sql` (bảng `chunks`, HNSW cosine, index `tim_kiem_mac_dinh`)
+- [x] `src/rag/config.py` (pydantic-settings, đọc `.env`)
+- [x] Nạp 531 chunk kèm vector bge-m3 1024 chiều (DB: 531 dòng, 336 dòng `tim_kiem_mac_dinh = true`)
+- [x] Pool kết nối `src/rag/db.py` (psycopg_pool + register_vector, `get_pool`/`close_pool`/`healthcheck`, dùng cho FastAPI lifespan) + `tests/test_db.py`
+- [x] `scripts/spike_gemini.py` (đo TTFT/tổng thời gian streaming) + `tests/test_spike_gemini.py`
+- [x] Chạy spike Gemini (`docs/spike_gemini_results.md`) và **chốt model: `gemini-3.5-flash` + `thinking_level=minimal`** (TTFT trung vị 0,87 s, tổng 3,34 s); `GEMINI_MODEL`/`GEMINI_THINKING_LEVEL` trong `config.py`, `.env.example`
+
+## GĐ2 — Truy xuất hybrid ✅ (xong 2026-12-10, số đo chính thức trên golden set đã duyệt)
+- [x] `src/rag/embedder.py` (bge-m3)
+- [x] `src/rag/ingest.py` (upsert theo `chunk_id`, idempotent)
+- [x] `src/rag/retrieval/validity_filter.py` — pre-filter `tim_kiem_mac_dinh = TRUE`; doc_id/chu_de/ap_dung tùy chọn (mặc định không lọc)
+- [x] `vector_search.py` — cosine, quét chính xác trên tập đã lọc (CTE MATERIALIZED), luôn đủ top-20
+- [x] `tokenizer.py` + `bm25_search.py` — underthesea, giữ B+/C+/D+ và số hiệu QĐ; chỉ mục trong bộ nhớ, dựng lại được
+- [x] `rrf.py` + `retriever.py` — RRF k=60, giữ dense_score gốc, tính bù cosine thật cho chunk chỉ lên từ BM25; metadata luôn có ap_dung; CLI `python -m rag.retrieval.cli`
+- [x] `eval/golden_set.json` (v1) — 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), **người dùng đã duyệt 58/58**, chỉnh nhãn 12 câu; phiếu `docs/golden_set_review.md`
+- [ ] `eval/golden_set_v2.json` — 50 câu theo đặc tả Bước 2 (4 nhóm, `expected_citations`, bẫy 331–543), `verified=false`, **chờ duyệt riêng**; phiếu `docs/golden_set_v2_review.md`
+- [x] Người dùng đối chiếu văn bản gốc, duyệt golden set v1 58/58 (2026-12-10)
+- [ ] (Tùy chọn) Bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề để chốt ngưỡng chắc hơn
+- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (**CHÍNH THỨC** trên v1: Recall@5 hybrid 0,944 > dense 0,878 > BM25 0,817; Hit@5 hybrid 1,000; MRR@5 0,922; nDCG@5 0,898)
+
+## GĐ3 — Sinh câu trả lời + trích dẫn ✅ (code xong 2026-12-10; còn chạy lại trọn bằng gemini-3.5-flash khi hạn mức reset)
+- [x] `prompts/system_prompt.md` (ràng buộc RULES.md §3; placeholder `{{REFUSAL_MESSAGE}}`) + `src/rag/generation/prompt.py` (đóng gói top-k kèm citation, doc_title, so_hieu, ap_dung, hiệu lực, trang, cờ nhiễu OCR)
+- [x] `generation/threshold.py` — Lớp chặn 1: `dense_score` cao nhất < `SIMILARITY_THRESHOLD` (mặc định **0,50**, < min 0,535 của câu trong phạm vi) thì không gọi LLM (RULES.md §4); Lớp 2 là câu từ chối thống nhất trong system prompt
+- [x] `generation/llm_client.py` — Gemini `gemini-3.5-flash` + thinking `minimal`, streaming và non-streaming, timeout `LLM_TIMEOUT_S=20`, SDK không tự retry; fallback khi 429/500/502/503/504/timeout sang `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.6-flash`) hoặc endpoint chuẩn OpenAI (`LLM_FALLBACK_PROVIDER=openai_compat`, `FALLBACK_API_KEY/BASE_URL/MODEL`; chưa có khóa trong `.env`, mới test bằng mock)
+- [x] `generation/citation.py` — tách `[..]`, khớp số hiệu + Điều/mục + giao Khoản với chunk trong ngữ cảnh; trả `sources` (chunk_id, citation, page, ap_dung, trích đoạn, toàn văn) và cờ trích dẫn ngoài ngữ cảnh; `is_refusal` nhận diện Lớp 2
+- [x] `generation/pipeline.py` (`RAGPipeline.answer` / `.stream` sự kiện meta→delta→done cho SSE GĐ4) + cảnh báo `ocr_noisy_table`
+- [x] CLI `PYTHONPATH=src uv run python -m rag.cli` (tương tác hoặc 1 câu; `--json`, `--no-stream`, `--threshold`)
+- [x] Unit test `tests/test_generation_*.py` (129 test; GĐ3 phủ ~97%; câu trả lời không có trích dẫn hợp lệ trả trạng thái `unverified`); toàn bộ 276/276 PASS
+- [x] Chạy thử thật `eval/run_generation_trial.py` → `docs/gd3_trial_results.md`: ngoài phạm vi từ chối **10/10** (Lớp 1: 4, Lớp 2: 6), trong phạm vi **5/5** trả lời có trích dẫn hợp lệ (6/6) và đúng chunk kỳ vọng, số liệu khớp nguồn
+- [ ] Chạy lại 15 câu chỉ bằng `gemini-3.5-flash` khi hạn mức miễn phí reset (20 request/ngày/model; lần này 8 câu phải chạy bằng `gemini-3.5-flash-lite`)
+
+## GĐ4 — API FastAPI
+- [x] `db/schema.sql` thêm `documents` (nạp lại từ `chunks`, 13 văn bản, 12 còn áp dụng), `chat_sessions`, `chat_messages` (nguồn, cảnh báo, điểm, provider, độ trễ dạng JSONB), `admin_users`; toàn bộ `CREATE TABLE IF NOT EXISTS`, đã áp dụng 2 lần, `chunks` vẫn 531
+- [x] `generation/query_rewrite.py` + `prompts/query_rewrite.md`: chỉ chạy khi phiên đã có ≥ 1 lượt hỏi đáp (lượt đầu bỏ qua hoàn toàn, không tốn LLM); dùng tối đa `REWRITE_HISTORY_TURNS` (mặc định 3) lượt gần nhất; lỗi LLM hoặc đầu ra bất thường thì giữ nguyên câu gốc. Câu đã viết lại dùng cho `retrieve()` và Lớp 1; lịch sử lưu câu gốc của người dùng
+- [x] `src/rag/api/`: `main.py` (`create_app`, lifespan nạp pool + bge-m3 + chỉ mục BM25 một lần, đóng pool khi tắt), `chat.py` (`POST /api/chat`, SSE `meta → delta → sources → done`, hoặc `error`), `session.py` (`POST /api/sessions`, `GET /api/sessions/{id}`), `documents.py` (`GET /api/documents`), `health.py` (`GET /health`, 503 khi DB lỗi), `rate_limit.py` (slowapi: `RATE_LIMIT_CHAT` mặc định 10/phút, `RATE_LIMIT_DEFAULT` 60/phút, `/health` miễn), `services.py`, `repository.py`, `schemas.py`
+- [x] Endpoint và generator đồng bộ nên chạy trên threadpool (psycopg_pool đồng bộ không chặn event loop); nhúng bge-m3 tuần tự hóa bằng khóa
+- [x] Test: `tests/test_query_rewrite.py`, `tests/test_api.py` (TestClient + dịch vụ giả: health, sessions, documents, SSE trả lời có nguồn, Lớp 1, Lớp 2, lỗi LLM, lỗi nội bộ, viết lại câu hỏi, 404/422/429), `tests/test_api_db.py` (6 test trên PostgreSQL thật, marker `db`); toàn bộ 330/330 PASS, `rag.api` + `rag.generation` phủ 97%; đã review và sửa: không lưu/trả chi tiết lỗi nhà cung cấp LLM, lưu vết khi client ngắt kết nối, từ chối NUL ở đầu vào, lưu câu trả lời trước khi phát `sources`, câu viết lại không được thêm số mới
+- [x] Chạy thật `uvicorn rag.api.main:app`: khởi động ~27 s (nạp bge-m3 + BM25 336 chunk), `/health` ok, `/api/documents` 12 văn bản, câu ngoài phạm vi qua Lớp 1 trong ~0,35 s không gọi LLM và đã lưu vào DB
+- [x] Kiểm thật qua OpenRouter (fallback `openai_compat`, `FALLBACK_*`; Gemini vẫn 429 hết hạn mức nên mọi câu đi qua dự phòng): `rag.cli` câu B+ → 3,5 `[1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]`, khớp bảng gốc. `POST /api/chat` 2 lượt cùng phiên: lượt 1 `meta → delta×12 → sources → done` (7,6 s), lượt 2 "Thế còn điểm C+ thì sao?" trả C+ = 2,5 kèm 2 trích dẫn hợp lệ; `chat_messages` có đủ 4 bản ghi (user/assistant, status answered, nguồn 2 và 3)
+- Lưu ý `openrouter/free`: không ổn định, bước viết lại 4/5 lần ra câu độc lập đúng ("Điểm chữ C+ quy đổi sang thang điểm 4 là bao nhiêu?"), độ trễ 3–45 s, có lần trả nguyên câu gốc (hệ thống vẫn an toàn vì giữ câu gốc). Chưa kiểm nhánh trả lời bằng chính Gemini (chờ reset hạn mức)
+- [ ] Để GĐ6 (từ review, chưa làm): khóa nhúng bge-m3 chưa có timeout nên nhiều chat đồng thời có thể chiếm threadpool (cần giới hạn số chat đồng thời); chưa có dọn phiên cũ (TTL) và giới hạn số tin nhắn mỗi phiên; limiter theo IP cần `--proxy-headers` khi chạy sau reverse proxy
+- Lưu ý vận hành: bộ đếm rate limit nằm trong RAM của một tiến trình; nhiều worker cần Redis (GĐ6). Chạy: `PYTHONPATH=src uv run uvicorn rag.api.main:app --host 0.0.0.0 --port 8000`
+
+## GĐ5 — Admin + UI
+- [ ] Quản trị văn bản, giao diện chat
+
+## GĐ6 — Đánh giá + đóng gói
+- [ ] Chạy eval trên golden set, báo cáo, đóng gói

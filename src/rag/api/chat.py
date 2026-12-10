@@ -1,0 +1,146 @@
+"""POST /api/chat: hỏi đáp SSE.
+
+Chuỗi sự kiện (mỗi sự kiện: `event: <tên>` + `data: <JSON>`):
+  meta     phiên, câu hỏi độc lập (sau viết lại), điểm dense cao nhất, ngưỡng, có qua Lớp 1 không, các chunk truy xuất
+  delta    {"text"}: từng mẩu câu trả lời; với Lớp 1 từ chối chỉ có một delta chứa câu từ chối thống nhất
+  sources  {status, answer, sources, citations, warnings}: câu trả lời CUỐI (thay cho phần đã stream nếu khác),
+           nguồn đã qua hậu kiểm trích dẫn, danh sách trích dẫn hợp lệ/không hợp lệ và cảnh báo
+  done     {session_id, message_id, status, provider, timings_ms}
+  error    {code, message}: thay cho sources/done khi LLM lỗi hoặc có lỗi nội bộ (không lộ chi tiết kỹ thuật)
+
+Endpoint và generator là hàm ĐỒNG BỘ: Starlette chạy chúng trên threadpool nên truy vấn psycopg_pool, nhúng
+bge-m3 và gọi LLM không chặn event loop. Câu hỏi của user được lưu trước khi gọi pipeline; câu trả lời
+(kèm sources, cảnh báo, điểm, model, độ trễ) được lưu khi pipeline xong.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from typing import Any, Iterator
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
+
+from ..generation.pipeline import AnswerResult, AnswerStatus, StreamEvent, sources_as_dicts
+from ..generation.query_rewrite import RewriteResult
+from .rate_limit import chat_limit, limiter
+from .repository import ASSISTANT_ERROR, pair_turns
+from .schemas import ChatRequest
+from .services import Services, get_services
+from .session import SESSION_NOT_FOUND
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api")
+
+SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+INTERNAL_ERROR_MESSAGE = "Hệ thống gặp lỗi, vui lòng thử lại sau."
+HISTORY_FETCH_FACTOR = 4  # lấy dư tin nhắn để bù các lượt lỗi/thiếu câu trả lời khi ghép lượt
+
+
+def sse(event: str, data: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+def _ms(start: float) -> float:
+    return round((time.perf_counter() - start) * 1000, 1)
+
+
+def _meta_payload(session_id: str, rw: RewriteResult, ev: StreamEvent) -> dict[str, Any]:
+    p = ev.prepared
+    return {
+        "session_id": session_id,
+        "standalone_question": rw.query,
+        "rewritten": rw.rewritten,
+        "rewrite_reason": rw.reason,
+        "top_score": p.decision.top_score,
+        "threshold": p.decision.threshold,
+        "passed_threshold": p.decision.passed,
+        "retrieved": [{"chunk_id": c.chunk_id, "citation": c.citation} for c in p.chunks],
+    }
+
+
+def _citation_payload(result: AnswerResult) -> list[dict[str, Any]]:
+    return [{"raw": c.raw, "valid": c.valid, "exact": c.exact, "chunk_ids": list(c.chunk_ids)}
+            for c in result.citation_checks]
+
+
+class _Turn:
+    """Trạng thái một lượt chat, để `finally` biết có phải lưu vết khi lượt bị ngắt giữa chừng."""
+
+    def __init__(self) -> None:
+        self.user_saved = False
+        self.assistant_saved = False
+
+
+def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: float, started: float,
+            turn: _Turn) -> Iterator[str]:
+    timings = {**result.timings_ms, "rewrite": rewrite_ms, "wall": _ms(started)}
+    common = {"top_score": result.top_score, "provider": result.provider, "timings_ms": timings}
+    if result.status is AnswerStatus.ERROR:
+        # warnings của lượt lỗi chứa chi tiết nhà cung cấp LLM (HTTP, nội dung phản hồi): chỉ ghi log, không lưu/trả client
+        logger.error("LLM lỗi: %s", "; ".join(result.warnings))
+        svc.repo.add_message(session_id, "assistant", result.answer, status=ASSISTANT_ERROR, **common)
+        turn.assistant_saved = True
+        yield sse("error", {"code": "llm_unavailable", "message": result.answer})
+        return
+    sources = sources_as_dicts(result.sources)
+    # Lưu TRƯỚC khi phát `sources`/`done`: client chỉ thấy câu trả lời khi lịch sử đã khớp với nó
+    message_id = svc.repo.add_message(session_id, "assistant", result.answer, status=result.status.value,
+                                      sources=sources, warnings=list(result.warnings), **common)
+    turn.assistant_saved = True
+    if result.status is AnswerStatus.REFUSED_THRESHOLD:  # không có delta nào từ LLM: phát câu từ chối để UI hiển thị
+        yield sse("delta", {"text": result.answer})
+    yield sse("sources", {"status": result.status.value, "answer": result.answer, "sources": sources,
+                          "citations": _citation_payload(result), "warnings": list(result.warnings)})
+    yield sse("done", {"session_id": session_id, "message_id": message_id, "status": result.status.value,
+                       "provider": result.provider, "timings_ms": timings})
+
+
+def _record_incomplete_turn(svc: Services, session_id: str) -> None:
+    """Lượt đã lưu câu hỏi nhưng chưa có câu trả lời (lỗi nội bộ hoặc client ngắt kết nối): lưu vết `error`
+    để lịch sử không có tin nhắn user mồ côi. Lượt này bị `pair_turns` bỏ qua khi viết lại câu hỏi."""
+    try:
+        svc.repo.add_message(session_id, "assistant", INTERNAL_ERROR_MESSAGE, status=ASSISTANT_ERROR)
+    except Exception:  # noqa: BLE001 — không được che lỗi gốc
+        logger.exception("Không lưu được tin nhắn lỗi")
+
+
+def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
+    started = time.perf_counter()
+    turn = _Turn()
+    try:
+        recent = svc.repo.recent_messages(session_id, svc.rewrite_turns * HISTORY_FETCH_FACTOR)
+        history = pair_turns(recent, svc.rewrite_turns)
+        t0 = time.perf_counter()
+        rw = svc.rewriter.rewrite(message, history)  # lượt đầu: bỏ qua, không gọi LLM
+        rewrite_ms = _ms(t0)
+        svc.repo.add_message(session_id, "user", message, standalone_question=rw.query if rw.rewritten else None)
+        turn.user_saved = True
+        for ev in svc.pipeline.stream(rw.query):
+            if ev.kind == "meta":
+                yield sse("meta", _meta_payload(session_id, rw, ev))
+            elif ev.kind == "delta":
+                yield sse("delta", {"text": ev.text})
+            else:
+                yield from _finish(svc, session_id, ev.result, rewrite_ms, started, turn)
+    except Exception:  # noqa: BLE001 — mọi lỗi nội bộ thành sự kiện `error`, chi tiết chỉ ghi log
+        logger.exception("Lỗi khi xử lý /api/chat")
+        yield sse("error", {"code": "internal_error", "message": INTERNAL_ERROR_MESSAGE})
+    finally:  # chạy cả khi client ngắt kết nối (GeneratorExit/CancelledError)
+        if turn.user_saved and not turn.assistant_saved:
+            _record_incomplete_turn(svc, session_id)
+
+
+@router.post("/chat")
+@limiter.limit(chat_limit)
+def chat(request: Request, body: ChatRequest, svc: Services = Depends(get_services)) -> StreamingResponse:
+    if body.session_id is None:
+        session_id = svc.repo.create_session().id
+    else:
+        session_id = str(body.session_id)
+        if svc.repo.get_session(session_id) is None:
+            raise HTTPException(status_code=404, detail=SESSION_NOT_FOUND)
+    return StreamingResponse(chat_events(svc, session_id, body.message), media_type="text/event-stream",
+                             headers=SSE_HEADERS)

@@ -5,13 +5,27 @@
    "doc_id": "1018_2026_hoc_bong",
    "start_re": "^Điều 6\\.",
    "start_inclusive": false,
-   "end_re": "^Trong đó:",
+   "end_re": "^Điều 7\\.",
    "blocks": [
     {
      "kind": "inline",
      "file": "1018_dieu6_muc_hoc_bong.md",
      "page_start": 5,
-     "page_end": 5
+     "page_end": 6
+    }
+   ]
+  },
+  {
+   "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+   "start_re": "^Điều 3\\. Trưởng các đơn vị",
+   "start_inclusive": false,
+   "end_re": "^PHỤ LỤC 1$",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "543_dieu3_thi_hanh.md",
+     "page_start": 1,
+     "page_end": 1
     }
    ]
   },
@@ -28,6 +42,36 @@
      "title": "Phiếu đánh giá kết quả rèn luyện sinh viên",
      "phan": "phu_luc",
      "page_start": 2,
+     "page_end": 5
+    }
+   ]
+  },
+  {
+   "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+   "start_re": "^PHỤ LỤC 2$",
+   "start_inclusive": true,
+   "blocks": [
+    {
+     "kind": "segment",
+     "file": "543_PL2_huong_dan_cham_ren_luyen.md",
+     "label": "Phụ lục 2",
+     "title": "Hướng dẫn chấm phiếu đánh giá kết quả rèn luyện sinh viên",
+     "phan": "phu_luc",
+     "page_start": 6,
+     "page_end": 10
+    }
+   ]
+  },
+  {
+   "doc_id": "2022_2026_quy_trinh_ky_luat",
+   "start_re": "^4\\.2\\. Chữ viết tắt",
+   "start_inclusive": false,
+   "end_re": "^Đại HỌC ĐIỆn LỰC",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "2022_muc4_2_chu_viet_tat.md",
+     "page_start": 5,
      "page_end": 5
     }
    ]
@@ -66,6 +110,208 @@
      "page_end": 10
     }
    ]
+  },
+  {
+   "doc_id": "2022_2026_quy_trinh_ky_luat",
+   "start_re": "^8\\. RỦI RO",
+   "start_inclusive": true,
+   "end_re": "^Phụ lục$",
+   "blocks": [
+    {
+     "kind": "segment",
+     "file": "2022_muc8_rui_ro.md",
+     "label": "Mục 8",
+     "title": "RỦI RO VÀ BIỆN PHÁP KIỂM SOÁT",
+     "phan": "van_ban_kem_theo",
+     "page_start": 11,
+     "page_end": 11
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^trong thời khóa biểu học kỳ, được tính như sau:",
+   "start_inclusive": false,
+   "end_re": "^c\\) Học phí của các học phần sinh viên đã đăng ký",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu4_cong_thuc_hoc_phi.md",
+     "page_start": 6,
+     "page_end": 6
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^thể như sau:$",
+   "start_inclusive": false,
+   "end_re": "^c\\) Thời gian tổ chức những hoạt động đặc thù",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu7_khung_gio_hoc.md",
+     "page_start": 10,
+     "page_end": 10
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^đầu mối lập kế hoạch và triển khai thực hiện\\.",
+   "start_inclusive": false,
+   "end_re": "^c\\) Việc lựa chọn số lượng điểm đánh giá bộ phận",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu20_cong_thuc_1b.md",
+     "page_start": 28,
+     "page_end": 28
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^bình học tập, quy tắc quy đôi giữa các thang điểm như sau:",
+   "start_inclusive": false,
+   "end_re": "^b\\) Loại đạt không phân mức",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu20_bang_quy_doi_5a.md",
+     "page_start": 28,
+     "page_end": 28
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^chưa có điểm để đánh giá học phần, điểm I sẽ được",
+   "start_inclusive": true,
+   "end_re": "^b\\) Cấm thi: là hình thức xử lý sinh viên",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu20_khoan8a_diem_i.md",
+     "page_start": 29,
+     "page_end": 29
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^lũy, mức điểm chữ của mỗi học phần được quy đổi qua điểm số như sau:",
+   "start_inclusive": false,
+   "end_re": "^4\\. Điểm trung bình học kỳ là điểm trung bình có trọng số",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu23_khoan2_3.md",
+     "page_start": 33,
+     "page_end": 33
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^bình năm học hoặc điểm trung bình tích lũy theo thang điểm 4 như sau:",
+   "start_inclusive": false,
+   "end_re": "^Điều 24\\. Xử lý kết quả học tập theo tín chỉ",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu23_khoan8_9.md",
+     "page_start": 34,
+     "page_end": 34
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^3\\. Quy trình, thủ tục cảnh báo học tập, buộc thôi học:",
+   "start_inclusive": false,
+   "end_re": "^4\\. Một số lưu ý khi xử lý kết quả học tập theo tín chỉ",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu24_quy_trinh_cbht.md",
+     "page_start": 37,
+     "page_end": 37
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^- Công thức tính điểm đồ án/khóa luận tốt nghiệp b",
+   "start_inclusive": true,
+   "end_re": "^4\\. Sinh viên có đồ án/khóa luận tốt nghiệp nhận điểm F",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu26_khoan3_cong_thuc.md",
+     "page_start": 39,
+     "page_end": 39
+    }
+   ]
+  },
+  {
+   "doc_id": "1835_2024_quy_che_dao_tao",
+   "start_re": "^1\\. Xếp hạng tốt nghiệp được xác định theo điểm trung bình tích lũy của toàn",
+   "start_inclusive": true,
+   "end_re": "^b\\) Loại giỏi đạt điểm trung bình tích lũy từ 3,20",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1835_dieu28_khoan1.md",
+     "page_start": 40,
+     "page_end": 40
+    }
+   ]
+  },
+  {
+   "doc_id": "331_2024_danh_gia_ren_luyen",
+   "start_re": "^Điều 8\\. Quy trình đánh giá kết quả rèn luyện",
+   "start_inclusive": false,
+   "end_re": "^\\(\\*\\):",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "331_dieu8_quy_trinh_ren_luyen.md",
+     "page_start": 6,
+     "page_end": 6
+    }
+   ]
+  },
+  {
+   "doc_id": "1089_2026_mien_giam_hoc_phi",
+   "start_re": "^Phụ lục H$",
+   "start_inclusive": true,
+   "end_re": "^PHỤ LỤC HI$",
+   "blocks": [
+    {
+     "kind": "segment",
+     "file": "1089_PL2_ho_so_mien_giam.md",
+     "label": "Phụ lục II",
+     "title": "Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU",
+     "phan": "phu_luc",
+     "page_start": 14,
+     "page_end": 17
+    }
+   ]
+  },
+  {
+   "doc_id": "1800_2026_van_hoa_hoc_duong",
+   "start_re": "^hợp trên ứng dụng di động chính thức của Trường Đại học Điện lực \\(App$",
+   "start_inclusive": true,
+   "end_re": "^2\\. Người học phải xuất trình thẻ điện tử",
+   "blocks": [
+    {
+     "kind": "inline",
+     "file": "1800_dieu7_app_oneuni.md",
+     "page_start": 5,
+     "page_end": 5
+    }
+   ]
   }
  ],
  "chuong_giu_nguyen_theo_ban_in": {
@@ -79,8 +325,8 @@
  },
  "strip_re": {
   "2022_2026_quy_trinh_ky_luat": [
-   "^\\s*(Mã hiệu|Lần ban hành|Ngày hiệu lực)\\s*:",
-   "^\\s*Trang\\s*:\\s*\\d+\\s*/\\s*\\d+",
+   "(Mã hiệu|Lần ban hành|Ngày hiệu lực)\\s*:",
+   "Trang\\s*:\\s*\\d+\\s*/\\s*\\d+",
    "HỆ THỐNG QUẢN LÝ CHẤT LƯỢNG",
    "ISO 21001"
   ]
@@ -94,15 +340,32 @@
   ]
  },
  "bang_ocr_nhieu": {
-  "543_2026_dieu_chinh_danh_gia_ren_luyen": [
-   "Phụ lục 2"
-  ],
   "331_2024_danh_gia_ren_luyen": [
+   "Điều 4",
    "Phụ lục 1",
    "Phụ lục 2"
-  ],
+  ]
+ },
+ "sua_doi_boi": {
+  "331_2024_danh_gia_ren_luyen": [
+   {
+    "articles": [
+     "Điều 4",
+     "Phụ lục 1",
+     "Phụ lục 2"
+    ],
+    "by": "543/QĐ-ĐHĐL",
+    "by_doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
+    "can_cu": "543 Điều 1: điều chỉnh, bổ sung các tiêu chí đánh giá và khung điểm của Quy định ban hành kèm 331/QĐ-ĐHĐL (chi tiết ở Phụ lục 1 - phiếu đánh giá, Phụ lục 2 - hướng dẫn chấm của 543); 543 Điều 2: áp dụng từ học kỳ 2 năm học 2025-2026. Ở 331, tiêu chí và khung điểm nằm ở Điều 4, Phụ lục 1 (phiếu), Phụ lục 2 (hướng dẫn chấm)."
+   }
+  ]
+ },
+ "khong_tim_kiem_mac_dinh": {
+  "1030_2024_thi_dua_khen_thuong": "Đối tượng là viên chức, người lao động; khen thưởng sinh viên nằm ở Chương IV của 1314/QĐ-ĐHĐL. Vẫn được index, chỉ loại khỏi tìm kiếm mặc định."
+ },
+ "phu_luc_mau_bieu": {
   "1089_2026_mien_giam_hoc_phi": [
-   "Phụ lục H"
+   "Phụ lục III"
   ]
  }
 }
