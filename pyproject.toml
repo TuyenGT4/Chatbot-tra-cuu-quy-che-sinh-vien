@@ -7,13 +7,13 @@ dependencies = [
     "google-genai>=3.8.0",
     "httpx>=0.29.0",
     "pgvector>=0.5.1",
+    "psycopg-pool>=3.3.4",
     "psycopg[binary]>=3.3.10",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
     "pymupdf>=2.2",
     "pytesseract>=0.3.13",
-    "pytest>=9.2.0",
     "python-docx>=1.2.0",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
@@ -34,3 +34,14 @@ torch = { index = "pytorch-cpu" }
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.pytest.ini_options]
+markers = [
+    "db: test cần PostgreSQL thật (tự skip nếu không kết nối được)",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
