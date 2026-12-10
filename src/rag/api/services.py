@@ -15,6 +15,7 @@ from fastapi import Request
 from ..generation.pipeline import RAGPipeline
 from ..generation.query_rewrite import QueryRewriter
 from .repository import ChatRepository
+from .repository_admin import AdminRepository
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,8 @@ class Services:
     db_ok: Callable[[], bool]
     index_size: Callable[[], int | None]
     rewrite_turns: int = 3
+    admin: AdminRepository | None = None  # None = trang quản trị chưa bật (test/giả lập)
+    rebuild_index: Callable[[], None] = lambda: None  # dựng lại BM25 sau khi admin đổi trạng thái văn bản
 
 
 class LockedEmbedder:
@@ -51,6 +54,7 @@ def build_services() -> Services:
     from ..generation.llm_client import build_llm_client
     from ..retrieval.retriever import HybridRetriever
     from .repository import PgChatRepository
+    from .repository_admin import PgAdminRepository
 
     s = get_settings()
     pool = get_pool()
@@ -67,6 +71,8 @@ def build_services() -> Services:
         db_ok=healthcheck,
         index_size=lambda: len(retriever.bm25_index),
         rewrite_turns=s.rewrite_history_turns,
+        admin=PgAdminRepository(pool),
+        rebuild_index=retriever.rebuild_bm25_index,
     )
 
 
