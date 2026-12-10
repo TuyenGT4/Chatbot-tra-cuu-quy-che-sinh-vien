@@ -40,3 +40,8 @@ explicit = true
 markers = [
     "db: test cần PostgreSQL thật (tự skip nếu không kết nối được)",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest-cov>=7.1.0",
+]
