@@ -16,9 +16,9 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ4 code xong: schema thêm `documents`/`chat_sessions`/`chat_messages`/`admin_users`; `src/rag/generation/query_rewrite.py` (chỉ từ lượt thứ 2 của phiên); `src/rag/api/` (main/lifespan, chat SSE `meta→delta→sources→done|error`, session, documents, health, rate_limit slowapi). pytest 330/330 PASS. Chạy thật: health/documents/Lớp 1 OK; nhánh trả lời và fallback `openai_compat` CHƯA kiểm trên API thật (Gemini hết hạn mức, `.env` chưa có FALLBACK_*).
 
-- GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; pytest 357/357 PASS. Còn lại GĐ5: auth JWT + admin quản trị văn bản.
+- GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 404/404 PASS. Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
 
-Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ5 phần 2 (auth JWT + admin); GĐ6 đánh giá + đóng gói (tune_threshold).
+Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ6 đánh giá + đóng gói (tune_threshold).
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)
@@ -28,7 +28,8 @@ Lệnh chính:
 - `PYTHONPATH=src uv run python -m rag.retrieval.cli "câu hỏi"` (thử truy xuất)
 - `PYTHONPATH=src:. uv run python -m eval.run_eval` (đánh giá → docs/eval_retrieval.md)
 - `PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000` (API GĐ4: `/health`, `/api/sessions`, `/api/documents`, `POST /api/chat` SSE; khởi động ~30 s để nạp bge-m3)
-- `PYTHONPATH=src uv run streamlit run ui/chat_app.py` (giao diện chat GĐ5, cổng 8501; cần API đang chạy, `RAG_API_URL` mặc định http://localhost:8000)
+- `PYTHONPATH=src uv run streamlit run ui/chat_app.py` (giao diện chat GĐ5, cổng 8501; cần API đang chạy, `API_BASE_URL` mặc định http://127.0.0.1:8000)
+- `PYTHONPATH=src uv run python -m rag.create_admin --username admin` (tạo admin, hỏi mật khẩu; `--reset` đặt lại) rồi `PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502`
 - `PYTHONPATH=src uv run python -m rag.cli ["câu hỏi"]` (hỏi đáp GĐ3; bỏ câu hỏi = tương tác; `--json`, `--no-stream`)
 - `PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids ...] [--merge] [--pause 25]` (chạy thử GĐ3 → docs/gd3_trial_results.md; tốn 1 request Gemini/câu qua Lớp 1)
 

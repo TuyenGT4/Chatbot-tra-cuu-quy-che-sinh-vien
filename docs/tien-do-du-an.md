@@ -54,7 +54,8 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 
 ## GĐ5 — Admin + UI
 - [x] Giao diện chat sinh viên `ui/chat_app.py` (Streamlit, gọi `POST /api/chat` SSE): stream từng mẩu, hộp nguồn trích dẫn, cảnh báo OCR/chưa xác minh, thông báo từ chối Lớp 1/Lớp 2, giữ phiên qua `?s=<uuid>`, danh sách văn bản ở thanh bên. Lõi tách ở `src/rag/ui/` (api_client, turn). Test: `tests/test_ui_client.py` (19), `tests/test_ui_app.py` (8, AppTest). Đã chạy thật với API + Gemini: câu trong phạm vi có trích dẫn, câu ngoài phạm vi bị từ chối.
-- [ ] Đăng nhập admin (JWT) + quản trị văn bản
+- [x] Giao diện chat bổ sung: `API_BASE_URL`, danh sách phiên gần đây (theo tab trình duyệt, vì API không liệt kê phiên của người khác), 4 câu gợi ý mẫu, hiện `ap_dung` trong nguồn.
+- [x] Quản trị: `api/auth.py` (đăng nhập argon2 → JWT HS256 có exp/iss/aud, giới hạn 5 lần/phút), `api/admin.py` (`/api/admin/documents`, `PATCH /documents/{doc_id}`, `/reindex`, `/logs`), `ui/admin_app.py`, CLI `python -m rag.create_admin` (không hardcode mật khẩu). Cờ `tim_kiem_mac_dinh` = cờ gốc trong chunks.jsonl VÀ văn bản đang bật, nên bật lại không làm lộ chunk vốn bị loại. Re-index không tính lại embedding. Đã thử trên DB thật: tắt 1 văn bản BM25 336→307, bật lại 336. Test: `tests/test_admin.py` (33), `tests/test_admin_ui.py` (12).
 
 ## GĐ6 — Đánh giá + đóng gói
 - [ ] Chạy eval trên golden set, báo cáo, đóng gói
