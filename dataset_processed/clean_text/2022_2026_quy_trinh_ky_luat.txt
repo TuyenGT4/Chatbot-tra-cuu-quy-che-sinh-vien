@@ -119,13 +119,14 @@ Quyết định kỷ luật: là văn bản pháp lý chính thức do Hiệu tr
 hình thức kỷ luật (khiển trách, cảnh cáo, đình chỉ học tập có thời hạn, buộc thôi học)
 đối với sinh viên có hành vi vi phạm pháp luật, nội quy, quy chế của Nhà trường.
 4.2. Chữ viết tắt
-STT | Chữ viết tắt Nghĩa đầy đủ
-l CTSV Công tác Sinh viên.
-2 Cà Cố vấn học tập.
-3 SV Sinh viên.
-4 BCS Ban cán sự
-5 ĐHĐL Đại học Điện lực
-6 HĐKL Hội đồng kỷ luật
+| STT | Chữ viết tắt | Nghĩa đầy đủ |
+|---|---|---|
+| 1 | CTSV | Công tác Sinh viên. |
+| 2 | CVHT | Cố vấn học tập. |
+| 3 | SV | Sinh viên. |
+| 4 | BCS | Ban cán sự |
+| 5 | ĐHĐL | Đại học Điện lực |
+| 6 | HĐKL | Hội đồng kỷ luật |
 Đại HỌC ĐIỆn LỰC
 HỆ THỐNG QUẢN LÝ CHẤT LƯỢNG
 QUY TRÌNH CÔNG TÁC KỶ LUẬT
@@ -187,60 +188,13 @@ Hình thức kỷ luật buộc thôi học: Vĩnh viễn.
 | 7 | Biên bản kiểm phiếu (của HĐKL) | BM.07.CTSV.02 |
 | 8 | Biên bản họp của HĐKL | BM.08.CTSV.02 |
 | 9 | Quyết định kỷ luật sinh viên | BM.09.CTSV.02 |
-8. RỦI RO VÀ BIỆN PHÁP KIỀM SOÁT
-STT
-Rủi ro
-Nguyên nhân
-Biện pháp kiểm soát
-Vị phạm
-thời hạn
-xử lý kỷ
-luật SV
-- Gửi thông báo triệu
-tập sinh viên quá
-muộn.
-- Không liên hệ được
-sinh viên hoặc SV
-không hợp tác trong
-quá trình xử lý vi
-phạm.
-- Gửi giấy triệu tập họp cho SV sớm (trước ít
-nhất 3 - 5 ngày làm việc) thông qua các hệ thống
-thông tin liên lạc gôm điện thoại, hòm thư điện
-tử, gửi chuyên phát về địa chỉ thường trú của gia
-đình thông qua bưu điện (chuyển phát đảm bảo).
-- Theo dõi, đôn đốc và phối hợp cùng khoa,
-CVHT để gửi thông báo triệu tập.
-- BCS lớp, ĐTN, bạn học phối hợp liên lạc.
-- HĐKL Nhà trường tổ chức họp kỷ luật vắng
-mặt sinh viên (trong trường hợp đã gửi thông
-báo triệu tập tối thiểu 03 lần).
-Hồ sơ
-xử lý kỷ
-luật chưa
-đầy đủ
-Không lập biên bản
-làm việc, biên bản
-họp hoặc nội dung
-biên bản ghi chép sơ
-SảI.
-- Thư ký cuộc họp bắt buộc phải ghi chép đầy đủ
-các ý kiến của từng thành viên tham dự cuộc
-họp; kết luận của chủ trì cuộc họp.
-- Thư ký cuộc họp bắt buộc phải đọc lại toàn bộ
-biên bản vào cuôi phiên họp để các bên xác
-nhận, sửa đổi trực tiếp nêu có sai sót trước khi
-ký tên.
-Chậm tổ
-chức họp
-HĐKL
-Thành viên Hội
-đồng bận công tác,
-khó sắp xếp thời
-gian họp.
-Chủ động xây dựng kế hoạch, lịch họp; gửi
-thông báo và tài liệu trước cho các thành viên
-Hội đồng.
+8. RỦI RO VÀ BIỆN PHÁP KIỂM SOÁT
+
+| STT | Rủi ro | Nguyên nhân | Biện pháp kiểm soát |
+|---|---|---|---|
+| 1 | Vi phạm thời hạn xử lý kỷ luật SV | - Gửi thông báo triệu tập sinh viên quá muộn. - Không liên hệ được sinh viên hoặc SV không hợp tác trong quá trình xử lý vi phạm. | - Gửi giấy triệu tập họp cho SV sớm (trước ít nhất 3 - 5 ngày làm việc) thông qua các hệ thống thông tin liên lạc gồm điện thoại, hòm thư điện tử, gửi chuyển phát về địa chỉ thường trú của gia đình thông qua bưu điện (chuyển phát đảm bảo). - Theo dõi, đôn đốc và phối hợp cùng khoa, CVHT để gửi thông báo triệu tập. - BCS lớp, ĐTN, bạn học phối hợp liên lạc. - HĐKL Nhà trường tổ chức họp kỷ luật vắng mặt sinh viên (trong trường hợp đã gửi thông báo triệu tập tối thiểu 03 lần). |
+| 3 | Hồ sơ xử lý kỷ luật chưa đầy đủ | Không lập biên bản làm việc, biên bản họp hoặc nội dung biên bản ghi chép sơ sài. | - Thư ký cuộc họp bắt buộc phải ghi chép đầy đủ các ý kiến của từng thành viên tham dự cuộc họp; kết luận của chủ trì cuộc họp. - Thư ký cuộc họp bắt buộc phải đọc lại toàn bộ biên bản vào cuối phiên họp để các bên xác nhận, sửa đổi trực tiếp nếu có sai sót trước khi ký tên. |
+| 3 | Chậm tổ chức họp HĐKL | Thành viên Hội đồng bận công tác, khó sắp xếp thời gian họp. | Chủ động xây dựng kế hoạch, lịch họp; gửi thông báo và tài liệu trước cho các thành viên Hội đồng. |
 Phụ lục
 MẪU ÁP DỤNG TRONG HỒ SƠ ĐỀ NGHỊ KỶ LUẬT
 (Kèm theo Quyết định SỐ.......... /QĐ-ĐHDĐL ngày.......... tháng... .......... năm 2026

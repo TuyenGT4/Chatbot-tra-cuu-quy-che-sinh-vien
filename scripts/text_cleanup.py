@@ -207,13 +207,32 @@ def _table_header(units: list) -> list:
     return []
 
 
+def _table_headers_by_unit(units: list) -> dict:
+    """Mỗi dòng bảng -> header của chính bảng đó (nhiều bảng liên tiếp trong một Điều không dùng chung header)."""
+    out, hdr = {}, []
+    for i, u in enumerate(units):
+        if not _is_table_line(u[0]):
+            hdr = []
+            continue
+        if not hdr and i + 1 < len(units) and re.fullmatch(r"\|[\s\-:|]+\|?", units[i + 1][0].strip()):
+            hdr = [u, units[i + 1]]
+        if hdr:
+            out[id(u)] = hdr
+    return out
+
+
 _CLAUSE_START_RE = re.compile(r"^(\d+(\.\d+)*[\.\)]\s|[a-zđ][\)\.]\s|[-–•*+]\s|\|)")
 _MIN_FILL = 0.0          # luôn ưu tiên điểm cắt sạch (không đứt câu) gần nhất, kể cả nhóm trước còn ngắn
 MIN_TAIL_CHARS = 150     # nhóm cuối ngắn hơn mức này: mượn dòng từ nhóm trước
 
 
+_GROUP_HEADING_ROW_RE = re.compile(r"^\|\s*[IVX]+\.\s[^|]*(\|\s*)+$")
+
+
 def is_clean_break(prev_text: str, next_text: str) -> bool:
     """Cắt giữa 2 dòng không làm đứt câu: dòng trước kết thúc câu/ý, hoặc dòng sau mở đầu khoản/điểm/dòng bảng."""
+    if _GROUP_HEADING_ROW_RE.match(prev_text.strip()):      # tiêu đề nhóm của bảng (I., II., ...) không được đứng cuối chunk
+        return False
     return prev_text.rstrip().endswith((".", ";", ":", "!", "?")) or bool(_CLAUSE_START_RE.match(next_text.strip()))
 
 
@@ -283,12 +302,13 @@ def split_units_by_tokens(units: list, header: str, count_tokens: Callable[[str]
     if size(units) <= budget:
         return [units]
     units = presplit_sentences(reflow_lines(units))   # gỡ ngắt dòng cứng rồi cắt theo câu
-    tbl_hdr = _table_header(units)
-    repeat = [(u[0], None, None) for u in tbl_hdr]
+    hdr_of = _table_headers_by_unit(units)       # id(unit) -> header của đúng bảng chứa dòng đó
 
     def start_group(first: list) -> list:
-        in_table = bool(tbl_hdr) and _is_table_line(first[0][0]) and first[0] not in tbl_hdr
-        return (repeat if in_table else []) + first
+        hdr = hdr_of.get(id(first[0]))
+        if not hdr or not _is_table_line(first[0][0]) or first[0] in hdr:
+            return first
+        return [(u[0], None, None) for u in hdr] + first
 
     groups, cur = [], []
     for u in units:

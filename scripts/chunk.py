@@ -121,11 +121,16 @@ def load_lines(path, strip_res, fixer, report):
 def apply_patches(items, doc_id, patches):
     """Thay vùng OCR hỏng bằng bảng chép tay. Trả list item; item đặc biệt: ('MANUAL', block)."""
     for p in [p for p in patches if p["doc_id"] == doc_id]:
-        s_re, e_re = re.compile(p["start_re"]), re.compile(p["end_re"])
-        s = next((i for i, it in enumerate(items) if it[0] != "PAGE" and s_re.match(it[1])), None)
+        s_re = re.compile(p["start_re"])
+        e_re = re.compile(p["end_re"]) if p.get("end_re") else None
+        s = next((i for i, it in enumerate(items) if it[0] not in ("PAGE", "MANUAL") and s_re.match(it[1])), None)
         if s is None:
             raise SystemExit(f"patch {doc_id}: không thấy start_re {p['start_re']}")
-        e = next((i for i in range(s + 1, len(items)) if items[i][0] != "PAGE" and e_re.match(items[i][1])), None)
+        if e_re is None:                       # không có end_re: vùng thay kéo dài tới hết văn bản
+            e = len(items)
+        else:
+            e = next((i for i in range(s + 1, len(items))
+                      if items[i][0] not in ("PAGE", "MANUAL") and e_re.match(items[i][1])), None)
         if e is None:
             raise SystemExit(f"patch {doc_id}: không thấy end_re {p['end_re']}")
         a = s if p.get("start_inclusive", True) else s + 1
@@ -201,8 +206,9 @@ def split_manual(text):
             groups, cur = [], []
             for r in rows:
                 first = r.split("|")[1].strip() if r.count("|") > 1 else ""
-                if re.fullmatch(r"\d+", first) and cur:
-                    groups.append(cur); cur = []
+                only_heading = len(cur) == 1 and GROUP_HEADING_RE.match(cur[0].split("|")[1].strip())
+                if cur and ((re.fullmatch(r"\d+", first) and not only_heading) or GROUP_HEADING_RE.match(first)):
+                    groups.append(cur); cur = []      # dòng tiêu đề nhóm (I., II., ...) luôn mở nhóm mới, đi liền hàng dữ liệu sau nó
                 cur.append(r)
             if cur:
                 groups.append(cur)
@@ -244,6 +250,7 @@ def split_manual(text):
     return out
 
 
+GROUP_HEADING_RE = re.compile(r"^[IVX]+\.\s")
 SEPARATOR_RE = re.compile(r"^\|[\s\-:|]+\|?$")
 KHOAN_LAB_RE = re.compile(r"^Khoản (\d+)(?:-(\d+))?$")
 FORM_BLANK_RE = re.compile(r"\.{8,}|…{3,}")
@@ -441,6 +448,8 @@ def main(argv=None):
                 else:
                     close()
                     in_phuluc = blk["label"].startswith("Phụ lục")
+                    if in_phuluc:      # nhãn Phụ lục OCR hỏng kế tiếp phải suy theo Phụ lục chép tay này
+                        _, pl_num, pl_roman = normalize_phuluc_label(blk["label"].split(" ", 2)[-1], pl_num, pl_roman)
                     u = emit(blk["text"])
                     cur = dict(kind="manual", phan=blk["phan"] if "phan" in blk else phan_code(),
                                chuong=None, article=blk["label"], title=blk["title"], khoan=None,
@@ -577,7 +586,7 @@ def main(argv=None):
                             and is_title_continuation(ttl, items[idx][1]):
                         ttl = f"{ttl} {items[idx][1].strip()}"
                         heads.append(emit(items[idx][1])); idx += 1
-                    ttl = ttl.rstrip(".")
+                    ttl = re.sub(r"[\s'\"’”:;\-–]+$", "", ttl).rstrip(".")   # bỏ đuôi rác OCR ('' : - :) ở tên Điều
                     long_title = (phan_idx == 1) or len(ttl) > 120
                     cur = dict(kind="dieu", head=heads, sub_muc=sub_muc, heading_in_body=long_title, phan=phan_code(), chuong=(f"Chương {chuong_no} - {chuong_title}" if chuong_no and phan_idx >= 2 else None),
                                article=f"Điều {n}", title=("" if long_title else ttl), khoan=None,
@@ -668,6 +677,8 @@ def main(argv=None):
             parts = fit_parts(parts, ctx, count_tokens, budget)
             # loai_noi_dung tính 1 lần trên toàn seg để mọi phần tách (-p1,-p2,...) kế thừa đúng
             seg_loai = content_type(sg, art, "\n".join(u[0] for u in units))
+            if art in man.get("phu_luc_mau_bieu", {}).get(doc_id, []):
+                seg_loai = "mau_bieu"
             # chunk thủ tục/mẫu biểu/văn bản viên chức: không nằm trong tìm kiếm mặc định
             seg_searchable = not (amend or seg_loai in ("mau_bieu", "mo_dau", "quyet_dinh")
                                   or doc_id in man.get("khong_tim_kiem_mac_dinh", {}))
@@ -691,6 +702,7 @@ def main(argv=None):
                     "bi_sua_doi_boi": amend["by"] if amend else None,
                     "ngay_ban_hanh": d.get("ngay_ban_hanh"),
                     "effective_date": d.get("effective_date"),
+                    "ap_dung": d.get("ap_dung"),
                     "phan": sg["phan"], "chuong": sg.get("chuong"), "muc": sg.get("sub_muc"),
                     "article": art, "article_title": sg["title"] or None,
                     "khoan": lab if lab and lab.startswith("Khoản") else None,

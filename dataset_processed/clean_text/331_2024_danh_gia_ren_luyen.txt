@@ -172,77 +172,16 @@ xếp loại từ mức khá trở lên của cơ sở giáo dục đại học 
 Chương IV
 TỔ CHỨC ĐÁNH GIÁ VÀ SỬ DỤNG KẾT QUẢ ĐÁNH GIÁ
 Điều 8. Quy trình đánh giá kết quả rèn luyện
-Đơn vị
-TTỈ Q e | tực | AM  |KỂawsthựel Thờigan | Cụ vụ
-công việc hiê phối hợp hiện thực hiện
-lên
-Các khoa
-Kế hoạch QLCTĐT, Thông báo Kế Xa
-đánh giá kết |... | ĐT, hoạch đánh đế nhan
-1 | quả rèn luyện C'hu KT&ĐBCL, giá kết quả _ | Lá mục gị ï
-học kỳ/năm KHTC, rèn luyện học Hợc = :
-học QLKH&HTQT, | kỳ/năm học cọ
-Đoàn thanh niên
-Thu thập, phô
-biên minh Các khoa
-chứng minh QLCTĐT, 1 tuần kể từ
-2 chứng phục Phòng | ĐT, KT&ĐÐĐBCL, Minh chứng | khi có thông
-vụ công tác CTSV | KHTC, (*) báo (gửi cho
-đánh giá QLKH&HTQT, các khoa)
-KQRL học Đoàn thanh niên
-kỳ/năm học
-Đơn vị
-TTỊ NGidớng | mục | Đonwi  |Kếtgw4thực| Thờigan | Ghi nụ
-công việc hiên phối hợp hiện thực hiện
-Bảng tông - Điều
-Tổ chức cho HE E5 Giả. | g ngày (bao mê .
-¬ kết quả rèn Cai, nờ chức họp:
-sinh viên tự NI: gôm cả thời "."
-"Hàn: Khoa, " luyện của , . tối thiểu
-3 | đánh giá và Sinh viên Tng cơn gian cho sinh 1
-.. CVHT sinh viên học t8 WPd,MỂ 2/3 tông
-tập thể đánh vự x viên khiêu „~
-đi kỳ/năm học ›„r#. „ý s | SỐ Sinh
-giá , nại, thắc mắc) |... ..
-(theo lớp viên của
-danh nghĩa) lớp
-Ộ : Biên bản họp
-bà c!ng be” vn xạ ` qHA lv» ngày (bao
-oa đánh giá Lãnh rèn luyện của ồm cả thời
-KQRL của CVHT, Bí thư liên | khoa; s
-4.1. sA đạo ng 352 viỄ gian cho sinh
-sinh viên, chi đoàn Bảng tông mR lộ
-duyệt kết quả | “ñ94 hợp kết quả | Viên khiếu,
-yYt KEIQ CH  QHệ nại, thắc mắc)
-rèn luyện rèn luyện của :
-lớp danh
-Biên bản họp
-xét KQRL
-Hội đồng cấp | Thành 2n
-trường họp viên š "
-5 xét KOQRL thsờ Phòng CTSV điểm KQRL
-. xổ được hội
-sinh viên QĐÐ đồng sản
-trường thông
-qua
-¬ Tổng hợp các
-6 St com lượn Phòng | Sinh viên, khoa, khiếu nại, 5 ngà
-s CTSV | CVHT thắc mắc (nếu | ” "84Y
-Trình ký Quyết định
-quyết định - Phòng công nhận
-7 | công nhận kết CTSV Hiệu trưởng KQRL của
-quả rèn luyện sinh viên theo
-học kỳ học kỳ.
-Danh sách
-sinh viên đạt
-KQREL xuất
-Lập danh „. | sắc, danh sách ¬.
-s |sáchkhen _ | Phòng Dê? lai x4 sinh viên bị | SỜ - h
-thưởng kỷ |CTSV |. nh ch rgi0n Š° | xếp loại du
-luật sinh viên y mã KQRL -
-yêu/kém
-trong hai học
-kỳ liên tiêp
+| TT | Nội dung công việc | Đơn vị thực hiện | Đơn vị phối hợp | Kết quả thực hiện | Thời gian thực hiện | Ghi chú |
+|---|---|---|---|---|---|---|
+| 1 | Kế hoạch đánh giá kết quả rèn luyện học kỳ/năm học | Phòng CTSV | Các khoa QLCTĐT, ĐT, KT&ĐBCL, KHTC, QLKH&HTQT, Đoàn thanh niên | Thông báo Kế hoạch đánh giá kết quả rèn luyện học kỳ/năm học | Theo khối/lớp tiến hành khi kết thúc thi học kỳ | |
+| 2 | Thu thập, phổ biến minh chứng minh chứng phục vụ công tác đánh giá KQRL học kỳ/năm học | Phòng CTSV | Các khoa QLCTĐT, ĐT, KT&ĐBCL, KHTC, QLKH&HTQT, Đoàn thanh niên | Minh chứng (*) | 1 tuần kể từ khi có thông báo (gửi cho các khoa) | |
+| 3 | Tổ chức cho sinh viên tự đánh giá và tập thể đánh giá | Khoa, CVHT | Sinh viên | Bảng tổng hợp đánh giá kết quả rèn luyện của sinh viên học kỳ/năm học (theo lớp danh nghĩa) | 5 ngày (bao gồm cả thời gian cho sinh viên khiếu nại, thắc mắc) | - Điều kiện tổ chức họp: tối thiểu 2/3 tổng số sinh viên của lớp |
+| 4 | Hội đồng cấp khoa đánh giá KQRL của sinh viên, duyệt kết quả rèn luyện | Lãnh đạo khoa | CVHT, Bí thư liên chi đoàn | Biên bản họp duyệt kết quả rèn luyện của khoa; Bảng tổng hợp kết quả rèn luyện của lớp danh [bản gốc bị cắt chữ; đối chiếu Bước 3 là "lớp danh nghĩa"] | 5 ngày (bao gồm cả thời gian cho sinh viên khiếu nại, thắc mắc) | |
+| 5 | Hội đồng cấp trường họp xét KQRL sinh viên | Thành viên theo QĐ | Phòng CTSV | Biên bản họp xét KQRL cấp trường; Danh sách điểm KQRL được hội đồng cấp trường thông qua | | |
+| 6 | Công bố công khai trên Web | Phòng CTSV | Sinh viên, khoa, CVHT | Tổng hợp các khiếu nại, thắc mắc (nếu có) | 5 ngày | |
+| 7 | Trình ký quyết định công nhận kết quả rèn luyện học kỳ | Phòng CTSV | Hiệu trưởng | Quyết định công nhận KQRL của sinh viên theo học kỳ. | | |
+| 8 | Lập danh sách khen thưởng, kỷ luật sinh viên | Phòng CTSV | Khoa, CVHT, Hội đồng khen thưởng, kỷ luật sinh viên | Danh sách sinh viên đạt KQRL xuất sắc, danh sách sinh viên bị xếp loại KQRL yếu/kém trong hai học kỳ liên tiếp | 5 ngày kể từ khi có quyết định | |
 (*): Các đơn vị cung cấp dữ liệu theo từng học kỳ dùng làm minh chứng để thực
 hiện việc đánh giá KQRL sinh viên cụ thể như sau:
 Phòng Công tác sinh viên: Danh sách sinh viên khen thưởng, kỷ luật; danh

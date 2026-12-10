@@ -16,7 +16,7 @@ from .embedder import Embedder
 # Thứ tự cột phải khớp SQL bên dưới. 'content' <= trường 'text' của chunk.
 COLUMNS = [
     "chunk_id", "doc_id", "so_hieu", "doc_title", "nam", "chu_de", "doi_tuong",
-    "hieu_luc", "bi_sua_doi_boi", "ngay_ban_hanh", "effective_date", "phan",
+    "hieu_luc", "bi_sua_doi_boi", "ngay_ban_hanh", "effective_date", "ap_dung", "phan",
     "chuong", "muc", "article", "article_title", "khoan", "part_label", "page",
     "page_start", "page_end", "citation", "content", "n_chars", "n_tokens",
     "char_start", "char_end", "loai_noi_dung", "tim_kiem_mac_dinh",
@@ -55,6 +55,7 @@ def chunk_to_row(chunk: dict, embedding: Sequence[float]) -> tuple:
         "bi_sua_doi_boi": g("bi_sua_doi_boi"),
         "ngay_ban_hanh": g("ngay_ban_hanh") or None,
         "effective_date": g("effective_date") or None,
+        "ap_dung": g("ap_dung"),
         "phan": g("phan"),
         "chuong": g("chuong"),
         "muc": g("muc"),

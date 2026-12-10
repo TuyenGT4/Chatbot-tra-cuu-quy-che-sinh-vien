@@ -83,8 +83,10 @@ def main():
     mids = []
     for parts in by_art.values():
         parts.sort(key=lambda c: c["chunk_id"])
-        for c in parts[:-1]:                       # mọi phần trừ phần cuối của Điều
-            if c["loai_noi_dung"] == "noi_dung" and not c.get("ocr_noisy_table") and not clean_end(c):
+        for k, c in enumerate(parts[:-1]):         # mọi phần trừ phần cuối của Điều
+            nxt_is_khoan = bool(re.match(r"\d+\.", body_of(parts[k + 1]).lstrip()))   # cắt đúng ranh giới khoản
+            if (c["loai_noi_dung"] == "noi_dung" and not c.get("ocr_noisy_table")
+                    and not clean_end(c) and not nxt_is_khoan):
                 mids.append(c["chunk_id"])
     d6 = [c for c in chunks if c["chunk_id"].startswith("1018_2026_hoc_bong#vb-d6")]
     d6_lonely = len(d6) > 1 and any(len(body_of(c).strip().split("\n")) == 1 for c in d6)

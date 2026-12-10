@@ -19,3 +19,4 @@ uploads/
 
 # PDF gốc, nặng, tải lại từ epu.edu.vn
 data/
+.tmp_pdf_pages/
