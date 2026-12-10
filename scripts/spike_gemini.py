@@ -37,6 +37,7 @@ class RunResult:
     ttft_s: float | None
     total_s: float
     n_chars: int
+    text: str = ""
 
 
 @dataclass
@@ -87,6 +88,7 @@ def render_markdown(reports: list[ModelReport], meta: dict) -> str:
         f"- Thời điểm: {meta['timestamp']}",
         f"- Prompt: {meta['n_chunks']} chunk thật + 1 câu hỏi; ≈{meta['approx_tokens']} token (ước lượng)",
         f"- Số lần chạy mỗi model: {meta['runs']}; streaming `generate_content_stream`",
+        f"- thinking_level: {meta.get('thinking_level', 'mặc định')}",
         "- Số liệu: giây, dạng `trung vị (min–max)`",
         "",
         "| Model | Token vào (API) | TTFT (s) | Tổng (s) | Ký tự ra (TB) | Ghi chú |",
@@ -120,19 +122,20 @@ def _short_error(exc: Exception) -> str:
     return f"{type(exc).__name__} {code or ''}".strip()
 
 
-def time_one_run(client, model: str, prompt: str) -> RunResult:
+def time_one_run(client, model: str, prompt: str, config=None) -> RunResult:
     start = time.perf_counter()
     ttft = None
-    n_chars = 0
-    for chunk in client.models.generate_content_stream(model=model, contents=prompt):
+    parts: list[str] = []
+    for chunk in client.models.generate_content_stream(model=model, contents=prompt, config=config):
         text = chunk.text or ""
         if text and ttft is None:
             ttft = time.perf_counter() - start
-        n_chars += len(text)
-    return RunResult(ttft_s=ttft, total_s=time.perf_counter() - start, n_chars=n_chars)
+        parts.append(text)
+    full = "".join(parts)
+    return RunResult(ttft_s=ttft, total_s=time.perf_counter() - start, n_chars=len(full), text=full)
 
 
-def bench_model(client, model: str, prompt: str, runs: int) -> ModelReport:
+def bench_model(client, model: str, prompt: str, runs: int, config=None) -> ModelReport:
     report = ModelReport(model=model)
     try:
         report.input_tokens = client.models.count_tokens(model=model, contents=prompt).total_tokens
@@ -141,7 +144,7 @@ def bench_model(client, model: str, prompt: str, runs: int) -> ModelReport:
         return report
     for i in range(runs):
         try:
-            res = time_one_run(client, model, prompt)
+            res = time_one_run(client, model, prompt, config)
         except Exception as exc:  # noqa: BLE001
             report.error = f"lần {i + 1} lỗi: {_short_error(exc)}"
             break
@@ -156,6 +159,9 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=DEFAULT_RUNS)
     ap.add_argument("--chunks", default=DEFAULT_CHUNKS)
     ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--thinking-level", choices=["minimal", "low", "medium", "high"],
+                    help="Đặt ThinkingConfig.thinking_level (model Gemini 3+); bỏ trống = mặc định của model")
+    ap.add_argument("--samples", help="Ghi câu trả lời lần chạy đầu của mỗi model ra file này (kiểm tra chất lượng)")
     args = ap.parse_args()
 
     from google import genai
@@ -171,14 +177,22 @@ def main() -> int:
     picked = select_chunks(chunks)
     prompt = build_prompt(picked)
     client = genai.Client(api_key=settings.gemini_api_key)
+    config = None
+    if args.thinking_level:
+        from google.genai import types
+
+        config = types.GenerateContentConfig(
+            thinking_config=types.ThinkingConfig(thinking_level=args.thinking_level.upper())
+        )
 
     models = args.models or list_flash_models(client)
     if settings.gemini_model not in models:
         models.insert(0, settings.gemini_model)
     print(f"Model sẽ đo: {', '.join(models)}")
 
-    reports = [bench_model(client, m, prompt, args.runs) for m in models]
+    reports = [bench_model(client, m, prompt, args.runs, config) for m in models]
     meta = {
+        "thinking_level": args.thinking_level or "mặc định",
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "n_chunks": len(picked),
         "approx_tokens": sum(int(c.get("n_tokens") or 0) for c in picked),
@@ -188,6 +202,11 @@ def main() -> int:
     print(md)
     Path(args.out).write_text(md, encoding="utf-8")
     print(f"Đã ghi {args.out}")
+    if args.samples:
+        body = "\n\n".join(f"## {r.model}\n\n{r.runs[0].text if r.runs else '(không có: ' + str(r.error) + ')'}"
+                           for r in reports)
+        Path(args.samples).write_text(body + "\n", encoding="utf-8")
+        print(f"Đã ghi câu trả lời mẫu {args.samples}")
     return 0
 
 
