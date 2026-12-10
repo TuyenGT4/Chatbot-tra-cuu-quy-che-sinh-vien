@@ -23,3 +23,5 @@ data/
 
 # Claude Code: cấu hình cá nhân
 .claude/settings.local.json
+.coverage
+htmlcov/
