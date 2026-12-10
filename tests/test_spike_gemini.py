@@ -50,7 +50,7 @@ class _Models:
     def count_tokens(self, model, contents):
         return type("R", (), {"total_tokens": 1500})()
 
-    def generate_content_stream(self, model, contents):
+    def generate_content_stream(self, model, contents, config=None):
         if self.fail_stream:
             raise RuntimeError("429 quota")
         return iter([_Chunk(""), _Chunk("ab"), _Chunk("cd")])
