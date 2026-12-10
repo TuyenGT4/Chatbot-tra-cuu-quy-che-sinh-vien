@@ -1,7 +1,7 @@
 """Giao diện chat sinh viên (GĐ5): Streamlit gọi POST /api/chat (SSE) của API GĐ4.
 
 Chạy:  PYTHONPATH=src uv run streamlit run ui/chat_app.py
-Biến môi trường: RAG_API_URL (mặc định http://localhost:8000).
+Biến môi trường: API_BASE_URL (mặc định http://127.0.0.1:8000).
 
 Mã phiên lưu ở `?s=<uuid>` trên URL nên tải lại trang vẫn giữ hội thoại (phiên ẩn danh, UUID là mã truy cập).
 Nội dung quy chế chỉ đến từ API; file này chỉ chứa câu giao diện (RULES.md §1).
@@ -25,18 +25,21 @@ PAGE_TITLE = "Chatbot tra cứu quy chế sinh viên EPU"
 CURSOR = "▌"
 SESSION_PARAM = "s"
 CHAT_MAX_CHARS = 1000  # khớp CHAT_MAX_CHARS mặc định của API
-EXAMPLE_QUESTIONS = (
-    "Điều kiện để sinh viên được công nhận tốt nghiệp là gì?",
-    "Có những hình thức kỷ luật sinh viên nào?",
-    "Hồ sơ xin miễn, giảm học phí gồm những giấy tờ gì?",
+EXAMPLE_QUESTIONS = (  # chỉ là câu hỏi mẫu để bấm demo, nội dung trả lời luôn lấy từ API
+    "Điểm chữ B+ quy đổi sang thang điểm 4 là bao nhiêu?",
+    "Điều kiện để được xét học bổng khuyến khích học tập (KKHT) là gì?",
+    "Sinh viên phải mặc đồng phục trong những trường hợp nào?",
+    "Kết quả rèn luyện được xếp loại thế nào theo thang điểm?",
 )
+RECENT_LIMIT = 8
+TITLE_CHARS = 48
 DISCLAIMER = ("Câu trả lời do hệ thống tự động tạo từ các văn bản quy chế đã nạp. "
               "Hãy đối chiếu văn bản gốc trước khi dùng cho thủ tục chính thức.")
 
 
 @st.cache_resource
 def get_api() -> ChatAPIClient:
-    return ChatAPIClient(os.environ.get("RAG_API_URL"))
+    return ChatAPIClient(os.environ.get("API_BASE_URL"))
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -63,11 +66,10 @@ def init_state(api: ChatAPIClient) -> None:
         del st.query_params[SESSION_PARAM]
         return
     st.session_state.session_id = sid
-    st.session_state.turns = [
-        {"role": "user", "content": m["content"]} if m["role"] == "user"
-        else {"role": "assistant", "turn": turn_from_history(m)}
-        for m in detail["messages"]
-    ]
+    st.session_state.turns = history_to_turns(detail["messages"])
+    first_user = next((m["content"] for m in detail["messages"] if m["role"] == "user"), None)
+    if first_user:
+        remember_session(sid, first_user)
 
 
 def new_chat() -> None:
@@ -76,14 +78,47 @@ def new_chat() -> None:
     st.query_params.pop(SESSION_PARAM, None)
 
 
+def remember_session(session_id: str, first_question: str) -> None:
+    """Ghi phiên vào danh sách gần đây của tab trình duyệt này (API không liệt kê phiên của người khác)."""
+    recent = [r for r in st.session_state.setdefault("recent", []) if r["id"] != session_id]
+    title = first_question if len(first_question) <= TITLE_CHARS else first_question[:TITLE_CHARS].rstrip() + "…"
+    st.session_state.recent = [{"id": session_id, "title": title}, *recent][:RECENT_LIMIT]
+
+
+def open_session(session_id: str) -> None:
+    """Tải lại lịch sử một phiên (kèm nguồn trích dẫn đã lưu) từ API."""
+    try:
+        detail = get_api().get_session(session_id)
+    except APIError:
+        detail = None
+    if detail is None:
+        st.session_state.restore_failed = True
+        st.session_state.recent = [r for r in st.session_state.get("recent", []) if r["id"] != session_id]
+        return
+    st.session_state.session_id = session_id
+    st.session_state.turns = history_to_turns(detail["messages"])
+    st.query_params[SESSION_PARAM] = session_id
+
+
+def history_to_turns(messages: list[dict]) -> list[dict]:
+    return [
+        {"role": "user", "content": m["content"]} if m["role"] == "user"
+        else {"role": "assistant", "turn": turn_from_history(m)}
+        for m in messages
+    ]
+
+
 def render_sources(turn: TurnState) -> None:
     if not turn.sources:
         return
     with st.expander(f"Nguồn trích dẫn ({len(turn.sources)})"):
         for src in turn.sources:
             st.markdown(f"**{escape_markdown(source_heading(src))}**")
-            if src.get("doc_title"):
-                st.caption(escape_markdown(str(src["doc_title"])))
+            meta = [str(src[k]) for k in ("doc_title",) if src.get(k)]
+            if src.get("ap_dung"):
+                meta.append(f"Áp dụng: {src['ap_dung']}")
+            if meta:
+                st.caption(escape_markdown(" · ".join(meta)))
             if src.get("ocr_noisy_table"):
                 st.warning(OCR_NOISY_NOTICE)
             if src.get("excerpt"):
@@ -127,6 +162,8 @@ def ask(api: ChatAPIClient, question: str) -> None:
                 if ev.event == "meta" and state.session_id:
                     st.session_state.session_id = state.session_id
                     st.query_params[SESSION_PARAM] = state.session_id
+                    remember_session(state.session_id,
+                                     next(t["content"] for t in st.session_state.turns if t["role"] == "user"))
                 elif ev.event == "delta":
                     slot.markdown(escape_markdown(state.text) + CURSOR)
         except APIError as exc:
@@ -141,6 +178,13 @@ def render_sidebar(api: ChatAPIClient) -> None:
     with st.sidebar:
         st.header("Chatbot quy chế EPU")
         st.button("Cuộc trò chuyện mới", on_click=new_chat, use_container_width=True)
+        recent = st.session_state.get("recent", [])
+        if recent:
+            st.subheader("Gần đây")
+            for r in recent:
+                current = r["id"] == st.session_state.get("session_id")
+                st.button(("● " if current else "") + escape_markdown(r["title"]), key=f"rc_{r['id']}",
+                          on_click=open_session, args=(r["id"],), use_container_width=True, disabled=current)
         try:
             health = api.health()
             st.caption("Máy chủ: sẵn sàng" if health.get("db") else "Máy chủ: cơ sở dữ liệu đang lỗi")
@@ -171,7 +215,6 @@ def main() -> None:
     st.set_page_config(page_title=PAGE_TITLE, page_icon="🎓", layout="centered")
     api = get_api()
     init_state(api)
-    render_sidebar(api)
     st.title(PAGE_TITLE)
     if st.session_state.pop("restore_failed", False):
         st.warning("Không tải lại được hội thoại trước đó, đã bắt đầu cuộc trò chuyện mới.")
@@ -187,5 +230,6 @@ def main() -> None:
                 st.rerun()
     if question:
         ask(api, question)
+    render_sidebar(api)  # vẽ sau cùng để danh sách "Gần đây" có cả phiên vừa tạo trong lượt này
 
 main()

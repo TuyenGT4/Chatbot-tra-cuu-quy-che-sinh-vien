@@ -12,7 +12,7 @@ from typing import Any, Iterable, Iterator
 
 import httpx
 
-DEFAULT_API_URL = "http://localhost:8000"
+DEFAULT_API_URL = "http://127.0.0.1:8000"
 CONNECT_TIMEOUT_S = 5.0
 READ_TIMEOUT_S = 120.0  # lượt chat có thể chờ LLM dự phòng khá lâu
 
@@ -83,7 +83,7 @@ def _error_message(resp: httpx.Response) -> str:
 
 class ChatAPIClient:
     def __init__(self, base_url: str | None = None, client: httpx.Client | None = None) -> None:
-        self.base_url = (base_url or os.environ.get("RAG_API_URL") or DEFAULT_API_URL).rstrip("/")
+        self.base_url = (base_url or os.environ.get("API_BASE_URL") or DEFAULT_API_URL).rstrip("/")
         timeout = httpx.Timeout(READ_TIMEOUT_S, connect=CONNECT_TIMEOUT_S)
         self._client = client if client is not None else httpx.Client(base_url=self.base_url, timeout=timeout)
 
