@@ -9,7 +9,6 @@
 1030_2024_thi_dua_khen_thuong p31: nhãn Mẫu số OCR '051' sửa theo thứ tự thành 05
 1089_2026_mien_giam_hoc_phi p8: nhãn chương OCR 'IH' sửa theo thứ tự thành III
 1089_2026_mien_giam_hoc_phi p11: Điều 14 in trùng số trong bản gốc (đã đối chiếu), giữ nguyên
-1089_2026_mien_giam_hoc_phi p14: nhãn Phụ lục OCR 'H' sửa theo thứ tự thành II
 1089_2026_mien_giam_hoc_phi p18: nhãn Phụ lục OCR 'HI' sửa theo thứ tự thành III
 1434_2026_tu_van_hoc_duong p7: nhãn chương OCR 'IH' sửa theo thứ tự thành III
 1628_2026_co_van_hoc_tap p6: nhãn chương OCR 'H' sửa theo thứ tự thành II

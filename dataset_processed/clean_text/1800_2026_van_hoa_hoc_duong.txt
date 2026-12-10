@@ -147,8 +147,7 @@ trong khuôn viên Nhà trường khi tham gia các hoạt động của Nhà tr
 Điều 7. Quy định thẻ người học và tài khoản điện tử
 1. Mỗi người học được cấp một tài khoản định danh điện tử trên công thông
 tin sinh viên, trong đó có tích hợp thẻ người học. Thẻ người học là thẻ điện tử tích
-hợp trên ứng dụng di động chính thức của Trường Đại học Điện lực (App
-Onen)).
+hợp trên ứng dụng di động chính thức của Trường Đại học Điện lực (App OneUni).
 2. Người học phải xuất trình thẻ điện tử đã được Trường phát hành theo yêu
 cầu của cấp có thẩm quyền khi đến lớp, đi thi, tham gia các hoạt động hoặc làm
 việc với các đơn vị trong và ngoài Trường. "

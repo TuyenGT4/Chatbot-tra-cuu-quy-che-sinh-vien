@@ -1,6 +1,6 @@
-# Preview chunking v3 (523 chunk)
+# Preview chunking v3 (531 chunk)
 
-TB 881 ký tự/chunk, min 51, max 1763; token trung vị 294, max 480 (giới hạn 480)
+TB 872 ký tự/chunk, min 51, max 1763; token trung vị 294, max 480 (giới hạn 480)
 
 ## 1018_2026_hoc_bong (39 chunk)
 
@@ -24,7 +24,7 @@ TB 881 ký tự/chunk, min 51, max 1763; token trung vị 294, max 480 (giới h
 - **1030_2024_thi_dua_khen_thuong#qd-d2** · [1030/QĐ-ĐHĐL - Điều 2] · trang 1 · 219 ký tự
   > [1030/QĐ-ĐHĐL - Quy chế thi đua, khen thưởng] | Điều 2 Điều 2. Quyết định này có hiệu lực kể từ ngày ký, áp dụng từ năm học 2023- 2024 và thay thế Quyết định số 1229/QĐÐ-ĐHĐL ngày 10 tháng § năm 2022 của Trường Đại học Điện lực về việc ban ...
 
-## 1089_2026_mien_giam_hoc_phi (38 chunk)
+## 1089_2026_mien_giam_hoc_phi (41 chunk)
 
 - **1089_2026_mien_giam_hoc_phi#qd-modau-p1** · [1089/QĐ-ĐHĐL - Phần mở đầu] · trang 1-2 · 1439 ký tự
   > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phần mở đầu BỘ CÔNG THƯƠNG CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM TRƯỜNG ĐẠI HỌC ĐIỆN LỰC Độc lập - Tự do - Hạnh phúc Số:  1093 /QĐ-ĐHĐL, Hà Nội, ngày{2...
@@ -68,7 +68,7 @@ TB 881 ký tự/chunk, min 51, max 1763; token trung vị 294, max 480 (giới h
 - **1800_2026_van_hoa_hoc_duong#qd-d1** · [1800/QĐ-ĐHĐL - Điều 1] · trang 2 · 130 ký tự
   > [1800/QĐ-ĐHĐL - Quy định văn hóa học đường và quy tắc ứng xử của người học] | Điều 1 Điều 1. Ban hành kèm theo Quyết định này “Quy định Văn hóa học đường và Quy tắc ứng xử của người học tại Trường Đại học Điện lực”....
 
-## 1835_2024_quy_che_dao_tao (94 chunk)
+## 1835_2024_quy_che_dao_tao (95 chunk)
 
 - **1835_2024_quy_che_dao_tao#qd-modau** · [1835/QĐ-ĐHĐL - Phần mở đầu] · trang 1 · 1069 ký tự
   > [1835/QĐ-ĐHĐL - Quy chế đào tạo trình độ đại học] | Phần mở đầu BỘ CÔNG THƯƠNG CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM TRƯỜNG ĐẠI HỌC ĐIỆN LỰC Độc lập - Tư do - Hạnh phúc Só:⁄{£3ŸQĐÐ-ĐHĐL Hà Nội, ngày 3,3 tháng †O năm 2024 QUYẾT ĐỊNH Ban hành Qu...
@@ -112,7 +112,7 @@ TB 881 ký tự/chunk, min 51, max 1763; token trung vị 294, max 480 (giới h
 - **331_2024_danh_gia_ren_luyen#qd-d1** · [331/QĐ-ĐHĐL - Điều 1] · trang 1 · 134 ký tự
   > [331/QĐ-ĐHĐL - Quy định đánh giá kết quả rèn luyện sinh viên trình độ đại học] | Điều 1 Điều 1. Ban hành kèm theo Quyết định này “Quy định đánh giá kết quả rèn luyện sinh viên trình độ đại học của Trường Đại học Điện lực”....
 
-## 543_2026_dieu_chinh_danh_gia_ren_luyen (17 chunk)
+## 543_2026_dieu_chinh_danh_gia_ren_luyen (21 chunk)
 
 - **543_2026_dieu_chinh_danh_gia_ren_luyen#qd-modau** · [543/QĐ-ĐHĐL - Phần mở đầu] · trang 1 · 1384 ký tự
   > [543/QĐ-ĐHĐL - Điều chỉnh, bổ sung tiêu chí đánh giá và khung điểm rèn luyện] | Phần mở đầu BỘ CÔNG THƯƠNG CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM TRƯỜNG ĐẠI HỌC ĐIỆN LỰC Độc lập - Tự do - Hạnh phúc Số: 5+3 /QĐ-ĐHĐL Hà Nội, ngày/kÈ. tháng .Ä. nă...

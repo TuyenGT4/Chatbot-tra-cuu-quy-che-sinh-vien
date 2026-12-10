@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS chunks (
     bi_sua_doi_boi    TEXT,
     ngay_ban_hanh     DATE,
     effective_date    DATE,
+    ap_dung           TEXT,               -- phạm vi/thời điểm áp dụng (khóa, học kỳ...), từ metadata.json
     phan              TEXT,
     chuong            TEXT,
     muc               TEXT,

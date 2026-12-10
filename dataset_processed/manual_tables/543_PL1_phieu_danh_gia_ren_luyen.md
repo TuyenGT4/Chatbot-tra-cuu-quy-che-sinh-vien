@@ -1,6 +1,6 @@
 <!-- manual_table: chép tay từ ảnh trang 2-5 của QĐ 543 (bản scan). Cột "Điểm SV tự đánh giá" và "Điểm CVHT đánh giá" để trống trong mẫu. ocr_corrected=true -->
 PHỤ LỤC 1
-(Kèm theo Quyết định số 543/QĐ-ĐHĐL ngày [chữ viết tay, không đọc chắc] tháng 3 năm 2026 của Trường Đại học Điện lực)
+(Kèm theo Quyết định số 543/QĐ-ĐHĐL ngày 12 tháng 3 năm 2026 của Trường Đại học Điện lực)
 
 PHIẾU ĐÁNH GIÁ KẾT QUẢ RÈN LUYỆN SINH VIÊN
 Học kỳ: ...  Năm học: ...  Mã sinh viên: ...  Họ và tên: ...  Lớp: ...

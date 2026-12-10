@@ -176,11 +176,10 @@ và nộp riêng cho các phần học thêm (học lại, cải thiện, dự t
 thông báo mở lớp và hướng dẫn của đơn vị quản lý đào tạo.
 b) Học phí học kỳ được xác định căn cứ vào số học phần sinh viên đăng ký
 trong thời khóa biểu học kỳ, được tính như sau:
-Học phí học kỳ = Š' 7CHP, * MHP,
+Học phí học kỳ = Σ(i=1..n) TCHP_i * MHP_i
 n là số học phần đăng ký trong học kỳ đó của sinh viên.
-TCHP¡: số tín chỉ học phí của học phần thứ ¡ trong trong học kỳ đó.
-MHP¡: mức học phí một tín chỉ của học phần thứ ¡ (có thể được điều
-chỉnh theo lộ trình tăng học phí của Trường).
+TCHP_i: số tín chỉ học phí của học phần thứ i trong trong học kỳ đó.
+MHP_i: mức học phí một tín chỉ của học phần thứ i (có thể được điều chỉnh theo lộ trình tăng học phí của Trường).
 c) Học phí của các học phần sinh viên đã đăng ký được thể hiện trên cổng
 thông tin điện tử sinhvien.epu.edu.vn khi sinh viên đăng nhập bằng tài khoản cá
 nhân. Sinh viên có trách nhiệm đóng học phí đầy đủ và đúng thời hạn quy định
@@ -303,31 +302,25 @@ tế và giảng dạy trực tuyến có thể thực hiện ngoài Trường n
 b) Thời gian tổ chức hoạt động giảng dạy trong khoảng từ 7h00 giờ đến
 21h05 các ngày trong tuần từ thứ 2 đến thứ 7 với thời lượng 01 tiết là 50 phút, cụ
 thể như sau:
-Tiết | Giờbắt | Giờkết | Thời | Thờigian | S1 Hết
-"- học đầu thúc gian học nghỉ ghi trong
-° L 'TKB
-BUỔI SÁNG. Ỷ
-1 | Tiết] 7:00 7:50 50 phút | 05phút |1..........
-2 | Tiết2 7:55 8:45 50 phút | 05phút |2..........
-3 | Tiết3 8:50 9:40 50 phút | 10phút |.3..........
-4 | Tiết4 9:50 10:40 50 phút | 05phút |..4..........
-5 | Tiết5 10:45 11:35 50 phút | .
-a3... BUỔI CHIẾU - : .:
-6 | Tiết6 12:30 13:20 50 phút | 05phút |.......... Ố..........
-7 | Tiết7 13:25 14:15 50 phút | 05phút |.......... 7..........
-“7.2,
-NN Sẽ
-Tiết | Giờbắt | Giờkết | Thời | Thờigian | STT Đểi
-+4 học đầu thúc gian học nghỉ chủ trong
-° ° 'TKB
-8 | Tiết8§ 14:20 15:10 50 phút | 10phút |.......... §..........
-9 | Tiết9 15:20 16:10 50 phút | 05phút |.......... 9..........
-10 | Tiết 10 16:15 17:05 50 phút a1
-.. VRUIETIGOEESTSG TRE
-11 | Tiết l1 17:30 18:20 50 phút | 05phút |.......... 1..........
-12 | Tiết12 | 18:25 19:15 50 phút | 05phút |.......... 2...
-13 | Tiết 13 19:20 20:10 50 phút | 05phút |.......... 3...
-14 | Tiết l4 20:15 21:05 50 phút | ]|:.......... 4..........
+| TT | Tiết học | Giờ bắt đầu | Giờ kết thúc | Thời gian học | Thời gian nghỉ | STT tiết ghi trong TKB |
+|---|---|---|---|---|---|---|
+| BUỔI SÁNG | | | | | | |
+| 1 | Tiết 1 | 7:00 | 7:50 | 50 phút | 05 phút | 1 |
+| 2 | Tiết 2 | 7:55 | 8:45 | 50 phút | 05 phút | 2 |
+| 3 | Tiết 3 | 8:50 | 9:40 | 50 phút | 10 phút | 3 |
+| 4 | Tiết 4 | 9:50 | 10:40 | 50 phút | 05 phút | 4 |
+| 5 | Tiết 5 | 10:45 | 11:35 | 50 phút | | 5 |
+| BUỔI CHIỀU | | | | | | |
+| 6 | Tiết 6 | 12:30 | 13:20 | 50 phút | 05 phút | 6 |
+| 7 | Tiết 7 | 13:25 | 14:15 | 50 phút | 05 phút | 7 |
+| 8 | Tiết 8 | 14:20 | 15:10 | 50 phút | 10 phút | 8 |
+| 9 | Tiết 9 | 15:20 | 16:10 | 50 phút | 05 phút | 9 |
+| 10 | Tiết 10 | 16:15 | 17:05 | 50 phút | | 0 |
+| BUỔI TỐI | | | | | | |
+| 11 | Tiết 11 | 17:30 | 18:20 | 50 phút | 05 phút | 1 |
+| 12 | Tiết 12 | 18:25 | 19:15 | 50 phút | 05 phút | 2 |
+| 13 | Tiết 13 | 19:20 | 20:10 | 50 phút | 05 phút | 3 |
+| 14 | Tiết 14 | 20:15 | 21:05 | 50 phút | | 4 |
 c) Thời gian tổ chức những hoạt động đặc thù của chương trình đào tạo được
 thực hiện theo qu#*định cụ thể của Trường hoặc do đơn vị quản lý chương trình
 đào tạo và đơn vị quản lý đào tạo đề xuất được Hiệu trưởng chấp thuận.
@@ -967,11 +960,9 @@ giá bộ phận. Điểm thi kết thúc học phần là điểm thi bài thi 
 chấm tiêu luận hoặc báo cáo chuyên đề (ký hiệu là a;), chấm theo thang điểm 10
 lẻ đến 0,5. Kỳ thi kết thúc học phần do phòng Khảo thí và Đảm bảo chất lượng là
 đầu mối lập kế hoạch và triển khai thực hiện.
-II
-F,
 b) Công thức tính điểm:
-- Đối với học phần học và thi trực tiếp: a = (ai*3+ a;*7)/10
-- Đối với học phần học và thi trực tuyến: a = (ai#*5+ aa*5)/10
+- Đối với học phần học và thi trực tiếp: a = (a_1*3 + a_2*7)/10
+- Đối với học phần học và thi trực tuyến: a = (a_1*5 + a_2*5)/10
 c) Việc lựa chọn số lượng điểm đánh giá bộ phận, các hình thức đánh giá
 điểm bộ phận; hình thức thi kết thúc học phần, thời gian làm bài thi kết thúc học
 phần phải được quy định trong đề cương chi tiết của học phần được Hiệu trưởng
@@ -990,17 +981,16 @@ nghiệp đối với sinh viên trình độ đại học.
 thành điểm chữ như sau:
 a) Loại đạt có phân mức, áp dụng cho các học phần được tính vào điểm trung
 bình học tập, quy tắc quy đôi giữa các thang điểm như sau:
-£ . :Ä Thang Thang
-Xếp loại Thang điểm 10 điểm chữ điểm 4
-Giỏi ` 8.5—10 A 4.0
-, 8.0 — 8.4 B' 3.5
-KHả 7.0— 7.9 B 3.0
-Đạt ` 6.5— 6.9 C 2.5
-Thụng, ĐHỊHH 5.5 — 6.4 C 2.0
-Trung bình 5.0— 5.4 D „5
-yêu 4.0—4.9 D 1.0
-Không | kem Dưới 4 F 0
-đạt
+| Loại | Xếp loại | Thang điểm 10 | Thang điểm chữ | Thang điểm 4 |
+|---|---|---|---|---|
+| Đạt | Giỏi | 8.5 – 10 | A | 4.0 |
+| Đạt | Khá | 8.0 – 8.4 | B+ | 3.5 |
+| Đạt | Khá | 7.0 – 7.9 | B | 3.0 |
+| Đạt | Trung bình | 6.5 – 6.9 | C+ | 2.5 |
+| Đạt | Trung bình | 5.5 – 6.4 | C | 2.0 |
+| Đạt | Trung bình yếu | 5.0 – 5.4 | D+ | 1.5 |
+| Đạt | Trung bình yếu | 4.0 – 4.9 | D | 1.0 |
+| Không đạt | Kém | Dưới 4 | F | 0 |
 b) Loại đạt không phân mức, áp dụng cho các học phần chỉ yêu cầu đạt,
 không tính vào điểm trung bình học tập: P: từ 5,0 trở lên, F: dưới 5,0.
 6. Một số trường hợp đặc biệt có thể sử dụng các điểm chữ xếp loại, không
@@ -1031,7 +1021,7 @@ chính vì lý do chính đáng theo quy định tại khoản 1 Điều này.
 - Trong thời hạn 01 năm học kế tiếp, sinh viên có các học phần điểm I phải theo
 dõi lịch thi (tất cả các học kỳ kể cả học kỳ phụ) để đăng ký thi xóa điểm I khi trường
 có tổ chức thi kết thúc học phần tương ứng. Sau thời hạn 01 năm này, nếu sinh viên
-chưa có điểm để đánh giá học phần, điểm I sẽ được chuyền thành điểm E.
+chưa có điểm để đánh giá học phần, điểm I sẽ được chuyển thành điểm F.
 b) Cấm thi: là hình thức xử lý sinh viên vì một trong các lý do sau:
 - Vắng mặt (có lý do hoặc không có lý do) quá 30% số giờ lên lớp của học
 phần được quy định trong đề cương chi tiết học phần;
@@ -1158,18 +1148,21 @@ tính từ đầu khóa học (điểm trung bình tích lũy), tính theo đi�
 phần và trọng số là số tín chỉ của học phần đó.
 2. Để tính điểm trung bình học kỳ, trung bình học tập và điểm trung bình tích
 lũy, mức điểm chữ của mỗi học phần được quy đổi qua điểm số như sau:
-A tương ứng với 4,0 C tương ứng với 2,0
-B* tương ứng với 3,5 D' tương ứng với 1,5
-B tương ứng với 3,0 D tương ứng với 1,0
-Œ” tương ứng với 2,5 F tương ứng với 0,0
-3. Điểm trung bình học kỳ, trung bình học tập và điểm trung bình tích lũy
-của mỗi học kỳ hay của năm học, khóa học được làm tròn đến 2 số thập phân.
-Công thức tính như sau:
+A tương ứng với 4,0
+B+ tương ứng với 3,5
+B tương ứng với 3,0
+C+ tương ứng với 2,5
+C tương ứng với 2,0
+D+ tương ứng với 1,5
+D tương ứng với 1,0
+F tương ứng với 0,0
+3. Điểm trung bình học kỳ, trung bình học tập và điểm trung bình tích lũy của mỗi học kỳ hay của năm học, khóa học được làm tròn đến 2 số thập phân. Công thức tính như sau:
+A = (Σ(i=1..N) a_i * n_i) / (Σ(i=1..N) n_i)
 Trong đó:
-A là điểm trung bình
-ai là điểm học phần của học phần thứ 1
-n¡ là sô tín chỉ của học phân thứ 1
-N là tổng số học phần
+- A là điểm trung bình
+- a_i là điểm học phần của học phần thứ i
+- n_i là số tín chỉ của học phần thứ i
+- N là tổng số học phần
 4. Điểm trung bình học kỳ là điểm trung bình có trọng số của các học phần
 mà sinh viên đăng ký học trong học kỳ đó, gồm cả học phần học lần đầu và học
 phần học lại, học cải thiện. Điểm trung bình học kỳ dùng để xét học bổng khuyến
@@ -1191,28 +1184,26 @@ chương trình đào tạo không được tính vào các tiêu chí đánh gi
 của sinh viên.
 8. Sinh viên được xếp loại học lực theo điểm trung bình học kỳ, điểm trung
 bình năm học hoặc điểm trung bình tích lũy theo thang điểm 4 như sau:
-Mức điểm Xếp loại Ghi chú
-Từ 3,60 đến 4,0 Xuất sắc
-Từ 3,20 đến 3,59 Giỏi
-Từ 2,50 đến 3,19 Khá
-Từ 2,00 đến 2,49 Trung bình
-Từ 1,50 đến 1,99 Trung bình yếu
-Từ 0,80 đến 1.49 Yếu Đối với học kỳ l
-Từ 1.00 đến 1.49 Yếu Đối với các học kỳ sau
-Dưới 0.80 Kém Đối với học kỳ l
-Dưới 1.00 Kém Đối với các học kỳ sau
-9, Xếp hạng năm đào tạo:
-Sinh viên được xếp trình độ năm học căn cứ số tín chỉ tích lũy được từ đầu
-khóa học (gọi tắt là N) và số tín chỉ trung bình một năm học theo kế hoạch học
-tập chuẩn (gọi tắt là M), cụ thể như sau:
-: Chi tiết
-Trình độ Số tín chỉ tích lũy
-Kĩ sư Cử nhân
-Năm thứnhất |N<M Dưới 32 Dưới 32
-Năm thứ hai M<N<2M 32 đến 64 32 đến 64
-Năm thứ ba 2M<N<3M 64 đến 96 64 đến 96
-Năm thứ tư 3M<N<4M 96 đến 128 Từ 96 trở lên
-Năm thứ năm 4M<N<“M Từ 128 trở lên
+| Mức điểm | Xếp loại | Ghi chú |
+|---|---|---|
+| Từ 3,60 đến 4,0 | Xuất sắc | |
+| Từ 3,20 đến 3,59 | Giỏi | |
+| Từ 2,50 đến 3,19 | Khá | |
+| Từ 2,00 đến 2,49 | Trung bình | |
+| Từ 1,50 đến 1,99 | Trung bình yếu | |
+| Từ 0,80 đến 1.49 | Yếu | Đối với học kỳ 1 |
+| Từ 1.00 đến 1.49 | Yếu | Đối với các học kỳ sau |
+| Dưới 0.80 | Kém | Đối với học kỳ 1 |
+| Dưới 1.00 | Kém | Đối với các học kỳ sau |
+9. Xếp hạng năm đào tạo:
+Sinh viên được xếp trình độ năm học căn cứ số tín chỉ tích lũy được từ đầu khóa học (gọi tắt là N) và số tín chỉ trung bình một năm học theo kế hoạch học tập chuẩn (gọi tắt là M), cụ thể như sau:
+| Trình độ | Số tín chỉ tích lũy | Chi tiết - Kĩ sư | Chi tiết - Cử nhân |
+|---|---|---|---|
+| Năm thứ nhất | N < M | Dưới 32 | Dưới 32 |
+| Năm thứ hai | M ≤ N < 2M | 32 đến 64 | 32 đến 64 |
+| Năm thứ ba | 2M ≤ N < 3M | 64 đến 96 | 64 đến 96 |
+| Năm thứ tư | 3M ≤ N < 4M | 96 đến 128 | Từ 96 trở lên |
+| Năm thứ năm | 4M ≤ N < 5M | Từ 128 trở lên | |
 Điều 24. Xử lý kết quả học tập theo tín chỉ
 Kết thúc mỗi học kỳ chính, Trường căn cứ điểm trung bình học kỳ của sinh
 viên để xét cảnh báo học tập. Đơn vị quản lý đào tạo chủ trì việc xét cảnh báo học
@@ -1233,109 +1224,15 @@ tốt nghiệp và nhận bằng.
 đ) Vi phạm pháp luật và quy định của nhà trường đến mức phải xem xét
 kỷ luật ở mức buộc thôi học.
 3. Quy trình, thủ tục cảnh báo học tập, buộc thôi học:
-Nội dung Trách Trách | cxn cứthực Hồsơnội | mại
-TTỊ các bước nhiệm nhiệm >> dung công :
-` v - &; hiện TH gian
-công việc thực hiện phối hợp việc
-Eile dữ liệu
-chi tiêt sinh
-T- viên theo
-ĐẠI ROỈN khóa học bao |
-đánh giá và gầm: điểm Sau khi
-Tiên ° hợp dữ ' Quy chế đào | trung bình = he
-iệu điểm Đơn vị ` : .r thi học
-I | trung bình quản lý đào 208g — học kỳ, kết kỳ 05
-h -= KT&ĐBCL | tiên độnăm | quả học tập `
-sẻ lội Gia ky học theo tín chỉ "6y
-sinh viên l hde kỳ xét làm
-theo khóa Đề xuất ` |việc
-MP phương án
-xử lý học tập
-theo tín chỉ
-Tờ trình của
-: các khoa vê
-Kết quả xét | dữ liệu xét
-š_ +Ý SẺ , cảnh báo học | cảnh báo học
-Lây ý kiến. Các Khoa tập kỳ l èn tận và l
-sinh viên về Đơn vị quản lý cá TT" : 10 ngày
-2 | đữ liêu xé an lý đà h trước; kết quả | phương án là
-ữ liệu xét quản lý đào chương đăng ký học | xử lý kết quả àm
-cảnh báo tạo trình đào h TY NG: h vi * VIỆC
-học tập tsö phân của ïf ỌC tập ự ICO
-Ti Ï nhât 03 học | tín chỉ đôi
-kỳ với những
-trường hợp
-thuộc diện
-Nội dung Trách Trách ¬ Hồ sơ/nội `
-R 8 s3 - Căn cứ thực R Thời
-TTỊ các bước nhiệm nhiệm SA hi dung công :
-m kẻ = Ấ; hiện sa gian
-công việc thực hiện phối hợp : việc
-CBHT và
-thôi học
-Tờ trình của
-các khoa về
-dữ liệu xét
-cảnh báo học
-Chuẩn bị dữ bậc Khgg |HNE ¡ „J piề xuất
-lẠ . _ | Đơn vị quản lý phương án xử '
-liệu cho việc 2Ó Tờ xà _.a‹. phương án :
-3| 2. ¿2 ,_ | quản lý đào | chương lý kết quả học | `... ._. | 02 ngày
-xét cảnh bảo ` : h : xử lý học tập
-R tạo trình đào tập theo tín „ ` <
-học tập th An: theo tín chỉ
-tạo chỉ đối với
-những trường
-hợp thuộc
-diện CBHT
-và thôi học
-Biên bản họp
-có chữ ký các
-bề “HC họp , .| Các Khoa | Đề xuất 'ư`n VỤN
-thống nhất Trưởng/phó ,_..„ | tham dự; tờ
-P LÊ. QLCTĐT, | phương án xử R : Ậ¿
-4 | phương án đơn vị quản à : B trình của đơn | 01 buôi
-xử lý học tập | lý đào tạo Chúng È HỢu RấU vị QLĐT về
-XS ST : CTSV theo tín chỉ Lắn x Tức LẺ
-theo tín chỉ việc xử lý kết
-quả học tập
-tín chỉ
-Trình Hiệu
-Biên bản họp | trưởng ký các
-Các Khoa | °Ố chữ ký các Quyết Xin
-uăn thành viên | liên quan;
-The: Đơn vị g tham dự; Tr | Hạn chê đăng | 05 ngày
-Xử lý kết Ý.t chương , . ; À s
-5 : 5 quản lý đào . ° của đơn vị | ký học phân; làm
-quả học tập trình đào À .^* ; xế
-tạo ` QLĐT vê | hủy đăng ký VIỆC
-tạo, Phòng |.” _. „v4 “ko:
-việc xử lý kết | học phân của
-quả học tập | sinh viên
-tín chỉ theo kết luận
-họp
-Biên bản họp
-thống nhất
-Các Khoa | phương án xử
-Xử lý buộc quản lý lúhọctẬP | Quyếtđịnh | 05 ngày
-6 |thôihọcsinh| Phòng | chương | theotfnchi, | acthôihọc| làm
-viên l CTSV trình đào tờ trình của sinh viên việc
-tạo, Phòng | đơn vị QLĐT ï
-QL Đào tạo | buộc thôi học
-sinh viên kèm
-theo danh
-Nội dung Trách Trách Căn cứ thực Hồ sơ/nội Thời
-TTỊ các bước nhiệm nhiệm hiê dung công n
-R Xe - ¬ lên ` gian
-công việc thực hiện phối hợp : việc
-sách sinh viên
-đề nghị buộc
-thôi học
-Thông báo Các Khoa Cố vấn học
-EOBSIHHLVÔ | mạng HIẾU" | trypngerhpi | ,5098.0S5ả
-7 | kết quả xử lý CTSV chương học sinh viên trường thông | 05 ngày
-học tập theo trình đào : báo cho sinh
-tín chỉ tạo viên
+| TT | Nội dung các bước công việc | Trách nhiệm thực hiện | Trách nhiệm phối hợp | Căn cứ thực hiện | Hồ sơ/nội dung công việc | Thời gian |
+|---|---|---|---|---|---|---|
+| 1 | Rà soát, đánh giá và tổng hợp dữ liệu điểm trung bình học kỳ của sinh viên theo khóa học | Đơn vị quản lý đào tạo | Phòng KT&ĐBCL | Quy chế đào tạo; tiến độ năm học | File dữ liệu chi tiết sinh viên theo khóa học bao gồm: điểm trung bình học kỳ, kết quả học tập theo tín chỉ học kỳ xét. Đề xuất phương án xử lý học tập theo tín chỉ | Sau khi kết thúc thi học kỳ 05 ngày làm việc |
+| 2 | Lấy ý kiến sinh viên về dữ liệu xét cảnh báo học tập | Đơn vị quản lý đào tạo | Các Khoa quản lý chương trình đào tạo | Kết quả xét cảnh báo học tập kỳ liền trước; kết quả đăng ký học phần của ít nhất 03 học kỳ | Tờ trình của các khoa về dữ liệu xét cảnh báo học tập và phương án xử lý kết quả học tập theo tín chỉ đối với những trường hợp thuộc diện CBHT và thôi học | 10 ngày làm việc |
+| 3 | Chuẩn bị dữ liệu cho việc xét cảnh báo học tập | Đơn vị quản lý đào tạo | Các Khoa quản lý chương trình đào tạo | Tờ trình của các khoa về dữ liệu xét cảnh báo học tập và phương án xử lý kết quả học tập theo tín chỉ đối với những trường hợp thuộc diện CBHT và thôi học | Đề xuất phương án xử lý học tập theo tín chỉ | 02 ngày |
+| 4 | Tổ chức họp thống nhất phương án xử lý học tập theo tín chỉ | Trưởng/phó đơn vị quản lý đào tạo | Các Khoa QLCTĐT, Phòng CTSV | Đề xuất phương án xử lý học tập theo tín chỉ | Biên bản họp có chữ ký các thành viên tham dự; tờ trình của đơn vị QLĐT về việc xử lý kết quả học tập tín chỉ | 01 buổi |
+| 5 | Xử lý kết quả học tập | Đơn vị quản lý đào tạo | Các Khoa quản lý chương trình đào tạo, Phòng CTSV | Biên bản họp có chữ ký các thành viên tham dự; TTr của đơn vị QLĐT về việc xử lý kết quả học tập tín chỉ | Trình Hiệu trưởng ký các Quyết định liên quan; Hạn chế đăng ký học phần; hủy đăng ký học phần của sinh viên theo kết luận họp | 05 ngày làm việc |
+| 6 | Xử lý buộc thôi học sinh viên | Phòng CTSV | Các Khoa quản lý chương trình đào tạo, Phòng QL Đào tạo | Biên bản họp thống nhất phương án xử lý học tập theo tín chỉ; tờ trình của đơn vị QLĐT buộc thôi học sinh viên kèm theo danh sách sinh viên đề nghị buộc thôi học | Quyết định buộc thôi học sinh viên | 05 ngày làm việc |
+| 7 | Thông báo cho sinh viên về kết quả xử lý học tập theo tín chỉ | Phòng CTSV | Các Khoa quản lý chương trình đào tạo | QĐ buộc thôi học sinh viên | Cố vấn học tập và Nhà trường thông báo cho sinh viên | 05 ngày |
 4. Một số lưu ý khi xử lý kết quả học tập theo tín chỉ:
 a) Kết quả của việc xét cảnh báo học tập phải được ghi nhận trong Biên.
 bản họp xét của Trường; thông báo cho sinh viên trong danh sách sinh viên
@@ -1419,7 +1316,7 @@ toàn khóa học và được chấm theo thang điểm 10, được quy đổi
 điểm a khoản 5 Điều 21 của Quy chế này. Điểm đồ án/khóa luận tốt nghiệp (ký
 hiệu b) gồm điểm chấm của giảng viên hướng dẫn (ký hiệu bị) và điểm của hội
 đồng (ký hiệu b;).
-- Công thức tính điểm đồ án/khóa luận tốt nghiệp b = (b¡*3+ bạ*7)/10.
+- Công thức tính điểm đồ án/khóa luận tốt nghiệp b = (b_1*3 + b_2*7)/10.
 4. Sinh viên có đồ án/khóa luận tốt nghiệp nhận điểm F hoặc không đủ điều
 kiện để đánh giá, phải đăng ký làm lại đồ án/khóa luận tốt nghiệp.
 5. Khoa quản lý chương trình đào tạo tổ chức đánh giá đồ án/ khoá luận tốt
@@ -1462,9 +1359,8 @@ có nguyện vọng, được quyền làm đơn xin chuyên sang chương trìn
 vừa làm vừa học của Trường nếu còn trong thời gian học tập theo quy định đối
 với hình thức đào tạo chuyền đến.
 Điều 28. Cách tính điểm và xếp loại tốt nghiệp
-1. Xếp hạng tốt nghiệp được xác định theo điểm trung bình tích lũy của toàn
-khóa học như sau:
-a) Loại xuất sắc đạt điểm trung bình tích lãy > 3,60;
+1. Xếp hạng tốt nghiệp được xác định theo điểm trung bình tích lũy của toàn khóa học như sau:
+a) Loại xuất sắc đạt điểm trung bình tích lũy ≥ 3,60;
 b) Loại giỏi đạt điểm trung bình tích lũy từ 3,20 đến 3,59;
 c) Loại khá đạt điểm trung bình tích lũy từ 2,50 đến 3,19;
 đ) Loại trung bình đạt điểm trung bình tích lũy từ 2,00 đến 2,49.
