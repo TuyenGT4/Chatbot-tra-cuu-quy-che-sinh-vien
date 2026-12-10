@@ -5,154 +5,19 @@
   "split": "dev",
   "in_scope": true,
   "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d20-p3",
-   "1835_2024_quy_che_dao_tao#vb-d28",
-   "1835_2024_quy_che_dao_tao#vb-d23-p4",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3"
-  ],
-  "latency_ms": 394.42616699670907,
-  "max_dense": 0.5352351505984437
- },
- {
-  "id": "q001",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d20-p2",
-   "1835_2024_quy_che_dao_tao#vb-d20-p6",
-   "1835_2024_quy_che_dao_tao#vb-d23-p1",
-   "1835_2024_quy_che_dao_tao#vb-d23-p3",
-   "1835_2024_quy_che_dao_tao#vb-d21"
-  ],
-  "latency_ms": 447.94744699902367,
-  "max_dense": 0.4927073863955608
- },
- {
-  "id": "q001",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d20-p3",
-   "1835_2024_quy_che_dao_tao#vb-d20-p2",
-   "1835_2024_quy_che_dao_tao#vb-d20-p6",
-   "1835_2024_quy_che_dao_tao#vb-d23-p4",
-   "1835_2024_quy_che_dao_tao#vb-d26-p2"
-  ],
-  "latency_ms": 446.4384129969403,
-  "max_dense": 0.5352351505984437
- },
- {
-  "id": "q002",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "1835_2024_quy_che_dao_tao#vb-d24-p2",
-   "1835_2024_quy_che_dao_tao#vb-d24-p4",
-   "1628_2026_co_van_hoc_tap#vb-d9-p2",
-   "2022_2026_quy_trinh_ky_luat#vb-m3"
-  ],
-  "latency_ms": 318.6317890067585,
-  "max_dense": 0.6952548027038574
- },
- {
-  "id": "q002",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d24-p4",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "1628_2026_co_van_hoc_tap#vb-d9-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
-   "1835_2024_quy_che_dao_tao#vb-d24-p2"
-  ],
-  "latency_ms": 416.448132993537,
-  "max_dense": 0.6952548027038574
- },
- {
-  "id": "q002",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "1835_2024_quy_che_dao_tao#vb-d24-p4",
-   "1835_2024_quy_che_dao_tao#vb-d24-p2",
-   "1628_2026_co_van_hoc_tap#vb-d9-p2",
-   "1835_2024_quy_che_dao_tao#vb-d13-p2"
-  ],
-  "latency_ms": 357.8463369922247,
-  "max_dense": 0.6952548027038574
- },
- {
-  "id": "q003",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d24-p4",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "1835_2024_quy_che_dao_tao#vb-d33",
-   "1835_2024_quy_che_dao_tao#vb-d15-p1"
-  ],
-  "latency_ms": 450.3080120048253,
-  "max_dense": 0.6817585433053539
- },
- {
-  "id": "q003",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d24-p4",
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1835_2024_quy_che_dao_tao#vb-d24-p3",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1"
-  ],
-  "latency_ms": 398.5004319984,
-  "max_dense": 0.6817585433053539
- },
- {
-  "id": "q003",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d24-p4",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "1835_2024_quy_che_dao_tao#vb-d33",
-   "1314_2026_quy_che_ctsv#pl-phulucii"
-  ],
-  "latency_ms": 433.0244910088368,
-  "max_dense": 0.6817585433053539
- },
- {
-  "id": "q004",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
    "1835_2024_quy_che_dao_tao#vb-d3-p4",
    "1835_2024_quy_che_dao_tao#vb-d3-p3",
    "1835_2024_quy_che_dao_tao#vb-d7-p1",
    "1835_2024_quy_che_dao_tao#vb-d3-p5",
    "1835_2024_quy_che_dao_tao#vb-d3-p1"
   ],
-  "latency_ms": 582.5750730000436,
+  "latency_ms": 507.1189599984791,
   "max_dense": 0.7207139633809406
  },
  {
-  "id": "q004",
+  "id": "q001",
   "mode": "bm25",
-  "split": "test",
+  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1835_2024_quy_che_dao_tao#vb-d3-p4",
@@ -161,13 +26,13 @@
    "1835_2024_quy_che_dao_tao#vb-d2-p1",
    "1835_2024_quy_che_dao_tao#vb-d8-p4"
   ],
-  "latency_ms": 944.3140599905746,
+  "latency_ms": 396.31525600270834,
   "max_dense": 0.7207139633809406
  },
  {
-  "id": "q004",
+  "id": "q001",
   "mode": "hybrid",
-  "split": "test",
+  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1835_2024_quy_che_dao_tao#vb-d3-p4",
@@ -176,56 +41,11 @@
    "1835_2024_quy_che_dao_tao#vb-d3-p1",
    "1835_2024_quy_che_dao_tao#vb-d8-p1"
   ],
-  "latency_ms": 589.0718820010079,
+  "latency_ms": 599.2991519888164,
   "max_dense": 0.7207139633809406
  },
  {
-  "id": "q005",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d15-p1",
-   "1835_2024_quy_che_dao_tao#vb-d15-p2",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3",
-   "1835_2024_quy_che_dao_tao#vb-d20-p5",
-   "1835_2024_quy_che_dao_tao#vb-d24-p4"
-  ],
-  "latency_ms": 579.5540050021373,
-  "max_dense": 0.7562732696533256
- },
- {
-  "id": "q005",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d15-p2",
-   "1835_2024_quy_che_dao_tao#vb-d15-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3",
-   "1314_2026_quy_che_ctsv#vb-d18-p2"
-  ],
-  "latency_ms": 572.5873240007786,
-  "max_dense": 0.7562732696533256
- },
- {
-  "id": "q005",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d15-p1",
-   "1835_2024_quy_che_dao_tao#vb-d15-p2",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1"
-  ],
-  "latency_ms": 489.5582180033671,
-  "max_dense": 0.7562732696533256
- },
- {
-  "id": "q006",
+  "id": "q002",
   "mode": "dense",
   "split": "test",
   "in_scope": true,
@@ -236,11 +56,11 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "1835_2024_quy_che_dao_tao#vb-d20-p2"
   ],
-  "latency_ms": 380.6256170064444,
+  "latency_ms": 623.7060109997401,
   "max_dense": 0.7203579163658002
  },
  {
-  "id": "q006",
+  "id": "q002",
   "mode": "bm25",
   "split": "test",
   "in_scope": true,
@@ -251,11 +71,11 @@
    "1018_2026_hoc_bong#vb-d10",
    "1835_2024_quy_che_dao_tao#vb-d10-p1"
   ],
-  "latency_ms": 590.1506319933105,
+  "latency_ms": 386.8526450096397,
   "max_dense": 0.7203579163658002
  },
  {
-  "id": "q006",
+  "id": "q002",
   "mode": "hybrid",
   "split": "test",
   "in_scope": true,
@@ -266,281 +86,11 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "1835_2024_quy_che_dao_tao#vb-d20-p2"
   ],
-  "latency_ms": 578.0614770046668,
+  "latency_ms": 381.4615259907441,
   "max_dense": 0.7203579163658002
  },
  {
-  "id": "q007",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d27-p1",
-   "1835_2024_quy_che_dao_tao#vb-d27-p2",
-   "1835_2024_quy_che_dao_tao#vb-d8-p1",
-   "1835_2024_quy_che_dao_tao#vb-d29-p1",
-   "1835_2024_quy_che_dao_tao#vb-d29-p2"
-  ],
-  "latency_ms": 358.46530699927825,
-  "max_dense": 0.7919493689627598
- },
- {
-  "id": "q007",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d27-p2",
-   "1835_2024_quy_che_dao_tao#vb-d27-p1",
-   "1835_2024_quy_che_dao_tao#vb-d8-p4",
-   "1314_2026_quy_che_ctsv#vb-d23-p3",
-   "1835_2024_quy_che_dao_tao#vb-d18-p2"
-  ],
-  "latency_ms": 524.8234430036973,
-  "max_dense": 0.7919493689627598
- },
- {
-  "id": "q007",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d27-p1",
-   "1835_2024_quy_che_dao_tao#vb-d27-p2",
-   "1835_2024_quy_che_dao_tao#vb-d29-p1",
-   "1835_2024_quy_che_dao_tao#vb-d8-p4",
-   "1835_2024_quy_che_dao_tao#vb-d26-p1"
-  ],
-  "latency_ms": 557.8372309973929,
-  "max_dense": 0.7919493689627598
- },
- {
-  "id": "q008",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d28",
-   "1835_2024_quy_che_dao_tao#vb-d23-p4",
-   "1835_2024_quy_che_dao_tao#vb-d27-p2",
-   "1835_2024_quy_che_dao_tao#vb-d27-p1",
-   "1835_2024_quy_che_dao_tao#vb-d20-p3"
-  ],
-  "latency_ms": 511.9834520010045,
-  "max_dense": 0.7208658124048499
- },
- {
-  "id": "q008",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d29-p2",
-   "1835_2024_quy_che_dao_tao#vb-d27-p2",
-   "1835_2024_quy_che_dao_tao#vb-d26-p3",
-   "1835_2024_quy_che_dao_tao#vb-d26-p1",
-   "1835_2024_quy_che_dao_tao#vb-d27-p1"
-  ],
-  "latency_ms": 503.4838419960579,
-  "max_dense": 0.6512599573665822
- },
- {
-  "id": "q008",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d27-p2",
-   "1835_2024_quy_che_dao_tao#vb-d29-p2",
-   "1835_2024_quy_che_dao_tao#vb-d27-p1",
-   "1835_2024_quy_che_dao_tao#vb-d28",
-   "1835_2024_quy_che_dao_tao#vb-d29-p1"
-  ],
-  "latency_ms": 549.7513129957952,
-  "max_dense": 0.7208658124048499
- },
- {
-  "id": "q009",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d23-p3",
-   "1835_2024_quy_che_dao_tao#vb-d23-p1",
-   "1835_2024_quy_che_dao_tao#vb-d23-p4",
-   "1835_2024_quy_che_dao_tao#vb-d23-p2",
-   "1835_2024_quy_che_dao_tao#vb-d20-p1"
-  ],
-  "latency_ms": 507.18677999975625,
-  "max_dense": 0.7437702722823295
- },
- {
-  "id": "q009",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d23-p3",
-   "1018_2026_hoc_bong#vb-d7-p1",
-   "1835_2024_quy_che_dao_tao#vb-d23-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d9",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1"
-  ],
-  "latency_ms": 535.8361730031902,
-  "max_dense": 0.7437702722823295
- },
- {
-  "id": "q009",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d23-p3",
-   "1835_2024_quy_che_dao_tao#vb-d23-p1",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d9",
-   "1835_2024_quy_che_dao_tao#vb-d28"
-  ],
-  "latency_ms": 548.2776819990249,
-  "max_dense": 0.7437702722823295
- },
- {
-  "id": "q010",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d18-p1",
-   "1835_2024_quy_che_dao_tao#vb-d18-p2",
-   "1835_2024_quy_che_dao_tao#vb-d8-p2",
-   "1835_2024_quy_che_dao_tao#vb-d3-p1",
-   "1835_2024_quy_che_dao_tao#vb-d3-p4"
-  ],
-  "latency_ms": 408.9154950052034,
-  "max_dense": 0.7471642644903516
- },
- {
-  "id": "q010",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d18-p2",
-   "1835_2024_quy_che_dao_tao#vb-d18-p1",
-   "1835_2024_quy_che_dao_tao#vb-d8-p2",
-   "1314_2026_quy_che_ctsv#vb-d18-p2",
-   "1835_2024_quy_che_dao_tao#vb-d10-p1"
-  ],
-  "latency_ms": 386.50899699132424,
-  "max_dense": 0.7471642644903516
- },
- {
-  "id": "q010",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d18-p1",
-   "1835_2024_quy_che_dao_tao#vb-d18-p2",
-   "1835_2024_quy_che_dao_tao#vb-d8-p2",
-   "1835_2024_quy_che_dao_tao#vb-d10-p1",
-   "1835_2024_quy_che_dao_tao#vb-d10-p2"
-  ],
-  "latency_ms": 404.599055997096,
-  "max_dense": 0.7471642644903516
- },
- {
-  "id": "q011",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d18-p3",
-   "1314_2026_quy_che_ctsv#vb-d18-p2",
-   "1314_2026_quy_che_ctsv#vb-d18-p1",
-   "1314_2026_quy_che_ctsv#vb-d16-p1",
-   "1314_2026_quy_che_ctsv#vb-d16-p2"
-  ],
-  "latency_ms": 287.34487999463454,
-  "max_dense": 0.7587592293311138
- },
- {
-  "id": "q011",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d2",
-   "1314_2026_quy_che_ctsv#vb-d16-p2",
-   "1314_2026_quy_che_ctsv#vb-d18-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d4",
-   "1314_2026_quy_che_ctsv#vb-d1"
-  ],
-  "latency_ms": 289.50909701234195,
-  "max_dense": 0.723540918616003
- },
- {
-  "id": "q011",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d18-p1",
-   "1314_2026_quy_che_ctsv#vb-d16-p2",
-   "1314_2026_quy_che_ctsv#vb-d18-p2",
-   "1314_2026_quy_che_ctsv#vb-d3",
-   "1314_2026_quy_che_ctsv#vb-d18-p3"
-  ],
-  "latency_ms": 299.37684700416867,
-  "max_dense": 0.7587592293311138
- },
- {
-  "id": "q012",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d19-p1",
-   "1314_2026_quy_che_ctsv#vb-d19-p2",
-   "1314_2026_quy_che_ctsv#vb-d26",
-   "1314_2026_quy_che_ctsv#vb-d3",
-   "1314_2026_quy_che_ctsv#vb-d28"
-  ],
-  "latency_ms": 435.1595939951949,
-  "max_dense": 0.7746833562850952
- },
- {
-  "id": "q012",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1314_2026_quy_che_ctsv#vb-d19-p2",
-   "1314_2026_quy_che_ctsv#vb-d19-p1",
-   "1314_2026_quy_che_ctsv#vb-d26",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1"
-  ],
-  "latency_ms": 485.3675959893735,
-  "max_dense": 0.7746833562850952
- },
- {
-  "id": "q012",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d19-p1",
-   "1314_2026_quy_che_ctsv#vb-d19-p2",
-   "1314_2026_quy_che_ctsv#vb-d26",
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1314_2026_quy_che_ctsv#vb-d28"
-  ],
-  "latency_ms": 480.56144200381823,
-  "max_dense": 0.7746833562850952
- },
- {
-  "id": "q013",
+  "id": "q003",
   "mode": "dense",
   "split": "dev",
   "in_scope": true,
@@ -551,11 +101,11 @@
    "1314_2026_quy_che_ctsv#vb-d29-p3",
    "1314_2026_quy_che_ctsv#vb-d26"
   ],
-  "latency_ms": 403.37867599737365,
+  "latency_ms": 453.4544040070614,
   "max_dense": 0.7791455519708675
  },
  {
-  "id": "q013",
+  "id": "q003",
   "mode": "bm25",
   "split": "dev",
   "in_scope": true,
@@ -566,11 +116,11 @@
    "1314_2026_quy_che_ctsv#vb-d28",
    "1835_2024_quy_che_dao_tao#vb-d8-p3"
   ],
-  "latency_ms": 460.3155259974301,
+  "latency_ms": 335.26972400431987,
   "max_dense": 0.7768882513046265
  },
  {
-  "id": "q013",
+  "id": "q003",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": true,
@@ -581,103 +131,13 @@
    "1314_2026_quy_che_ctsv#vb-d25-p2",
    "1314_2026_quy_che_ctsv#vb-d29-p1"
   ],
-  "latency_ms": 478.63963501004037,
+  "latency_ms": 344.95257001253776,
   "max_dense": 0.7791455519708675
  },
  {
-  "id": "q014",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1835_2024_quy_che_dao_tao#vb-d20-p6",
-   "1314_2026_quy_che_ctsv#vb-d27",
-   "1314_2026_quy_che_ctsv#vb-d28",
-   "1628_2026_co_van_hoc_tap#vb-d9-p2"
-  ],
-  "latency_ms": 556.9390099990414,
-  "max_dense": 0.6390964413497124
- },
- {
-  "id": "q014",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1314_2026_quy_che_ctsv#vb-d19-p1",
-   "1089_2026_mien_giam_hoc_phi#vb-d7",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
-  ],
-  "latency_ms": 402.0554960006848,
-  "max_dense": 0.6390964413497124
- },
- {
-  "id": "q014",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1089_2026_mien_giam_hoc_phi#vb-d7",
-   "1835_2024_quy_che_dao_tao#vb-d24-p1",
-   "423_2026_trang_phuc#vb-d8",
-   "1835_2024_quy_che_dao_tao#vb-d20-p6"
-  ],
-  "latency_ms": 401.33280999725685,
-  "max_dense": 0.6390964413497124
- },
- {
-  "id": "q015",
+  "id": "q004",
   "mode": "dense",
   "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d21",
-   "1314_2026_quy_che_ctsv#vb-d23-p2",
-   "1314_2026_quy_che_ctsv#vb-d20-p1",
-   "1314_2026_quy_che_ctsv#vb-d23-p1",
-   "1314_2026_quy_che_ctsv#vb-d23-p3"
-  ],
-  "latency_ms": 550.4005960101495,
-  "max_dense": 0.7591456749091924
- },
- {
-  "id": "q015",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d21",
-   "1018_2026_hoc_bong#vb-d19",
-   "1314_2026_quy_che_ctsv#vb-d23-p1",
-   "1314_2026_quy_che_ctsv#vb-d23-p2",
-   "1835_2024_quy_che_dao_tao#vb-d8-p3"
-  ],
-  "latency_ms": 398.0079800094245,
-  "max_dense": 0.7591456749091924
- },
- {
-  "id": "q015",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d21",
-   "1314_2026_quy_che_ctsv#vb-d23-p2",
-   "1314_2026_quy_che_ctsv#vb-d23-p1",
-   "1018_2026_hoc_bong#vb-d19",
-   "1314_2026_quy_che_ctsv#vb-d20-p2"
-  ],
-  "latency_ms": 446.66811400384177,
-  "max_dense": 0.7591456749091924
- },
- {
-  "id": "q016",
-  "mode": "dense",
-  "split": "test",
   "in_scope": true,
   "ranked": [
    "1314_2026_quy_che_ctsv#vb-d31-p1",
@@ -686,13 +146,13 @@
    "2022_2026_quy_trinh_ky_luat#vb-m5-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m6-p2"
   ],
-  "latency_ms": 428.00211100257,
+  "latency_ms": 634.6649640036048,
   "max_dense": 0.8246126174926758
  },
  {
-  "id": "q016",
+  "id": "q004",
   "mode": "bm25",
-  "split": "test",
+  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1314_2026_quy_che_ctsv#vb-d31-p1",
@@ -701,13 +161,13 @@
    "1314_2026_quy_che_ctsv#vb-d25-p1",
    "1314_2026_quy_che_ctsv#vb-d29-p2"
   ],
-  "latency_ms": 421.61066200060304,
+  "latency_ms": 411.5619079966564,
   "max_dense": 0.8246126174926758
  },
  {
-  "id": "q016",
+  "id": "q004",
   "mode": "hybrid",
-  "split": "test",
+  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1314_2026_quy_che_ctsv#vb-d31-p1",
@@ -716,283 +176,13 @@
    "1314_2026_quy_che_ctsv#vb-d25-p1",
    "1314_2026_quy_che_ctsv#vb-d29-p1"
   ],
-  "latency_ms": 428.35693700180855,
+  "latency_ms": 481.35613900376484,
   "max_dense": 0.8246126174926758
  },
  {
-  "id": "q017",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p1",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d6",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p3"
-  ],
-  "latency_ms": 421.7478249920532,
-  "max_dense": 0.7502075433731079
- },
- {
-  "id": "q017",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p3",
-   "1089_2026_mien_giam_hoc_phi#vb-d3-p1",
-   "1089_2026_mien_giam_hoc_phi#vb-d6",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
-   "1089_2026_mien_giam_hoc_phi#vb-d10"
-  ],
-  "latency_ms": 333.20770600403193,
-  "max_dense": 0.7486791164470259
- },
- {
-  "id": "q017",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p3",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
-   "1089_2026_mien_giam_hoc_phi#vb-d6",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p1",
-   "1089_2026_mien_giam_hoc_phi#vb-d3-p1"
-  ],
-  "latency_ms": 364.218565999181,
-  "max_dense": 0.7502075433731079
- },
- {
-  "id": "q018",
+  "id": "q005",
   "mode": "dense",
   "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d6",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
-   "1089_2026_mien_giam_hoc_phi#vb-d8",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
-   "1089_2026_mien_giam_hoc_phi#vb-d7"
-  ],
-  "latency_ms": 558.7991119973594,
-  "max_dense": 0.7316783826542878
- },
- {
-  "id": "q018",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d6",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
-   "1089_2026_mien_giam_hoc_phi#vb-d3-p2",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
-  ],
-  "latency_ms": 553.9588999963598,
-  "max_dense": 0.7316783826542878
- },
- {
-  "id": "q018",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d6",
-   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
-   "1089_2026_mien_giam_hoc_phi#vb-d3-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d7"
-  ],
-  "latency_ms": 404.41389600164257,
-  "max_dense": 0.7316783826542878
- },
- {
-  "id": "q019",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
-  ],
-  "latency_ms": 373.1554639962269,
-  "max_dense": 0.7621657252311707
- },
- {
-  "id": "q019",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d3-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d11",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
-   "1089_2026_mien_giam_hoc_phi#vb-d12-p1",
-   "1089_2026_mien_giam_hoc_phi#vb-d14-tr10"
-  ],
-  "latency_ms": 491.0654579871334,
-  "max_dense": 0.7408164739608765
- },
- {
-  "id": "q019",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d11",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3"
-  ],
-  "latency_ms": 463.3766940096393,
-  "max_dense": 0.7621657252311707
- },
- {
-  "id": "q020",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d9",
-   "1089_2026_mien_giam_hoc_phi#vb-d13",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
-   "1089_2026_mien_giam_hoc_phi#vb-d7",
-   "1089_2026_mien_giam_hoc_phi#vb-d11"
-  ],
-  "latency_ms": 411.2200249946909,
-  "max_dense": 0.7048896902931155
- },
- {
-  "id": "q020",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d9",
-   "1089_2026_mien_giam_hoc_phi#vb-d1",
-   "1089_2026_mien_giam_hoc_phi#vb-d8",
-   "1089_2026_mien_giam_hoc_phi#vb-d7",
-   "1018_2026_hoc_bong#vb-d22"
-  ],
-  "latency_ms": 504.48406500800047,
-  "max_dense": 0.7048896902931155
- },
- {
-  "id": "q020",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1089_2026_mien_giam_hoc_phi#vb-d9",
-   "1089_2026_mien_giam_hoc_phi#vb-d1",
-   "1089_2026_mien_giam_hoc_phi#vb-d7",
-   "1089_2026_mien_giam_hoc_phi#vb-d8",
-   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6"
-  ],
-  "latency_ms": 463.26002599380445,
-  "max_dense": 0.7048896902931155
- },
- {
-  "id": "q021",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d6-p1",
-   "1018_2026_hoc_bong#vb-d3",
-   "1018_2026_hoc_bong#vb-d6-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d8",
-   "1018_2026_hoc_bong#vb-d4"
-  ],
-  "latency_ms": 387.1354160073679,
-  "max_dense": 0.7363212422941686
- },
- {
-  "id": "q021",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d6-p2",
-   "1018_2026_hoc_bong#vb-d6-p1",
-   "1018_2026_hoc_bong#vb-d7-p1",
-   "1018_2026_hoc_bong#vb-d9",
-   "1018_2026_hoc_bong#vb-d11"
-  ],
-  "latency_ms": 423.9343149965862,
-  "max_dense": 0.7363212422941686
- },
- {
-  "id": "q021",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d6-p1",
-   "1018_2026_hoc_bong#vb-d6-p2",
-   "1018_2026_hoc_bong#vb-d4",
-   "1018_2026_hoc_bong#vb-d3",
-   "1018_2026_hoc_bong#vb-d7-p1"
-  ],
-  "latency_ms": 424.9096510029631,
-  "max_dense": 0.7363212422941686
- },
- {
-  "id": "q022",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d10",
-   "1018_2026_hoc_bong#vb-d22",
-   "1018_2026_hoc_bong#vb-d3",
-   "1018_2026_hoc_bong#vb-d6-p1",
-   "1018_2026_hoc_bong#vb-d19"
-  ],
-  "latency_ms": 516.6818309953669,
-  "max_dense": 0.710044166745072
- },
- {
-  "id": "q022",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d3",
-   "1018_2026_hoc_bong#vb-d7-p1",
-   "1018_2026_hoc_bong#vb-d7-p2",
-   "1018_2026_hoc_bong#vb-d10",
-   "1018_2026_hoc_bong#vb-d13"
-  ],
-  "latency_ms": 477.9049579956336,
-  "max_dense": 0.710044166745072
- },
- {
-  "id": "q022",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d3",
-   "1018_2026_hoc_bong#vb-d10",
-   "1018_2026_hoc_bong#vb-d22",
-   "1018_2026_hoc_bong#vb-d7-p2",
-   "1018_2026_hoc_bong#vb-d7-p1"
-  ],
-  "latency_ms": 406.348757998785,
-  "max_dense": 0.710044166745072
- },
- {
-  "id": "q023",
-  "mode": "dense",
-  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1018_2026_hoc_bong#vb-d3",
@@ -1001,13 +191,13 @@
    "1018_2026_hoc_bong#vb-d12",
    "1018_2026_hoc_bong#vb-d4"
   ],
-  "latency_ms": 419.9514030042337,
+  "latency_ms": 505.8412660000613,
   "max_dense": 0.700934112071991
  },
  {
-  "id": "q023",
+  "id": "q005",
   "mode": "bm25",
-  "split": "dev",
+  "split": "test",
   "in_scope": true,
   "ranked": [
    "1018_2026_hoc_bong#vb-d13",
@@ -1016,13 +206,13 @@
    "1018_2026_hoc_bong#vb-d22",
    "1018_2026_hoc_bong#vb-d15"
   ],
-  "latency_ms": 375.28638599906117,
+  "latency_ms": 381.86067099741194,
   "max_dense": 0.6722887353725007
  },
  {
-  "id": "q023",
+  "id": "q005",
   "mode": "hybrid",
-  "split": "dev",
+  "split": "test",
   "in_scope": true,
   "ranked": [
    "1018_2026_hoc_bong#vb-d13",
@@ -1031,103 +221,13 @@
    "1018_2026_hoc_bong#vb-d12",
    "1018_2026_hoc_bong#vb-d4"
   ],
-  "latency_ms": 382.5728359952336,
+  "latency_ms": 401.79183399595786,
   "max_dense": 0.700934112071991
  },
  {
-  "id": "q024",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d15",
-   "1018_2026_hoc_bong#vb-d16",
-   "1835_2024_quy_che_dao_tao#vb-d20-p7",
-   "1835_2024_quy_che_dao_tao#vb-d15-p1",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3"
-  ],
-  "latency_ms": 387.2546729980968,
-  "max_dense": 0.7915839677104983
- },
- {
-  "id": "q024",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d15",
-   "1018_2026_hoc_bong#vb-d16",
-   "1835_2024_quy_che_dao_tao#vb-d33",
-   "1835_2024_quy_che_dao_tao#vb-d13-p3",
-   "1018_2026_hoc_bong#vb-d22"
-  ],
-  "latency_ms": 376.5413049986819,
-  "max_dense": 0.7915839677104983
- },
- {
-  "id": "q024",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1018_2026_hoc_bong#vb-d15",
-   "1018_2026_hoc_bong#vb-d16",
-   "1835_2024_quy_che_dao_tao#vb-d20-p7",
-   "1018_2026_hoc_bong#vb-d22",
-   "1835_2024_quy_che_dao_tao#vb-d15-p3"
-  ],
-  "latency_ms": 382.75395799428225,
-  "max_dense": 0.7915839677104983
- },
- {
-  "id": "q025",
+  "id": "q006",
   "mode": "dense",
   "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1628_2026_co_van_hoc_tap#vb-d8-p1",
-   "1628_2026_co_van_hoc_tap#vb-d8-p2",
-   "1628_2026_co_van_hoc_tap#vb-d16-p1",
-   "1628_2026_co_van_hoc_tap#vb-d8-p3",
-   "1628_2026_co_van_hoc_tap#vb-d9-p2"
-  ],
-  "latency_ms": 418.23599599592853,
-  "max_dense": 0.7621683620114125
- },
- {
-  "id": "q025",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1628_2026_co_van_hoc_tap#vb-d12-p2",
-   "1628_2026_co_van_hoc_tap#vb-d16-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p3",
-   "1628_2026_co_van_hoc_tap#vb-d7",
-   "1628_2026_co_van_hoc_tap#vb-d14"
-  ],
-  "latency_ms": 556.5827169921249,
-  "max_dense": 0.7422996316969628
- },
- {
-  "id": "q025",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1628_2026_co_van_hoc_tap#vb-d16-p1",
-   "1628_2026_co_van_hoc_tap#vb-d8-p1",
-   "1628_2026_co_van_hoc_tap#vb-d8-p2",
-   "1628_2026_co_van_hoc_tap#vb-d12-p2",
-   "1628_2026_co_van_hoc_tap#vb-d12-p3"
-  ],
-  "latency_ms": 592.5581489864271,
-  "max_dense": 0.7621683620114125
- },
- {
-  "id": "q026",
-  "mode": "dense",
-  "split": "test",
   "in_scope": true,
   "ranked": [
    "1628_2026_co_van_hoc_tap#vb-d5",
@@ -1136,13 +236,13 @@
    "1628_2026_co_van_hoc_tap#vb-d2",
    "1628_2026_co_van_hoc_tap#vb-d3"
   ],
-  "latency_ms": 408.49834399705287,
+  "latency_ms": 393.8193229987519,
   "max_dense": 0.7492619902335425
  },
  {
-  "id": "q026",
+  "id": "q006",
   "mode": "bm25",
-  "split": "test",
+  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1628_2026_co_van_hoc_tap#vb-d15",
@@ -1151,13 +251,13 @@
    "1628_2026_co_van_hoc_tap#vb-d16-p1",
    "1628_2026_co_van_hoc_tap#vb-d3"
   ],
-  "latency_ms": 380.23809700098354,
+  "latency_ms": 433.1239599996479,
   "max_dense": 0.7492619902335425
  },
  {
-  "id": "q026",
+  "id": "q006",
   "mode": "hybrid",
-  "split": "test",
+  "split": "dev",
   "in_scope": true,
   "ranked": [
    "1628_2026_co_van_hoc_tap#vb-d5",
@@ -1166,56 +266,11 @@
    "1628_2026_co_van_hoc_tap#vb-d3",
    "1628_2026_co_van_hoc_tap#vb-d4"
   ],
-  "latency_ms": 404.61113199125975,
+  "latency_ms": 390.4570869926829,
   "max_dense": 0.7492619902335425
  },
  {
-  "id": "q027",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1628_2026_co_van_hoc_tap#vb-d12-p1",
-   "1628_2026_co_van_hoc_tap#vb-d12-p3",
-   "1628_2026_co_van_hoc_tap#vb-d12-p4",
-   "1628_2026_co_van_hoc_tap#vb-d12-p2",
-   "1628_2026_co_van_hoc_tap#vb-d6"
-  ],
-  "latency_ms": 384.00485199235845,
-  "max_dense": 0.7617018364845626
- },
- {
-  "id": "q027",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1628_2026_co_van_hoc_tap#vb-d12-p1",
-   "1628_2026_co_van_hoc_tap#vb-d12-p4",
-   "1628_2026_co_van_hoc_tap#pl-phuluc",
-   "1628_2026_co_van_hoc_tap#vb-d12-p2",
-   "1628_2026_co_van_hoc_tap#vb-d14"
-  ],
-  "latency_ms": 376.31636900187004,
-  "max_dense": 0.7617018364845626
- },
- {
-  "id": "q027",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1628_2026_co_van_hoc_tap#vb-d12-p1",
-   "1628_2026_co_van_hoc_tap#vb-d12-p4",
-   "1628_2026_co_van_hoc_tap#vb-d12-p2",
-   "1628_2026_co_van_hoc_tap#vb-d12-p3",
-   "1628_2026_co_van_hoc_tap#vb-d16-p1"
-  ],
-  "latency_ms": 388.310244990862,
-  "max_dense": 0.7617018364845626
- },
- {
-  "id": "q028",
+  "id": "q007",
   "mode": "dense",
   "split": "dev",
   "in_scope": true,
@@ -1226,11 +281,11 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
    "1314_2026_quy_che_ctsv#vb-d11"
   ],
-  "latency_ms": 370.15920599515084,
+  "latency_ms": 393.43347599788103,
   "max_dense": 0.6873494386672974
  },
  {
-  "id": "q028",
+  "id": "q007",
   "mode": "bm25",
   "split": "dev",
   "in_scope": true,
@@ -1241,11 +296,11 @@
    "1800_2026_van_hoa_hoc_duong#vb-d14",
    "1018_2026_hoc_bong#vb-d7-p1"
   ],
-  "latency_ms": 477.27036199648865,
+  "latency_ms": 361.9193579943385,
   "max_dense": 0.6873494386672974
  },
  {
-  "id": "q028",
+  "id": "q007",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": true,
@@ -1256,236 +311,11 @@
    "1314_2026_quy_che_ctsv#vb-d18-p3",
    "1835_2024_quy_che_dao_tao#vb-d17"
   ],
-  "latency_ms": 394.62169400940184,
+  "latency_ms": 377.52368199289776,
   "max_dense": 0.6873494386672974
  },
  {
-  "id": "q029",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d14",
-   "1314_2026_quy_che_ctsv#vb-d19-p2",
-   "1800_2026_van_hoa_hoc_duong#vb-d13",
-   "1800_2026_van_hoa_hoc_duong#vb-d10",
-   "1800_2026_van_hoa_hoc_duong#vb-d1"
-  ],
-  "latency_ms": 438.84889800392557,
-  "max_dense": 0.7217066933250454
- },
- {
-  "id": "q029",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d14",
-   "1800_2026_van_hoa_hoc_duong#vb-d13",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
-   "1800_2026_van_hoa_hoc_duong#vb-d10",
-   "1314_2026_quy_che_ctsv#vb-d19-p2"
-  ],
-  "latency_ms": 382.3526370106265,
-  "max_dense": 0.7217066933250454
- },
- {
-  "id": "q029",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d14",
-   "1800_2026_van_hoa_hoc_duong#vb-d13",
-   "1314_2026_quy_che_ctsv#vb-d19-p2",
-   "1800_2026_van_hoa_hoc_duong#vb-d10",
-   "1800_2026_van_hoa_hoc_duong#vb-d11-p1"
-  ],
-  "latency_ms": 462.86453198990785,
-  "max_dense": 0.7217066933250454
- },
- {
-  "id": "q030",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d9",
-   "1314_2026_quy_che_ctsv#vb-d15",
-   "1800_2026_van_hoa_hoc_duong#vb-d1",
-   "1800_2026_van_hoa_hoc_duong#vb-d8",
-   "1800_2026_van_hoa_hoc_duong#vb-d6"
-  ],
-  "latency_ms": 361.8645520036807,
-  "max_dense": 0.7240225837217235
- },
- {
-  "id": "q030",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d9",
-   "1800_2026_van_hoa_hoc_duong#vb-d1",
-   "1314_2026_quy_che_ctsv#vb-d15",
-   "1800_2026_van_hoa_hoc_duong#vb-d8",
-   "1314_2026_quy_che_ctsv#vb-d20-p1"
-  ],
-  "latency_ms": 336.58032199309673,
-  "max_dense": 0.7240225837217235
- },
- {
-  "id": "q030",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d9",
-   "1314_2026_quy_che_ctsv#vb-d15",
-   "1800_2026_van_hoa_hoc_duong#vb-d1",
-   "1800_2026_van_hoa_hoc_duong#vb-d8",
-   "1800_2026_van_hoa_hoc_duong#vb-d6"
-  ],
-  "latency_ms": 345.7503419922432,
-  "max_dense": 0.7240225837217235
- },
- {
-  "id": "q031",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
-  ],
-  "latency_ms": 357.0279359992128,
-  "max_dense": 0.6775915218835175
- },
- {
-  "id": "q031",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
-   "331_2024_danh_gia_ren_luyen#vb-d3",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6"
-  ],
-  "latency_ms": 353.64063900487963,
-  "max_dense": 0.6775915218835175
- },
- {
-  "id": "q031",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
-   "331_2024_danh_gia_ren_luyen#vb-d3"
-  ],
-  "latency_ms": 355.0656529987464,
-  "max_dense": 0.6775915218835175
- },
- {
-  "id": "q032",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
-  ],
-  "latency_ms": 356.3123380008619,
-  "max_dense": 0.7551588853909592
- },
- {
-  "id": "q032",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
-   "331_2024_danh_gia_ren_luyen#vb-d3",
-   "1628_2026_co_van_hoc_tap#vb-d8-p2"
-  ],
-  "latency_ms": 377.299473999301,
-  "max_dense": 0.7551588853909592
- },
- {
-  "id": "q032",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1"
-  ],
-  "latency_ms": 366.7381349951029,
-  "max_dense": 0.7551588853909592
- },
- {
-  "id": "q033",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5"
-  ],
-  "latency_ms": 411.7109079961665,
-  "max_dense": 0.6931674846211094
- },
- {
-  "id": "q033",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
-   "1314_2026_quy_che_ctsv#vb-d20-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d3",
-   "1314_2026_quy_che_ctsv#vb-d18-p2"
-  ],
-  "latency_ms": 372.96457299089525,
-  "max_dense": 0.6931674846211094
- },
- {
-  "id": "q033",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
-  ],
-  "latency_ms": 378.5331630060682,
-  "max_dense": 0.6931674846211094
- },
- {
-  "id": "q034",
+  "id": "q008",
   "mode": "dense",
   "split": "dev",
   "in_scope": true,
@@ -1496,11 +326,11 @@
    "1434_2026_tu_van_hoc_duong#vb-d6-p1",
    "1434_2026_tu_van_hoc_duong#vb-d3"
   ],
-  "latency_ms": 352.01180999865755,
+  "latency_ms": 365.16505999315996,
   "max_dense": 0.7504715024862936
  },
  {
-  "id": "q034",
+  "id": "q008",
   "mode": "bm25",
   "split": "dev",
   "in_scope": true,
@@ -1511,11 +341,11 @@
    "1434_2026_tu_van_hoc_duong#vb-d4",
    "1434_2026_tu_van_hoc_duong#vb-d5-p1"
   ],
-  "latency_ms": 388.3948079892434,
+  "latency_ms": 399.4905750005273,
   "max_dense": 0.7504715024862936
  },
  {
-  "id": "q034",
+  "id": "q008",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": true,
@@ -1526,416 +356,11 @@
    "1434_2026_tu_van_hoc_duong#vb-d4",
    "1434_2026_tu_van_hoc_duong#vb-d7-p1"
   ],
-  "latency_ms": 416.5197269903729,
+  "latency_ms": 459.13706099963747,
   "max_dense": 0.7504715024862936
  },
  {
-  "id": "q035",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d4",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d5-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d2"
-  ],
-  "latency_ms": 330.0914930005092,
-  "max_dense": 0.7168236881213759
- },
- {
-  "id": "q035",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d7-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d4"
-  ],
-  "latency_ms": 311.7599910037825,
-  "max_dense": 0.7168236881213759
- },
- {
-  "id": "q035",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d4",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p1"
-  ],
-  "latency_ms": 321.55672599037644,
-  "max_dense": 0.7168236881213759
- },
- {
-  "id": "q036",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d4",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d5-p1",
-   "1628_2026_co_van_hoc_tap#vb-d4"
-  ],
-  "latency_ms": 327.1613770048134,
-  "max_dense": 0.7739077345187836
- },
- {
-  "id": "q036",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d4",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d8-p1"
-  ],
-  "latency_ms": 315.8637379965512,
-  "max_dense": 0.7739077345187836
- },
- {
-  "id": "q036",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d4",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d5-p1",
-   "1434_2026_tu_van_hoc_duong#vb-d7-p2",
-   "1434_2026_tu_van_hoc_duong#vb-d6-p1"
-  ],
-  "latency_ms": 330.70389200292993,
-  "max_dense": 0.7739077345187836
- },
- {
-  "id": "q037",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
-  ],
-  "latency_ms": 341.8507820024388,
-  "max_dense": 0.7339666108479089
- },
- {
-  "id": "q037",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d32-p2",
-   "1835_2024_quy_che_dao_tao#vb-d20-p6",
-   "1835_2024_quy_che_dao_tao#vb-d23-p4",
-   "1314_2026_quy_che_ctsv#vb-d23-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d6"
-  ],
-  "latency_ms": 312.3257859988371,
-  "max_dense": 0.7339666108479089
- },
- {
-  "id": "q037",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d6",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
-   "1835_2024_quy_che_dao_tao#vb-d23-p4",
-   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3"
-  ],
-  "latency_ms": 321.42303000728134,
-  "max_dense": 0.7339666108479089
- },
- {
-  "id": "q038",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d10",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
-   "331_2024_danh_gia_ren_luyen#vb-d6"
-  ],
-  "latency_ms": 348.7220170063665,
-  "max_dense": 0.6415891051292419
- },
- {
-  "id": "q038",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d10",
-   "1835_2024_quy_che_dao_tao#vb-d20-p4",
-   "331_2024_danh_gia_ren_luyen#vb-d1",
-   "331_2024_danh_gia_ren_luyen#vb-d9",
-   "331_2024_danh_gia_ren_luyen#vb-d11"
-  ],
-  "latency_ms": 351.74642599304207,
-  "max_dense": 0.6415891051292419
- },
- {
-  "id": "q038",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d10",
-   "331_2024_danh_gia_ren_luyen#vb-d11",
-   "331_2024_danh_gia_ren_luyen#vb-d9",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1"
-  ],
-  "latency_ms": 371.6126780054765,
-  "max_dense": 0.6415891051292419
- },
- {
-  "id": "q039",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
-   "331_2024_danh_gia_ren_luyen#vb-d9",
-   "331_2024_danh_gia_ren_luyen#vb-d7-p1"
-  ],
-  "latency_ms": 332.10460100963246,
-  "max_dense": 0.746567770634162
- },
- {
-  "id": "q039",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d10",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
-   "331_2024_danh_gia_ren_luyen#vb-d2"
-  ],
-  "latency_ms": 308.7611429946264,
-  "max_dense": 0.746567770634162
- },
- {
-  "id": "q039",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
-   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
-   "331_2024_danh_gia_ren_luyen#vb-d10",
-   "331_2024_danh_gia_ren_luyen#vb-d9"
-  ],
-  "latency_ms": 363.94945000938606,
-  "max_dense": 0.746567770634162
- },
- {
-  "id": "q040",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d29-p1",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p4",
-   "1314_2026_quy_che_ctsv#vb-d29-p3"
-  ],
-  "latency_ms": 347.33937100099865,
-  "max_dense": 0.7979912878280124
- },
- {
-  "id": "q040",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
-   "1314_2026_quy_che_ctsv#pl-phulucii",
-   "1835_2024_quy_che_dao_tao#vb-d24-p2",
-   "2022_2026_quy_trinh_ky_luat#vb-m1"
-  ],
-  "latency_ms": 366.5978209901368,
-  "max_dense": 0.787023795424475
- },
- {
-  "id": "q040",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
-   "1314_2026_quy_che_ctsv#vb-d29-p1",
-   "1314_2026_quy_che_ctsv#vb-d29-p3",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p5"
-  ],
-  "latency_ms": 370.0406110001495,
-  "max_dense": 0.7979912878280124
- },
- {
-  "id": "q041",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
-   "1314_2026_quy_che_ctsv#vb-d29-p1",
-   "1314_2026_quy_che_ctsv#vb-d29-p3",
-   "1835_2024_quy_che_dao_tao#vb-d30",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1"
-  ],
-  "latency_ms": 333.6084629991092,
-  "max_dense": 0.7432769399982215
- },
- {
-  "id": "q041",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
-   "2022_2026_quy_trinh_ky_luat#vb-m6-p2",
-   "1314_2026_quy_che_ctsv#vb-d29-p3",
-   "1314_2026_quy_che_ctsv#vb-d25-p1",
-   "1314_2026_quy_che_ctsv#vb-d29-p2"
-  ],
-  "latency_ms": 303.33380900265183,
-  "max_dense": 0.7432769399982215
- },
- {
-  "id": "q041",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
-   "1314_2026_quy_che_ctsv#vb-d29-p3",
-   "1314_2026_quy_che_ctsv#vb-d29-p1",
-   "2022_2026_quy_trinh_ky_luat#vb-m6-p2",
-   "1835_2024_quy_che_dao_tao#vb-d30"
-  ],
-  "latency_ms": 309.1872030054219,
-  "max_dense": 0.7432769399982215
- },
- {
-  "id": "q042",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p2",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p5",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p4"
-  ],
-  "latency_ms": 345.77551898837555,
-  "max_dense": 0.691372293748124
- },
- {
-  "id": "q042",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m2",
-   "2022_2026_quy_trinh_ky_luat#vb-m1",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
-   "1018_2026_hoc_bong#vb-d1",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p2"
-  ],
-  "latency_ms": 332.6070399925811,
-  "max_dense": 0.691372293748124
- },
- {
-  "id": "q042",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p2",
-   "2022_2026_quy_trinh_ky_luat#vb-m2",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
-   "2022_2026_quy_trinh_ky_luat#vb-m5-p5",
-   "2022_2026_quy_trinh_ky_luat#vb-m1"
-  ],
-  "latency_ms": 339.7900150011992,
-  "max_dense": 0.691372293748124
- },
- {
-  "id": "q043",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#vb-d6",
-   "423_2026_trang_phuc#vb-d3",
-   "423_2026_trang_phuc#vb-d9",
-   "423_2026_trang_phuc#pl-phuluc1-p1"
-  ],
-  "latency_ms": 342.6630549947731,
-  "max_dense": 0.6769500970840454
- },
- {
-  "id": "q043",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "423_2026_trang_phuc#vb-d4",
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#vb-d7",
-   "423_2026_trang_phuc#vb-d6",
-   "423_2026_trang_phuc#vb-d3"
-  ],
-  "latency_ms": 351.25477200199384,
-  "max_dense": 0.6769500970840454
- },
- {
-  "id": "q043",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#vb-d6",
-   "423_2026_trang_phuc#vb-d4",
-   "423_2026_trang_phuc#vb-d3",
-   "423_2026_trang_phuc#vb-d7"
-  ],
-  "latency_ms": 358.0029610020574,
-  "max_dense": 0.6769500970840454
- },
- {
-  "id": "q044",
+  "id": "q009",
   "mode": "dense",
   "split": "test",
   "in_scope": true,
@@ -1946,11 +371,11 @@
    "423_2026_trang_phuc#vb-d3",
    "423_2026_trang_phuc#vb-d9"
   ],
-  "latency_ms": 399.2843570013065,
+  "latency_ms": 388.05718898947816,
   "max_dense": 0.7223003672182354
  },
  {
-  "id": "q044",
+  "id": "q009",
   "mode": "bm25",
   "split": "test",
   "in_scope": true,
@@ -1961,11 +386,11 @@
    "423_2026_trang_phuc#pl-phuluc2",
    "423_2026_trang_phuc#vb-d8"
   ],
-  "latency_ms": 365.36935799813364,
+  "latency_ms": 489.7006220126059,
   "max_dense": 0.7223003672182354
  },
  {
-  "id": "q044",
+  "id": "q009",
   "mode": "hybrid",
   "split": "test",
   "in_scope": true,
@@ -1976,56 +401,11 @@
    "423_2026_trang_phuc#vb-d3",
    "423_2026_trang_phuc#vb-d9"
   ],
-  "latency_ms": 399.35895999951754,
+  "latency_ms": 450.24620099866297,
   "max_dense": 0.7223003672182354
  },
  {
-  "id": "q045",
-  "mode": "dense",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "423_2026_trang_phuc#vb-d8",
-   "423_2026_trang_phuc#vb-d9",
-   "423_2026_trang_phuc#vb-d6",
-   "423_2026_trang_phuc#vb-d4",
-   "423_2026_trang_phuc#vb-d5"
-  ],
-  "latency_ms": 429.5025920000626,
-  "max_dense": 0.7058846109050976
- },
- {
-  "id": "q045",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "423_2026_trang_phuc#vb-d8",
-   "423_2026_trang_phuc#vb-d9",
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#vb-d3",
-   "423_2026_trang_phuc#vb-d4"
-  ],
-  "latency_ms": 318.18786400253884,
-  "max_dense": 0.7058846109050976
- },
- {
-  "id": "q045",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": true,
-  "ranked": [
-   "423_2026_trang_phuc#vb-d8",
-   "423_2026_trang_phuc#vb-d9",
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#vb-d4",
-   "423_2026_trang_phuc#vb-d5"
-  ],
-  "latency_ms": 328.4283079992747,
-  "max_dense": 0.7058846109050976
- },
- {
-  "id": "q046",
+  "id": "q010",
   "mode": "dense",
   "split": "dev",
   "in_scope": true,
@@ -2036,11 +416,11 @@
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4",
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1"
   ],
-  "latency_ms": 303.6940290039638,
+  "latency_ms": 346.25565000169445,
   "max_dense": 0.747034289031202
  },
  {
-  "id": "q046",
+  "id": "q010",
   "mode": "bm25",
   "split": "dev",
   "in_scope": true,
@@ -2051,11 +431,11 @@
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4",
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1"
   ],
-  "latency_ms": 306.36753399448935,
+  "latency_ms": 334.38759099226445,
   "max_dense": 0.7414795756340079
  },
  {
-  "id": "q046",
+  "id": "q010",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": true,
@@ -2066,101 +446,1406 @@
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1",
    "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p1"
   ],
-  "latency_ms": 324.9343510105973,
+  "latency_ms": 327.6749020005809,
   "max_dense": 0.7414795756340079
  },
  {
-  "id": "q047",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1434_2026_tu_van_hoc_duong#vb-d8-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIm4"
-  ],
-  "latency_ms": 359.787553010392,
-  "max_dense": 0.7710647812803028
- },
- {
-  "id": "q047",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d16-p2",
-   "1314_2026_quy_che_ctsv#vb-d34-p3",
-   "1314_2026_quy_che_ctsv#vb-d34-p1",
-   "1314_2026_quy_che_ctsv#vb-d24",
-   "1628_2026_co_van_hoc_tap#vb-d16-p2"
-  ],
-  "latency_ms": 353.1802120123757,
-  "max_dense": 0.7687660317877564
- },
- {
-  "id": "q047",
-  "mode": "hybrid",
-  "split": "test",
-  "in_scope": true,
-  "ranked": [
-   "1314_2026_quy_che_ctsv#vb-d34-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p3",
-   "1628_2026_co_van_hoc_tap#vb-d16-p2",
-   "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p2"
-  ],
-  "latency_ms": 379.0347850008402,
-  "max_dense": 0.7687660317877564
- },
- {
-  "id": "q048",
+  "id": "q011",
   "mode": "dense",
   "split": "dev",
   "in_scope": true,
   "ranked": [
-   "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p1",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIm4",
-   "1434_2026_tu_van_hoc_duong#vb-d8-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p2"
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
+   "331_2024_danh_gia_ren_luyen#vb-d6"
   ],
-  "latency_ms": 327.1195470006205,
-  "max_dense": 0.7317267816229606
+  "latency_ms": 491.12771499494556,
+  "max_dense": 0.6415891051292419
  },
  {
-  "id": "q048",
+  "id": "q011",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "1835_2024_quy_che_dao_tao#vb-d20-p4",
+   "331_2024_danh_gia_ren_luyen#vb-d1",
+   "331_2024_danh_gia_ren_luyen#vb-d9",
+   "331_2024_danh_gia_ren_luyen#vb-d11"
+  ],
+  "latency_ms": 377.588786999695,
+  "max_dense": 0.6415891051292419
+ },
+ {
+  "id": "q011",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "331_2024_danh_gia_ren_luyen#vb-d11",
+   "331_2024_danh_gia_ren_luyen#vb-d9",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1"
+  ],
+  "latency_ms": 360.7330950035248,
+  "max_dense": 0.6415891051292419
+ },
+ {
+  "id": "q012",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d20-p3",
+   "1835_2024_quy_che_dao_tao#vb-d28",
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3"
+  ],
+  "latency_ms": 353.9575299946591,
+  "max_dense": 0.5352351505984437
+ },
+ {
+  "id": "q012",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d20-p2",
+   "1835_2024_quy_che_dao_tao#vb-d20-p6",
+   "1835_2024_quy_che_dao_tao#vb-d23-p1",
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1835_2024_quy_che_dao_tao#vb-d21"
+  ],
+  "latency_ms": 357.85474299336784,
+  "max_dense": 0.4927073863955608
+ },
+ {
+  "id": "q012",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d20-p3",
+   "1835_2024_quy_che_dao_tao#vb-d20-p2",
+   "1835_2024_quy_che_dao_tao#vb-d20-p6",
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d26-p2"
+  ],
+  "latency_ms": 374.21098099730443,
+  "max_dense": 0.5352351505984437
+ },
+ {
+  "id": "q013",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d23-p1",
+   "1835_2024_quy_che_dao_tao#vb-d23-p2",
+   "1835_2024_quy_che_dao_tao#vb-d28"
+  ],
+  "latency_ms": 558.2150929985801,
+  "max_dense": 0.7171854545363525
+ },
+ {
+  "id": "q013",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p1",
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1018_2026_hoc_bong#vb-d7-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d9",
+   "1835_2024_quy_che_dao_tao#vb-d26-p3"
+  ],
+  "latency_ms": 390.9683770034462,
+  "max_dense": 0.7171854545363525
+ },
+ {
+  "id": "q013",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1835_2024_quy_che_dao_tao#vb-d23-p1",
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d20-p1",
+   "1835_2024_quy_che_dao_tao#vb-d24-p1"
+  ],
+  "latency_ms": 354.15676700358745,
+  "max_dense": 0.7171854545363525
+ },
+ {
+  "id": "q014",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "1835_2024_quy_che_dao_tao#vb-d28",
+   "1835_2024_quy_che_dao_tao#vb-d23-p1"
+  ],
+  "latency_ms": 404.13654800795484,
+  "max_dense": 0.7102792263031006
+ },
+ {
+  "id": "q014",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "1314_2026_quy_che_ctsv#vb-d32-p2",
+   "1835_2024_quy_che_dao_tao#vb-d18-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2"
+  ],
+  "latency_ms": 393.02354799292516,
+  "max_dense": 0.7102792263031006
+ },
+ {
+  "id": "q014",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "1314_2026_quy_che_ctsv#vb-d32-p2",
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1835_2024_quy_che_dao_tao#vb-d28"
+  ],
+  "latency_ms": 398.38081899506506,
+  "max_dense": 0.7102792263031006
+ },
+ {
+  "id": "q015",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d23-p5",
+   "1835_2024_quy_che_dao_tao#vb-d23-p1",
+   "1835_2024_quy_che_dao_tao#vb-d23-p3",
+   "1314_2026_quy_che_ctsv#vb-d22-p1"
+  ],
+  "latency_ms": 403.9027850085404,
+  "max_dense": 0.6653077800663647
+ },
+ {
+  "id": "q015",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d27-p1",
+   "1018_2026_hoc_bong#vb-d6-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "1314_2026_quy_che_ctsv#vb-d32-p2"
+  ],
+  "latency_ms": 392.40142299968284,
+  "max_dense": 0.6653077800663647
+ },
+ {
+  "id": "q015",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d23-p4",
+   "1835_2024_quy_che_dao_tao#vb-d23-p5",
+   "1314_2026_quy_che_ctsv#vb-d32-p2",
+   "1835_2024_quy_che_dao_tao#vb-d27-p1",
+   "1835_2024_quy_che_dao_tao#vb-d23-p3"
+  ],
+  "latency_ms": 401.9797429937171,
+  "max_dense": 0.6653077800663647
+ },
+ {
+  "id": "q016",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d7-p2",
+   "1835_2024_quy_che_dao_tao#vb-d7-p1",
+   "1835_2024_quy_che_dao_tao#vb-d12-p1",
+   "1835_2024_quy_che_dao_tao#vb-d14-p2",
+   "1835_2024_quy_che_dao_tao#vb-d3-p1"
+  ],
+  "latency_ms": 362.60125099215657,
+  "max_dense": 0.6856385060764262
+ },
+ {
+  "id": "q016",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d7-p1",
+   "1835_2024_quy_che_dao_tao#vb-d12-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1",
+   "1835_2024_quy_che_dao_tao#vb-d14-p2",
+   "1835_2024_quy_che_dao_tao#vb-d20-p1"
+  ],
+  "latency_ms": 381.8468509998638,
+  "max_dense": 0.6626532479937973
+ },
+ {
+  "id": "q016",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d7-p1",
+   "1835_2024_quy_che_dao_tao#vb-d12-p1",
+   "1835_2024_quy_che_dao_tao#vb-d14-p2",
+   "1835_2024_quy_che_dao_tao#vb-d7-p2",
+   "1800_2026_van_hoa_hoc_duong#vb-d5"
+  ],
+  "latency_ms": 432.7865009981906,
+  "max_dense": 0.6856385060764262
+ },
+ {
+  "id": "q017",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1018_2026_hoc_bong#vb-d6-p1",
+   "1018_2026_hoc_bong#vb-d3",
+   "1018_2026_hoc_bong#vb-d6-p2",
+   "1089_2026_mien_giam_hoc_phi#vb-d8",
+   "1018_2026_hoc_bong#vb-d4"
+  ],
+  "latency_ms": 392.5535929884063,
+  "max_dense": 0.7363212422941686
+ },
+ {
+  "id": "q017",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1018_2026_hoc_bong#vb-d6-p2",
+   "1018_2026_hoc_bong#vb-d6-p1",
+   "1018_2026_hoc_bong#vb-d7-p1",
+   "1018_2026_hoc_bong#vb-d9",
+   "1018_2026_hoc_bong#vb-d11"
+  ],
+  "latency_ms": 386.63306800299324,
+  "max_dense": 0.7363212422941686
+ },
+ {
+  "id": "q017",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1018_2026_hoc_bong#vb-d6-p1",
+   "1018_2026_hoc_bong#vb-d6-p2",
+   "1018_2026_hoc_bong#vb-d4",
+   "1018_2026_hoc_bong#vb-d3",
+   "1018_2026_hoc_bong#vb-d7-p1"
+  ],
+  "latency_ms": 386.64208800764754,
+  "max_dense": 0.7363212422941686
+ },
+ {
+  "id": "q018",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
+  ],
+  "latency_ms": 385.83641999866813,
+  "max_dense": 0.7621657252311707
+ },
+ {
+  "id": "q018",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1089_2026_mien_giam_hoc_phi#vb-d3-p2",
+   "1089_2026_mien_giam_hoc_phi#vb-d11",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+   "1089_2026_mien_giam_hoc_phi#vb-d12-p1",
+   "1089_2026_mien_giam_hoc_phi#vb-d14-tr10"
+  ],
+  "latency_ms": 666.6356119967531,
+  "max_dense": 0.7408164739608765
+ },
+ {
+  "id": "q018",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+   "1089_2026_mien_giam_hoc_phi#vb-d11",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3"
+  ],
+  "latency_ms": 461.7286819993751,
+  "max_dense": 0.7621657252311707
+ },
+ {
+  "id": "q019",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#vb-d29-p1",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p4",
+   "1314_2026_quy_che_ctsv#vb-d29-p3",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p3"
+  ],
+  "latency_ms": 652.1558590029599,
+  "max_dense": 0.7758535146713257
+ },
+ {
+  "id": "q019",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
+   "1835_2024_quy_che_dao_tao#vb-d15-p2",
+   "2022_2026_quy_trinh_ky_luat#vb-m1",
+   "1835_2024_quy_che_dao_tao#vb-d24-p2"
+  ],
+  "latency_ms": 399.89645799505524,
+  "max_dense": 0.7631933689117432
+ },
+ {
+  "id": "q019",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p1",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
+   "1314_2026_quy_che_ctsv#vb-d29-p1",
+   "2022_2026_quy_trinh_ky_luat#vb-m1",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p5"
+  ],
+  "latency_ms": 393.5357180016581,
+  "max_dense": 0.7758535146713257
+ },
+ {
+  "id": "q020",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
+   "2022_2026_quy_trinh_ky_luat#vb-m3",
+   "1835_2024_quy_che_dao_tao#vb-d30",
+   "2022_2026_quy_trinh_ky_luat#vb-m6-p2",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p1"
+  ],
+  "latency_ms": 494.5768540055724,
+  "max_dense": 0.7450304335319532
+ },
+ {
+  "id": "q020",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
+   "1835_2024_quy_che_dao_tao#vb-d30",
+   "1314_2026_quy_che_ctsv#vb-d29-p1",
+   "1434_2026_tu_van_hoc_duong#vb-d7-p2",
+   "1628_2026_co_van_hoc_tap#vb-d12-p3"
+  ],
+  "latency_ms": 539.8802729905583,
+  "max_dense": 0.7450304335319532
+ },
+ {
+  "id": "q020",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
+   "1835_2024_quy_che_dao_tao#vb-d30",
+   "1314_2026_quy_che_ctsv#vb-d29-p1",
+   "2022_2026_quy_trinh_ky_luat#vb-m6-p2",
+   "1314_2026_quy_che_ctsv#vb-d29-p3"
+  ],
+  "latency_ms": 427.1749089966761,
+  "max_dense": 0.7450304335319532
+ },
+ {
+  "id": "q021",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
+   "331_2024_danh_gia_ren_luyen#vb-d9",
+   "331_2024_danh_gia_ren_luyen#vb-d6"
+  ],
+  "latency_ms": 438.15492700377945,
+  "max_dense": 0.7477331011136248
+ },
+ {
+  "id": "q021",
   "mode": "bm25",
   "split": "dev",
   "in_scope": true,
   "ranked": [
    "1314_2026_quy_che_ctsv#vb-d34-p3",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIm2",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p1",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIIm2-p3",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p2"
+   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "1835_2024_quy_che_dao_tao#vb-d15-p2",
+   "2022_2026_quy_trinh_ky_luat#vb-m5-p3"
   ],
-  "latency_ms": 313.4413560037501,
-  "max_dense": 0.7317267816229606
+  "latency_ms": 661.8923089990858,
+  "max_dense": 0.7477331011136248
  },
  {
-  "id": "q048",
+  "id": "q021",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": true,
   "ranked": [
-   "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p1",
-   "1314_2026_quy_che_ctsv#vb-d34-p3",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIm2",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIm1",
-   "71_2024_chuc_nang_phong_ctsv#vb-cIm4"
+   "331_2024_danh_gia_ren_luyen#vb-d8-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d8-p3",
+   "331_2024_danh_gia_ren_luyen#vb-d2"
   ],
-  "latency_ms": 329.3464330054121,
-  "max_dense": 0.7317267816229606
+  "latency_ms": 670.2991140045924,
+  "max_dense": 0.7477331011136248
  },
  {
-  "id": "q049",
+  "id": "q022",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d24-p1",
+   "1835_2024_quy_che_dao_tao#vb-d24-p2",
+   "1835_2024_quy_che_dao_tao#vb-d24-p4",
+   "1835_2024_quy_che_dao_tao#vb-d20-p6",
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1"
+  ],
+  "latency_ms": 400.7972100080224,
+  "max_dense": 0.6665801207172954
+ },
+ {
+  "id": "q022",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d24-p4",
+   "1835_2024_quy_che_dao_tao#vb-d24-p1",
+   "1089_2026_mien_giam_hoc_phi#vb-d3-p1",
+   "1628_2026_co_van_hoc_tap#vb-d9-p2",
+   "1835_2024_quy_che_dao_tao#vb-d13-p2"
+  ],
+  "latency_ms": 594.3000639963429,
+  "max_dense": 0.6665801207172954
+ },
+ {
+  "id": "q022",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d24-p1",
+   "1835_2024_quy_che_dao_tao#vb-d24-p4",
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "1314_2026_quy_che_ctsv#pl-phulucii",
+   "1835_2024_quy_che_dao_tao#vb-d24-p2"
+  ],
+  "latency_ms": 411.45412701007444,
+  "max_dense": 0.6665801207172954
+ },
+ {
+  "id": "q023",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d15-p1",
+   "1835_2024_quy_che_dao_tao#vb-d15-p2",
+   "1089_2026_mien_giam_hoc_phi#vb-d3-p2",
+   "1835_2024_quy_che_dao_tao#vb-d15-p3",
+   "1835_2024_quy_che_dao_tao#vb-d20-p5"
+  ],
+  "latency_ms": 436.0176469926955,
+  "max_dense": 0.67939927104716
+ },
+ {
+  "id": "q023",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d15-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "1835_2024_quy_che_dao_tao#vb-d15-p2",
+   "1089_2026_mien_giam_hoc_phi#vb-d11",
+   "1835_2024_quy_che_dao_tao#vb-d24-p1"
+  ],
+  "latency_ms": 414.69465399859473,
+  "max_dense": 0.67939927104716
+ },
+ {
+  "id": "q023",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d15-p1",
+   "1835_2024_quy_che_dao_tao#vb-d15-p2",
+   "1835_2024_quy_che_dao_tao#vb-d15-p3",
+   "1835_2024_quy_che_dao_tao#vb-d20-p5",
+   "1089_2026_mien_giam_hoc_phi#vb-d3-p2"
+  ],
+  "latency_ms": 439.9701609945623,
+  "max_dense": 0.67939927104716
+ },
+ {
+  "id": "q024",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d18-p1",
+   "1835_2024_quy_che_dao_tao#vb-d18-p2",
+   "1835_2024_quy_che_dao_tao#vb-d10-p2",
+   "1835_2024_quy_che_dao_tao#vb-d16-p1",
+   "1835_2024_quy_che_dao_tao#vb-d19-p1"
+  ],
+  "latency_ms": 410.9367749915691,
+  "max_dense": 0.6849811452649708
+ },
+ {
+  "id": "q024",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d18-p1",
+   "1835_2024_quy_che_dao_tao#vb-d8-p2",
+   "1835_2024_quy_che_dao_tao#vb-d10-p1",
+   "1835_2024_quy_che_dao_tao#vb-d16-p1",
+   "1835_2024_quy_che_dao_tao#vb-d2-p1"
+  ],
+  "latency_ms": 398.1928450084524,
+  "max_dense": 0.6849811452649708
+ },
+ {
+  "id": "q024",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d18-p1",
+   "1835_2024_quy_che_dao_tao#vb-d16-p1",
+   "1835_2024_quy_che_dao_tao#vb-d8-p2",
+   "1835_2024_quy_che_dao_tao#vb-d19-p1",
+   "1835_2024_quy_che_dao_tao#vb-d18-p2"
+  ],
+  "latency_ms": 405.4930139973294,
+  "max_dense": 0.6849811452649708
+ },
+ {
+  "id": "q025",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#pl-phulucii",
+   "1628_2026_co_van_hoc_tap#vb-d9-p2",
+   "1089_2026_mien_giam_hoc_phi#vb-d3-p2",
+   "1018_2026_hoc_bong#vb-d16",
+   "423_2026_trang_phuc#vb-d8"
+  ],
+  "latency_ms": 616.8542420055019,
+  "max_dense": 0.6202616506737003
+ },
+ {
+  "id": "q025",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#pl-phulucii",
+   "1314_2026_quy_che_ctsv#vb-d19-p1",
+   "1835_2024_quy_che_dao_tao#vb-d20-p5",
+   "1800_2026_van_hoa_hoc_duong#vb-d7",
+   "1314_2026_quy_che_ctsv#vb-d25-p2"
+  ],
+  "latency_ms": 402.4085190030746,
+  "max_dense": 0.6202616506737003
+ },
+ {
+  "id": "q025",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#pl-phulucii",
+   "423_2026_trang_phuc#vb-d8",
+   "1314_2026_quy_che_ctsv#vb-d26",
+   "1835_2024_quy_che_dao_tao#vb-d20-p6",
+   "1628_2026_co_van_hoc_tap#vb-d9-p2"
+  ],
+  "latency_ms": 579.9884779989952,
+  "max_dense": 0.6202616506737003
+ },
+ {
+  "id": "q026",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1018_2026_hoc_bong#vb-d15",
+   "1018_2026_hoc_bong#vb-d16",
+   "1018_2026_hoc_bong#vb-d13",
+   "1018_2026_hoc_bong#vb-d3",
+   "1018_2026_hoc_bong#vb-d12"
+  ],
+  "latency_ms": 603.2262119988445,
+  "max_dense": 0.7231353090324827
+ },
+ {
+  "id": "q026",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1018_2026_hoc_bong#vb-d15",
+   "1018_2026_hoc_bong#vb-d10",
+   "1018_2026_hoc_bong#vb-d4",
+   "1018_2026_hoc_bong#vb-d3",
+   "1018_2026_hoc_bong#vb-d16"
+  ],
+  "latency_ms": 631.3923589914339,
+  "max_dense": 0.7231353090324827
+ },
+ {
+  "id": "q026",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1018_2026_hoc_bong#vb-d15",
+   "1018_2026_hoc_bong#vb-d16",
+   "1018_2026_hoc_bong#vb-d3",
+   "1018_2026_hoc_bong#vb-d13",
+   "1018_2026_hoc_bong#vb-d12"
+  ],
+  "latency_ms": 629.9915199924726,
+  "max_dense": 0.7231353090324827
+ },
+ {
+  "id": "q027",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+   "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
+   "1089_2026_mien_giam_hoc_phi#vb-d6",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
+  ],
+  "latency_ms": 588.782644001185,
+  "max_dense": 0.7325643301010132
+ },
+ {
+  "id": "q027",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+   "1835_2024_quy_che_dao_tao#vb-d4-p2"
+  ],
+  "latency_ms": 594.2025969998213,
+  "max_dense": 0.7325643301010132
+ },
+ {
+  "id": "q027",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+   "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
+   "1089_2026_mien_giam_hoc_phi#vb-d5-p4"
+  ],
+  "latency_ms": 625.4946370027028,
+  "max_dense": 0.7325643301010132
+ },
+ {
+  "id": "q028",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1800_2026_van_hoa_hoc_duong#vb-d14",
+   "1314_2026_quy_che_ctsv#vb-d19-p2",
+   "1800_2026_van_hoa_hoc_duong#vb-d10",
+   "1800_2026_van_hoa_hoc_duong#vb-d13",
+   "1800_2026_van_hoa_hoc_duong#vb-d16"
+  ],
+  "latency_ms": 693.5658010042971,
+  "max_dense": 0.6245852894957452
+ },
+ {
+  "id": "q028",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1800_2026_van_hoa_hoc_duong#vb-d14",
+   "1800_2026_van_hoa_hoc_duong#vb-d10",
+   "1835_2024_quy_che_dao_tao#vb-d6-p1",
+   "1835_2024_quy_che_dao_tao#vb-d6-p3",
+   "1314_2026_quy_che_ctsv#vb-d19-p2"
+  ],
+  "latency_ms": 673.6530920024961,
+  "max_dense": 0.6245852894957452
+ },
+ {
+  "id": "q028",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1800_2026_van_hoa_hoc_duong#vb-d14",
+   "1800_2026_van_hoa_hoc_duong#vb-d10",
+   "1314_2026_quy_che_ctsv#vb-d19-p2",
+   "1800_2026_van_hoa_hoc_duong#vb-d16",
+   "1800_2026_van_hoa_hoc_duong#vb-d15-p1"
+  ],
+  "latency_ms": 693.6775680078426,
+  "max_dense": 0.6245852894957452
+ },
+ {
+  "id": "q029",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "423_2026_trang_phuc#vb-d8",
+   "1800_2026_van_hoa_hoc_duong#vb-d5",
+   "423_2026_trang_phuc#vb-d6",
+   "423_2026_trang_phuc#vb-d5",
+   "423_2026_trang_phuc#pl-phuluc1-p1"
+  ],
+  "latency_ms": 588.1050789903384,
+  "max_dense": 0.6613057659499925
+ },
+ {
+  "id": "q029",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1800_2026_van_hoa_hoc_duong#vb-d5",
+   "423_2026_trang_phuc#vb-d4",
+   "423_2026_trang_phuc#vb-d6",
+   "423_2026_trang_phuc#vb-d5",
+   "423_2026_trang_phuc#vb-d3"
+  ],
+  "latency_ms": 539.1009759914596,
+  "max_dense": 0.6351611235641774
+ },
+ {
+  "id": "q029",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1800_2026_van_hoa_hoc_duong#vb-d5",
+   "423_2026_trang_phuc#vb-d6",
+   "423_2026_trang_phuc#vb-d8",
+   "423_2026_trang_phuc#vb-d4",
+   "423_2026_trang_phuc#vb-d5"
+  ],
+  "latency_ms": 415.528411991545,
+  "max_dense": 0.6613057659499925
+ },
+ {
+  "id": "q030",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "1314_2026_quy_che_ctsv#vb-d28",
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "1835_2024_quy_che_dao_tao#vb-d20-p6",
+   "1835_2024_quy_che_dao_tao#vb-d24-p1"
+  ],
+  "latency_ms": 632.4194199987687,
+  "max_dense": 0.6998726666201366
+ },
+ {
+  "id": "q030",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "1314_2026_quy_che_ctsv#vb-d31-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "1314_2026_quy_che_ctsv#vb-d26",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4"
+  ],
+  "latency_ms": 647.2747389925644,
+  "max_dense": 0.6998726666201366
+ },
+ {
+  "id": "q030",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "1314_2026_quy_che_ctsv#vb-d28",
+   "1314_2026_quy_che_ctsv#vb-d31-p1",
+   "1835_2024_quy_che_dao_tao#vb-d20-p6"
+  ],
+  "latency_ms": 662.7869180083508,
+  "max_dense": 0.6998726666201366
+ },
+ {
+  "id": "q031",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1434_2026_tu_van_hoc_duong#vb-d2",
+   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
+   "1434_2026_tu_van_hoc_duong#vb-d5-p1",
+   "1628_2026_co_van_hoc_tap#vb-d11",
+   "1434_2026_tu_van_hoc_duong#vb-d3"
+  ],
+  "latency_ms": 580.8233670104528,
+  "max_dense": 0.6344151118746344
+ },
+ {
+  "id": "q031",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1434_2026_tu_van_hoc_duong#vb-d2",
+   "1835_2024_quy_che_dao_tao#vb-d10-p1",
+   "1314_2026_quy_che_ctsv#vb-d18-p2",
+   "1314_2026_quy_che_ctsv#vb-d25-p2",
+   "1835_2024_quy_che_dao_tao#vb-d28"
+  ],
+  "latency_ms": 650.0837009953102,
+  "max_dense": 0.6344151118746344
+ },
+ {
+  "id": "q031",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1434_2026_tu_van_hoc_duong#vb-d2",
+   "1434_2026_tu_van_hoc_duong#vb-d5-p1",
+   "1628_2026_co_van_hoc_tap#vb-d11",
+   "1434_2026_tu_van_hoc_duong#vb-d6-p1",
+   "1835_2024_quy_che_dao_tao#vb-d10-p1"
+  ],
+  "latency_ms": 674.4258449907647,
+  "max_dense": 0.6344151118746344
+ },
+ {
+  "id": "q032",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4"
+  ],
+  "latency_ms": 713.6144329997478,
+  "max_dense": 0.7137850352397594
+ },
+ {
+  "id": "q032",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
+  ],
+  "latency_ms": 683.5356240044348,
+  "max_dense": 0.7119671874065896
+ },
+ {
+  "id": "q032",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4"
+  ],
+  "latency_ms": 703.787870996166,
+  "max_dense": 0.7119671874065896
+ },
+ {
+  "id": "q033",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2"
+  ],
+  "latency_ms": 619.0991590119665,
+  "max_dense": 0.7095910483842476
+ },
+ {
+  "id": "q033",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p3",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
+  ],
+  "latency_ms": 468.4652789874235,
+  "max_dense": 0.7095910483842476
+ },
+ {
+  "id": "q033",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
+  ],
+  "latency_ms": 628.6921830032952,
+  "max_dense": 0.7095910483842476
+ },
+ {
+  "id": "q034",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6"
+  ],
+  "latency_ms": 626.7559940024512,
+  "max_dense": 0.7165160348107806
+ },
+ {
+  "id": "q034",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "1835_2024_quy_che_dao_tao#vb-d20-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "1835_2024_quy_che_dao_tao#vb-d21",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1",
+   "1835_2024_quy_che_dao_tao#vb-d9"
+  ],
+  "latency_ms": 639.5889779960271,
+  "max_dense": 0.7165160348107806
+ },
+ {
+  "id": "q034",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "1835_2024_quy_che_dao_tao#vb-d20-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
+  ],
+  "latency_ms": 627.9989989998285,
+  "max_dense": 0.7165160348107806
+ },
+ {
+  "id": "q035",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d3",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
+  ],
+  "latency_ms": 489.9970999977086,
+  "max_dense": 0.6171054472264392
+ },
+ {
+  "id": "q035",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "1314_2026_quy_che_ctsv#vb-d23-p1",
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6"
+  ],
+  "latency_ms": 434.8289379995549,
+  "max_dense": 0.6171054472264392
+ },
+ {
+  "id": "q035",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "1835_2024_quy_che_dao_tao#vb-d23-p1"
+  ],
+  "latency_ms": 489.43445799523033,
+  "max_dense": 0.6171054472264392
+ },
+ {
+  "id": "q036",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9"
+  ],
+  "latency_ms": 418.36875000444707,
+  "max_dense": 0.6165693953546344
+ },
+ {
+  "id": "q036",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p3",
+   "1314_2026_quy_che_ctsv#vb-d16-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "1314_2026_quy_che_ctsv#vb-d9-p1",
+   "1628_2026_co_van_hoc_tap#vb-d6"
+  ],
+  "latency_ms": 501.1864260013681,
+  "max_dense": 0.5762469344212694
+ },
+ {
+  "id": "q036",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p3",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6"
+  ],
+  "latency_ms": 629.3015889968956,
+  "max_dense": 0.5769484467223772
+ },
+ {
+  "id": "q037",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
+  ],
+  "latency_ms": 450.60953799111303,
+  "max_dense": 0.7111721383128052
+ },
+ {
+  "id": "q037",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "331_2024_danh_gia_ren_luyen#vb-d9",
+   "71_2024_chuc_nang_phong_ctsv#vb-cIIm2-p3"
+  ],
+  "latency_ms": 490.52995300735347,
+  "max_dense": 0.7111721383128052
+ },
+ {
+  "id": "q037",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
+  ],
+  "latency_ms": 445.7940150023205,
+  "max_dense": 0.7111721383128052
+ },
+ {
+  "id": "q038",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4"
+  ],
+  "latency_ms": 623.5824840114219,
+  "max_dense": 0.7133839130401611
+ },
+ {
+  "id": "q038",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#vb-d20-p1",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+   "1018_2026_hoc_bong#vb-d7-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d10"
+  ],
+  "latency_ms": 340.4856809938792,
+  "max_dense": 0.7092329436997817
+ },
+ {
+  "id": "q038",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "1314_2026_quy_che_ctsv#vb-d20-p1"
+  ],
+  "latency_ms": 362.27613799565006,
+  "max_dense": 0.7133839130401611
+ },
+ {
+  "id": "q039",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "331_2024_danh_gia_ren_luyen#vb-d6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
+  ],
+  "latency_ms": 347.98431799572427,
+  "max_dense": 0.6514853266205811
+ },
+ {
+  "id": "q039",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
+   "1018_2026_hoc_bong#vb-d7-p1",
+   "331_2024_danh_gia_ren_luyen#vb-d3",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
+  ],
+  "latency_ms": 339.66667400090955,
+  "max_dense": 0.6514853266205811
+ },
+ {
+  "id": "q039",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
+  ],
+  "latency_ms": 341.68672999658156,
+  "max_dense": 0.6514853266205811
+ },
+ {
+  "id": "q040",
+  "mode": "dense",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1"
+  ],
+  "latency_ms": 349.2789849988185,
+  "max_dense": 0.6597243953079706
+ },
+ {
+  "id": "q040",
+  "mode": "bm25",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "1314_2026_quy_che_ctsv#pl-phulucii"
+  ],
+  "latency_ms": 371.194535997347,
+  "max_dense": 0.6597243953079706
+ },
+ {
+  "id": "q040",
+  "mode": "hybrid",
+  "split": "test",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2"
+  ],
+  "latency_ms": 393.7393329979386,
+  "max_dense": 0.6597243953079706
+ },
+ {
+  "id": "q041",
+  "mode": "dense",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
+  ],
+  "latency_ms": 405.48791601031553,
+  "max_dense": 0.6243309826456329
+ },
+ {
+  "id": "q041",
+  "mode": "bm25",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#vb-d32-p2",
+   "1314_2026_quy_che_ctsv#vb-d23-p2",
+   "1314_2026_quy_che_ctsv#vb-d22-p1",
+   "1835_2024_quy_che_dao_tao#vb-d28",
+   "1835_2024_quy_che_dao_tao#vb-d18-p1"
+  ],
+  "latency_ms": 388.60851399658713,
+  "max_dense": 0.49806846672501126
+ },
+ {
+  "id": "q041",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": true,
+  "ranked": [
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d6",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
+   "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5"
+  ],
+  "latency_ms": 385.76261900016107,
+  "max_dense": 0.6243309826456329
+ },
+ {
+  "id": "q042",
   "mode": "dense",
   "split": "dev",
   "in_scope": false,
@@ -2171,11 +1856,11 @@
    "1800_2026_van_hoa_hoc_duong#vb-d17",
    "1835_2024_quy_che_dao_tao#vb-d14-p2"
   ],
-  "latency_ms": 302.5683529995149,
+  "latency_ms": 307.2804169933079,
   "max_dense": 0.519581792404438
  },
  {
-  "id": "q049",
+  "id": "q042",
   "mode": "bm25",
   "split": "dev",
   "in_scope": false,
@@ -2186,11 +1871,11 @@
    "1835_2024_quy_che_dao_tao#vb-d18-p1",
    "1628_2026_co_van_hoc_tap#vb-d9-p2"
   ],
-  "latency_ms": 316.217976011103,
+  "latency_ms": 319.99811599962413,
   "max_dense": 0.49507641850991035
  },
  {
-  "id": "q049",
+  "id": "q042",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": false,
@@ -2201,11 +1886,11 @@
    "1835_2024_quy_che_dao_tao#vb-d12-p1",
    "1835_2024_quy_che_dao_tao#vb-d7-p2"
   ],
-  "latency_ms": 334.5452310022665,
+  "latency_ms": 348.05188501195516,
   "max_dense": 0.519581792404438
  },
  {
-  "id": "q050",
+  "id": "q043",
   "mode": "dense",
   "split": "test",
   "in_scope": false,
@@ -2216,11 +1901,11 @@
    "1835_2024_quy_che_dao_tao#vb-d14-p1",
    "1835_2024_quy_che_dao_tao#vb-d4-p1"
   ],
-  "latency_ms": 314.9372290063184,
+  "latency_ms": 319.8583379999036,
   "max_dense": 0.6275244799227142
  },
  {
-  "id": "q050",
+  "id": "q043",
   "mode": "bm25",
   "split": "test",
   "in_scope": false,
@@ -2231,11 +1916,11 @@
    "1835_2024_quy_che_dao_tao#vb-d14-p1",
    "1835_2024_quy_che_dao_tao#vb-d6-p1"
   ],
-  "latency_ms": 298.1958449963713,
+  "latency_ms": 310.91603699314874,
   "max_dense": 0.5901137590408367
  },
  {
-  "id": "q050",
+  "id": "q043",
   "mode": "hybrid",
   "split": "test",
   "in_scope": false,
@@ -2246,11 +1931,11 @@
    "1835_2024_quy_che_dao_tao#vb-d4-p2",
    "1835_2024_quy_che_dao_tao#vb-d10-p5"
   ],
-  "latency_ms": 321.4568289986346,
+  "latency_ms": 309.3551390047651,
   "max_dense": 0.6275244799227142
  },
  {
-  "id": "q051",
+  "id": "q044",
   "mode": "dense",
   "split": "dev",
   "in_scope": false,
@@ -2261,11 +1946,11 @@
    "1314_2026_quy_che_ctsv#vb-d9-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m6-p1"
   ],
-  "latency_ms": 368.1389690027572,
+  "latency_ms": 370.7923740003025,
   "max_dense": 0.5122996248663152
  },
  {
-  "id": "q051",
+  "id": "q044",
   "mode": "bm25",
   "split": "dev",
   "in_scope": false,
@@ -2276,11 +1961,11 @@
    "1800_2026_van_hoa_hoc_duong#vb-d9",
    "1314_2026_quy_che_ctsv#vb-d19-p1"
   ],
-  "latency_ms": 360.87961100565735,
+  "latency_ms": 371.8405539984815,
   "max_dense": 0.48880732126192417
  },
  {
-  "id": "q051",
+  "id": "q044",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": false,
@@ -2291,11 +1976,11 @@
    "1089_2026_mien_giam_hoc_phi#vb-d6",
    "1314_2026_quy_che_ctsv#vb-d11"
   ],
-  "latency_ms": 360.04736900213175,
+  "latency_ms": 369.35628499486484,
   "max_dense": 0.5122996248663152
  },
  {
-  "id": "q052",
+  "id": "q045",
   "mode": "dense",
   "split": "test",
   "in_scope": false,
@@ -2306,11 +1991,11 @@
    "1835_2024_quy_che_dao_tao#vb-d19-p1",
    "1835_2024_quy_che_dao_tao#vb-d13-p3"
   ],
-  "latency_ms": 365.43738401087467,
+  "latency_ms": 364.5609189989045,
   "max_dense": 0.558558669176182
  },
  {
-  "id": "q052",
+  "id": "q045",
   "mode": "bm25",
   "split": "test",
   "in_scope": false,
@@ -2321,11 +2006,11 @@
    "1018_2026_hoc_bong#vb-d19",
    "1835_2024_quy_che_dao_tao#vb-d13-p3"
   ],
-  "latency_ms": 355.7277490035631,
+  "latency_ms": 359.9409610033035,
   "max_dense": 0.551045113677369
  },
  {
-  "id": "q052",
+  "id": "q045",
   "mode": "hybrid",
   "split": "test",
   "in_scope": false,
@@ -2336,11 +2021,11 @@
    "1835_2024_quy_che_dao_tao#vb-d4-p3",
    "1835_2024_quy_che_dao_tao#vb-d5-p2"
   ],
-  "latency_ms": 368.50318900542334,
+  "latency_ms": 492.2207060008077,
   "max_dense": 0.558558669176182
  },
  {
-  "id": "q053",
+  "id": "q046",
   "mode": "dense",
   "split": "dev",
   "in_scope": false,
@@ -2351,11 +2036,11 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
    "1314_2026_quy_che_ctsv#vb-d14"
   ],
-  "latency_ms": 333.97252499707974,
+  "latency_ms": 328.8253359933151,
   "max_dense": 0.5128042713170384
  },
  {
-  "id": "q053",
+  "id": "q046",
   "mode": "bm25",
   "split": "dev",
   "in_scope": false,
@@ -2366,11 +2051,11 @@
    "1835_2024_quy_che_dao_tao#vb-d8-p1",
    "1835_2024_quy_che_dao_tao#vb-d19-p2"
   ],
-  "latency_ms": 309.42675699770916,
+  "latency_ms": 317.1984960063128,
   "max_dense": 0.4556638111767618
  },
  {
-  "id": "q053",
+  "id": "q046",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": false,
@@ -2381,11 +2066,11 @@
    "1089_2026_mien_giam_hoc_phi#vb-d13",
    "1018_2026_hoc_bong#vb-d16"
   ],
-  "latency_ms": 325.6813259940827,
+  "latency_ms": 327.763656998286,
   "max_dense": 0.46527884797093333
  },
  {
-  "id": "q054",
+  "id": "q047",
   "mode": "dense",
   "split": "test",
   "in_scope": false,
@@ -2396,11 +2081,11 @@
    "1434_2026_tu_van_hoc_duong#vb-d8-p4",
    "1434_2026_tu_van_hoc_duong#vb-d2"
   ],
-  "latency_ms": 336.05461299885064,
+  "latency_ms": 307.4781140021514,
   "max_dense": 0.391757445544892
  },
  {
-  "id": "q054",
+  "id": "q047",
   "mode": "bm25",
   "split": "test",
   "in_scope": false,
@@ -2411,11 +2096,11 @@
    "1314_2026_quy_che_ctsv#vb-d4",
    "1800_2026_van_hoa_hoc_duong#vb-d14"
   ],
-  "latency_ms": 312.257192999823,
+  "latency_ms": 331.53555598983075,
   "max_dense": 0.32792687416076893
  },
  {
-  "id": "q054",
+  "id": "q047",
   "mode": "hybrid",
   "split": "test",
   "in_scope": false,
@@ -2426,11 +2111,11 @@
    "1835_2024_quy_che_dao_tao#vb-d24-p4",
    "1800_2026_van_hoa_hoc_duong#vb-d7"
   ],
-  "latency_ms": 349.9845229962375,
+  "latency_ms": 326.78169300197624,
   "max_dense": 0.391757445544892
  },
  {
-  "id": "q055",
+  "id": "q048",
   "mode": "dense",
   "split": "dev",
   "in_scope": false,
@@ -2441,11 +2126,11 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1"
   ],
-  "latency_ms": 321.84728801075835,
+  "latency_ms": 350.9654719964601,
   "max_dense": 0.5480177345254776
  },
  {
-  "id": "q055",
+  "id": "q048",
   "mode": "bm25",
   "split": "dev",
   "in_scope": false,
@@ -2456,11 +2141,11 @@
    "2022_2026_quy_trinh_ky_luat#vb-m3",
    "1835_2024_quy_che_dao_tao#vb-d30"
   ],
-  "latency_ms": 319.128401009948,
+  "latency_ms": 325.1273109926842,
   "max_dense": 0.5476423118754077
  },
  {
-  "id": "q055",
+  "id": "q048",
   "mode": "hybrid",
   "split": "dev",
   "in_scope": false,
@@ -2471,13 +2156,13 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p4",
    "331_2024_danh_gia_ren_luyen#vb-d12"
   ],
-  "latency_ms": 354.0391659917077,
+  "latency_ms": 311.2887679890264,
   "max_dense": 0.5480177345254776
  },
  {
-  "id": "q056",
+  "id": "q049",
   "mode": "dense",
-  "split": "test",
+  "split": "dev",
   "in_scope": false,
   "ranked": [
    "1800_2026_van_hoa_hoc_duong#vb-d7",
@@ -2486,13 +2171,13 @@
    "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
    "1800_2026_van_hoa_hoc_duong#vb-d1"
   ],
-  "latency_ms": 362.51865299709607,
+  "latency_ms": 319.6112330042524,
   "max_dense": 0.5636229515075684
  },
  {
-  "id": "q056",
+  "id": "q049",
   "mode": "bm25",
-  "split": "test",
+  "split": "dev",
   "in_scope": false,
   "ranked": [
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4",
@@ -2501,13 +2186,13 @@
    "1314_2026_quy_che_ctsv#vb-d1",
    "1800_2026_van_hoa_hoc_duong#vb-d1"
   ],
-  "latency_ms": 343.0657830031123,
+  "latency_ms": 356.123381992802,
   "max_dense": 0.4731133894256725
  },
  {
-  "id": "q056",
+  "id": "q049",
   "mode": "hybrid",
-  "split": "test",
+  "split": "dev",
   "in_scope": false,
   "ranked": [
    "1800_2026_van_hoa_hoc_duong#vb-d1",
@@ -2516,97 +2201,52 @@
    "1800_2026_van_hoa_hoc_duong#vb-d7",
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4"
   ],
-  "latency_ms": 379.12772099662106,
+  "latency_ms": 359.62944899802096,
   "max_dense": 0.5636229515075684
  },
  {
-  "id": "q057",
+  "id": "q050",
   "mode": "dense",
   "split": "dev",
   "in_scope": false,
   "ranked": [
-   "423_2026_trang_phuc#vb-d6",
-   "1800_2026_van_hoa_hoc_duong#vb-d14",
-   "423_2026_trang_phuc#pl-phuluc1-p2",
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#pl-phuluc1-p1"
-  ],
-  "latency_ms": 358.82627799583133,
-  "max_dense": 0.39801704305258445
- },
- {
-  "id": "q057",
-  "mode": "bm25",
-  "split": "dev",
-  "in_scope": false,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d15-p1",
-   "423_2026_trang_phuc#vb-d4",
-   "1835_2024_quy_che_dao_tao#vb-d3-p3",
-   "1835_2024_quy_che_dao_tao#vb-d7-p3",
-   "1835_2024_quy_che_dao_tao#vb-d12-p1"
-  ],
-  "latency_ms": 308.98610899748746,
-  "max_dense": 0.36740745999194946
- },
- {
-  "id": "q057",
-  "mode": "hybrid",
-  "split": "dev",
-  "in_scope": false,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d15-p1",
-   "1800_2026_van_hoa_hoc_duong#vb-d5",
-   "423_2026_trang_phuc#vb-d6",
-   "1835_2024_quy_che_dao_tao#vb-d7-p1",
-   "1800_2026_van_hoa_hoc_duong#vb-d14"
-  ],
-  "latency_ms": 337.2993099910673,
-  "max_dense": 0.39801704305258445
- },
- {
-  "id": "q058",
-  "mode": "dense",
-  "split": "test",
-  "in_scope": false,
-  "ranked": [
-   "1835_2024_quy_che_dao_tao#vb-d10-p5",
-   "423_2026_trang_phuc#vb-d7",
-   "1835_2024_quy_che_dao_tao#vb-d10-p6",
-   "1835_2024_quy_che_dao_tao#vb-d13-p1",
-   "1835_2024_quy_che_dao_tao#vb-d3-p3"
-  ],
-  "latency_ms": 360.8336239994969,
-  "max_dense": 0.3601904452130864
- },
- {
-  "id": "q058",
-  "mode": "bm25",
-  "split": "test",
-  "in_scope": false,
-  "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d14",
-   "1835_2024_quy_che_dao_tao#vb-d28",
-   "1314_2026_quy_che_ctsv#vb-d7",
+   "1018_2026_hoc_bong#vb-d6-p2",
    "1835_2024_quy_che_dao_tao#vb-d4-p2",
-   "1018_2026_hoc_bong#vb-d11"
+   "1018_2026_hoc_bong#vb-d6-p1",
+   "1835_2024_quy_che_dao_tao#vb-d4-p1",
+   "1089_2026_mien_giam_hoc_phi#vb-d7"
   ],
-  "latency_ms": 341.08404199650977,
-  "max_dense": 0.3247073695238064
+  "latency_ms": 337.81275000364985,
+  "max_dense": 0.5636371878061167
  },
  {
-  "id": "q058",
-  "mode": "hybrid",
-  "split": "test",
+  "id": "q050",
+  "mode": "bm25",
+  "split": "dev",
   "in_scope": false,
   "ranked": [
-   "1800_2026_van_hoa_hoc_duong#vb-d7",
-   "1835_2024_quy_che_dao_tao#vb-d25",
-   "1835_2024_quy_che_dao_tao#vb-d10-p5",
-   "1800_2026_van_hoa_hoc_duong#vb-d14",
-   "423_2026_trang_phuc#vb-d7"
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "2022_2026_quy_trinh_ky_luat#vb-m3",
+   "1800_2026_van_hoa_hoc_duong#vb-d5",
+   "1314_2026_quy_che_ctsv#vb-d18-p3",
+   "1314_2026_quy_che_ctsv#vb-d16-p1"
   ],
-  "latency_ms": 354.7926219907822,
-  "max_dense": 0.3601904452130864
+  "latency_ms": 319.5179780013859,
+  "max_dense": 0.4758218697468808
+ },
+ {
+  "id": "q050",
+  "mode": "hybrid",
+  "split": "dev",
+  "in_scope": false,
+  "ranked": [
+   "1314_2026_quy_che_ctsv#vb-d18-p3",
+   "1018_2026_hoc_bong#vb-d6-p2",
+   "331_2024_danh_gia_ren_luyen#vb-d10",
+   "1835_2024_quy_che_dao_tao#vb-d4-p2",
+   "2022_2026_quy_trinh_ky_luat#vb-m3"
+  ],
+  "latency_ms": 356.19403500459157,
+  "max_dense": 0.5636371878061167
  }
 ]

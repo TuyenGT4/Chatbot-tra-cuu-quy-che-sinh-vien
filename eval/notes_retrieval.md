@@ -1,9 +1,9 @@
-## Nhận xét (viết tay, 2026-12-10, trên nhãn nháp)
+## Nhận xét (viết tay, 2026-12-10, trên golden set v2 NHÁP, chưa duyệt)
 
-1. **Hybrid đạt tiêu chí GĐ2**: Recall@5 hybrid (0,90) cao hơn dense (0,85) và BM25 (0,80) trên toàn bộ câu trong phạm vi; Hit@5 0,96. Recall@1 hybrid thấp hơn dense một chút (0,58 so với 0,60): RRF đôi khi đẩy chunk khớp từ khóa lên hạng 1. GĐ3 vẫn đưa cả top-5 vào ngữ cảnh nên ảnh hưởng nhỏ; theo dõi lại sau khi nhãn được xác nhận.
-2. **Hai câu trượt (q046, q047, về phòng CTSV)**: hybrid trả về `1314_2026_quy_che_ctsv#vb-d34-*` ("Các đơn vị, cá nhân phụ trách công tác sinh viên") và các mục khác của văn bản 71. Có thể đây là đáp án hợp lệ thay thế. **Cần người dùng đối chiếu** rồi bổ sung vào `expected_chunk_ids` nếu đúng.
-3. **Ngưỡng dense_score chưa tách tốt câu ngoài phạm vi**: các câu "lương giảng viên" (0,63), "mật khẩu wifi" (0,56), "đội bóng đá" (0,56) vẫn có cosine cao vì gần chủ đề nhà trường. Câu trong phạm vi thấp nhất là 0,535, các câu còn lại ≥ 0,64.
-   - Ngưỡng 0,45 hiện tại chỉ chặn 2/5 câu ngoài phạm vi ở tập test. Ngưỡng 0,63 tách gần hoàn hảo khi chọn trên toàn bộ dữ liệu, nhưng đó là khớp quá mức (overfit) trên 10 câu và sẽ chặn nhầm câu trong phạm vi thấp nhất (0,535).
-   - Đề xuất GĐ3: nâng `SIMILARITY_THRESHOLD` lên khoảng 0,55–0,60 làm lớp chặn thứ nhất, và **bắt buộc** giữ lớp thứ hai là system prompt từ chối ("Tôi không tìm thấy thông tin này…") khi ngữ cảnh không chứa câu trả lời.
-   - Chỉ có 10 câu ngoài phạm vi (5/tập), nên ước lượng ngưỡng còn rất dao động; cần thêm câu ngoài phạm vi "gần chủ đề" khi duyệt golden set.
-4. **Độ trễ** khoảng 350 ms/câu, chủ yếu do nhúng câu hỏi bằng bge-m3 trên CPU; phần SQL và BM25 chỉ vài ms. Nếu cần nhanh hơn có thể cache embedding câu hỏi lặp lại (GĐ4).
+1. **Golden set v2** theo đặc tả người dùng: 50 câu = 41 trong phạm vi chia 4 nhóm (điều khoản lẻ 11, bảng/công thức 10, tình huống sinh viên 10, bẫy xung đột QĐ 331–543 là 10) + 9 ngoài phạm vi; dev 35 / test 15; phủ đủ 12 văn bản có chunk tìm kiếm mặc định. Số liệu bên trên chỉ là sơ bộ cho tới khi người dùng đặt `verified=true`.
+2. **Hybrid vẫn tốt nhất**: Recall@5 0,87 so với dense 0,78 và BM25 0,70; Hit@5 0,95. Bộ v2 khó hơn v1 (nhiều câu tình huống và bảng), nên số liệu thấp hơn bản 58 câu cũ (0,90).
+3. **Hai câu trượt top-5**:
+   - q010 (chức năng Phòng CTSV): chunk `71…#vb-cIIm1` ngắn và không chứa cụm "Phòng Công tác sinh viên" (tiêu đề văn bản chỉ ghi "phòng CTSV"); `1314…#vb-d34-p1` là đáp án hợp lệ cạnh tranh, đề xuất thêm vào nhãn. Đã thử mở rộng viết tắt trong tokenizer BM25: không cải thiện hybrid nên đã hoàn tác. Cách sửa gốc (ghi tên đầy đủ vào `doc_title` rồi chunk và embed lại) chờ người dùng quyết.
+   - q040 (QĐ 543 áp dụng từ học kỳ nào): đáp án nằm ở `543…#qd-d2`, chunk phần quyết định có `tim_kiem_mac_dinh=false`, nên truy xuất mặc định không thể tìm thấy. Đây là lỗ hổng có chủ đích của nhóm bẫy: thông tin hiệu lực đang nằm ở metadata `ap_dung` chứ không ở chunk tìm kiếm được; GĐ3 nên đưa `ap_dung`/`effective_date` vào ngữ cảnh khi trả lời.
+4. **Bẫy xung đột**: các chunk QĐ 331 bị QĐ 543 sửa đổi (`trap_chunk_ids`) bị loại sẵn nhờ lọc `tim_kiem_mac_dinh`, nên không xuất hiện trong top-5. Chưa có chỉ số riêng đếm "dính bẫy"; có thể thêm vào `run_eval` ở Bước 3.
+5. **Ngưỡng**: ngưỡng chọn trên dev là 0,57, chặn 2/3 câu ngoài phạm vi ở tập test (0,45 hiện tại chỉ chặn 1/3). Vẫn giữ đề xuất 0,55–0,60 cộng lớp từ chối trong system prompt; chỉ có 9 câu ngoài phạm vi nên ước lượng còn dao động.
