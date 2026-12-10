@@ -30,6 +30,17 @@ class Settings(BaseSettings):
         "minimal", alias="GEMINI_THINKING_LEVEL"
     )
 
+    # Gọi LLM (GĐ3): timeout mỗi request và model/provider dự phòng khi 429/503/timeout
+    llm_timeout_s: float = Field(20.0, gt=0, alias="LLM_TIMEOUT_S")
+    llm_fallback_provider: Literal["gemini", "openai_compat", "none"] = Field(
+        "gemini", alias="LLM_FALLBACK_PROVIDER"
+    )
+    gemini_fallback_model: str = Field("gemini-3.6-flash", alias="GEMINI_FALLBACK_MODEL")
+    # Endpoint chuẩn OpenAI (agentrouter.org); chỉ dùng khi LLM_FALLBACK_PROVIDER=openai_compat
+    agentrouter_api_key: str = Field("", alias="AGENTROUTER_API_KEY")
+    agentrouter_base_url: str = Field("https://agentrouter.org/v1", alias="AGENTROUTER_BASE_URL")
+    agentrouter_model: str = Field("gpt-6.2-sol", alias="AGENTROUTER_MODEL")
+
     # Embedding
     embedding_model: str = Field("BAAI/bge-m3", alias="EMBEDDING_MODEL")
     embedding_dim: int = Field(1024, alias="EMBEDDING_DIM")
@@ -37,7 +48,8 @@ class Settings(BaseSettings):
 
     # Ngưỡng truy xuất (fallback khi không đủ liên quan -> không gọi LLM) — RULES.md §4
     retrieval_top_k: int = Field(5, alias="RETRIEVAL_TOP_K")
-    similarity_threshold: float = Field(0.45, alias="SIMILARITY_THRESHOLD")
+    # Lớp chặn 1 (GĐ3): 0,50 < min 0,535 của câu trong phạm vi (docs/eval_retrieval.md); tinh chỉnh ở GĐ6.
+    similarity_threshold: float = Field(0.50, ge=0, le=1, alias="SIMILARITY_THRESHOLD")
 
     @property
     def dsn(self) -> str:

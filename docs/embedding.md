@@ -30,5 +30,5 @@ Lệnh idempotent: chạy lại sẽ upsert theo `chunk_id` (không nhân bản)
 ## Ghi chú thiết kế
 - Giữ nguyên tên trường metadata theo `chunks.jsonl` (RULES.md §2); trường `text` của chunk lưu ở cột `content` (vì `text` là từ khóa SQL).
 - Truy vấn mặc định phải lọc `tim_kiem_mac_dinh = TRUE` để bỏ mẫu biểu / văn bản không dành cho SV / điều khoản đã bị sửa đổi; đã có index hỗ trợ.
-- Ngưỡng liên quan (`SIMILARITY_THRESHOLD`, mặc định 0.45) dùng ở bước truy xuất: nếu không chunk nào đạt ngưỡng thì không gọi LLM (RULES.md §4).
+- Ngưỡng liên quan (`SIMILARITY_THRESHOLD`, mặc định 0.50 từ GĐ3) dùng ở bước truy xuất: nếu không chunk nào đạt ngưỡng thì không gọi LLM (RULES.md §4).
 - Chunk gắn `ocr_noisy_table = TRUE` vẫn được nạp nhưng bước sinh câu trả lời phải cảnh báo đối chiếu bản PDF gốc (RULES.md §3).
