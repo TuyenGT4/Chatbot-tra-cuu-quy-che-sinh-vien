@@ -41,7 +41,15 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [ ] Chạy lại 15 câu chỉ bằng `gemini-3.5-flash` khi hạn mức miễn phí reset (20 request/ngày/model; lần này 8 câu phải chạy bằng `gemini-3.5-flash-lite`)
 
 ## GĐ4 — API FastAPI
-- [ ] Endpoint chat SSE, lifespan dùng `rag.db.get_pool/close_pool`, `/health` dùng `healthcheck()`
+- [x] `db/schema.sql` thêm `documents` (nạp lại từ `chunks`, 13 văn bản, 12 còn áp dụng), `chat_sessions`, `chat_messages` (nguồn, cảnh báo, điểm, provider, độ trễ dạng JSONB), `admin_users`; toàn bộ `CREATE TABLE IF NOT EXISTS`, đã áp dụng 2 lần, `chunks` vẫn 531
+- [x] `generation/query_rewrite.py` + `prompts/query_rewrite.md`: chỉ chạy khi phiên đã có ≥ 1 lượt hỏi đáp (lượt đầu bỏ qua hoàn toàn, không tốn LLM); dùng tối đa `REWRITE_HISTORY_TURNS` (mặc định 3) lượt gần nhất; lỗi LLM hoặc đầu ra bất thường thì giữ nguyên câu gốc. Câu đã viết lại dùng cho `retrieve()` và Lớp 1; lịch sử lưu câu gốc của người dùng
+- [x] `src/rag/api/`: `main.py` (`create_app`, lifespan nạp pool + bge-m3 + chỉ mục BM25 một lần, đóng pool khi tắt), `chat.py` (`POST /api/chat`, SSE `meta → delta → sources → done`, hoặc `error`), `session.py` (`POST /api/sessions`, `GET /api/sessions/{id}`), `documents.py` (`GET /api/documents`), `health.py` (`GET /health`, 503 khi DB lỗi), `rate_limit.py` (slowapi: `RATE_LIMIT_CHAT` mặc định 10/phút, `RATE_LIMIT_DEFAULT` 60/phút, `/health` miễn), `services.py`, `repository.py`, `schemas.py`
+- [x] Endpoint và generator đồng bộ nên chạy trên threadpool (psycopg_pool đồng bộ không chặn event loop); nhúng bge-m3 tuần tự hóa bằng khóa
+- [x] Test: `tests/test_query_rewrite.py`, `tests/test_api.py` (TestClient + dịch vụ giả: health, sessions, documents, SSE trả lời có nguồn, Lớp 1, Lớp 2, lỗi LLM, lỗi nội bộ, viết lại câu hỏi, 404/422/429), `tests/test_api_db.py` (6 test trên PostgreSQL thật, marker `db`); toàn bộ 330/330 PASS, `rag.api` + `rag.generation` phủ 97%; đã review và sửa: không lưu/trả chi tiết lỗi nhà cung cấp LLM, lưu vết khi client ngắt kết nối, từ chối NUL ở đầu vào, lưu câu trả lời trước khi phát `sources`, câu viết lại không được thêm số mới
+- [x] Chạy thật `uvicorn rag.api.main:app`: khởi động ~27 s (nạp bge-m3 + BM25 336 chunk), `/health` ok, `/api/documents` 12 văn bản, câu ngoài phạm vi qua Lớp 1 trong ~0,35 s không gọi LLM và đã lưu vào DB
+- [ ] Chưa kiểm được trên API thật: nhánh trả lời có trích dẫn (hạn mức Gemini miễn phí hết, 429 ở cả hai model; luồng báo `error` hoạt động đúng) và fallback `openai_compat` (`.env` chưa có `AGENTROUTER_API_KEY`); cần chạy lại khi có hạn mức/khóa
+- [ ] Để GĐ6 (từ review, chưa làm): khóa nhúng bge-m3 chưa có timeout nên nhiều chat đồng thời có thể chiếm threadpool (cần giới hạn số chat đồng thời); chưa có dọn phiên cũ (TTL) và giới hạn số tin nhắn mỗi phiên; limiter theo IP cần `--proxy-headers` khi chạy sau reverse proxy
+- Lưu ý vận hành: bộ đếm rate limit nằm trong RAM của một tiến trình; nhiều worker cần Redis (GĐ6). Chạy: `PYTHONPATH=src uv run uvicorn rag.api.main:app --host 0.0.0.0 --port 8000`
 
 ## GĐ5 — Admin + UI
 - [ ] Quản trị văn bản, giao diện chat

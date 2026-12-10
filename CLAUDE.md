@@ -1,6 +1,6 @@
 @RULES.md
 
-## Trạng thái dự án (cập nhật 2026-12-10)
+## Trạng thái dự án (cập nhật 2026-12-11)
 Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viên EPU bằng tiếng Việt, backend FastAPI.
 
 Đã xong:
@@ -14,7 +14,9 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 - GĐ3 code xong: `prompts/system_prompt.md` + `src/rag/generation/` (prompt, threshold, llm_client, citation, pipeline) + CLI `rag.cli`. Từ chối 2 lớp: Lớp 1 `SIMILARITY_THRESHOLD=0.50` trên dense_score cao nhất (không gọi LLM), Lớp 2 câu từ chối trong prompt (`REFUSAL_MESSAGE` ở `prompt.py`). Fallback LLM khi 429/5xx/timeout: `GEMINI_FALLBACK_MODEL` (mặc định gemini-3.6-flash) hoặc `LLM_FALLBACK_PROVIDER=openai_compat` + `AGENTROUTER_*`. Chạy thử 15 câu: `docs/gd3_trial_results.md` (ngoài phạm vi từ chối 10/10, trong phạm vi 5/5 trích dẫn hợp lệ). Hạn mức Gemini miễn phí: 20 request/ngày/model.
 - Tiến độ chi tiết: `docs/tien-do-du-an.md`.
 
-Chưa làm (theo thứ tự): chạy lại thử GĐ3 bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ4 API FastAPI SSE (dùng `RAGPipeline.stream`); GĐ5 admin + UI; GĐ6 đánh giá + đóng gói (tune_threshold).
+- GĐ4 code xong: schema thêm `documents`/`chat_sessions`/`chat_messages`/`admin_users`; `src/rag/generation/query_rewrite.py` (chỉ từ lượt thứ 2 của phiên); `src/rag/api/` (main/lifespan, chat SSE `meta→delta→sources→done|error`, session, documents, health, rate_limit slowapi). pytest 330/330 PASS. Chạy thật: health/documents/Lớp 1 OK; nhánh trả lời và fallback `openai_compat` CHƯA kiểm trên API thật (Gemini hết hạn mức, `.env` chưa có AGENTROUTER_*).
+
+Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; kiểm fallback `openai_compat` khi có `AGENTROUTER_API_KEY`; (tùy chọn) duyệt golden_set_v2; GĐ5 admin + UI; GĐ6 đánh giá + đóng gói (tune_threshold).
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)
@@ -23,6 +25,7 @@ Lệnh chính:
 - `uv run pytest -q` (độ phủ: `--cov=rag.retrieval --cov=eval`)
 - `PYTHONPATH=src uv run python -m rag.retrieval.cli "câu hỏi"` (thử truy xuất)
 - `PYTHONPATH=src:. uv run python -m eval.run_eval` (đánh giá → docs/eval_retrieval.md)
+- `PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000` (API GĐ4: `/health`, `/api/sessions`, `/api/documents`, `POST /api/chat` SSE; khởi động ~30 s để nạp bge-m3)
 - `PYTHONPATH=src uv run python -m rag.cli ["câu hỏi"]` (hỏi đáp GĐ3; bỏ câu hỏi = tương tác; `--json`, `--no-stream`)
 - `PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids ...] [--merge] [--pause 25]` (chạy thử GĐ3 → docs/gd3_trial_results.md; tốn 1 request Gemini/câu qua Lớp 1)
 

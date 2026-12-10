@@ -51,6 +51,14 @@ class Settings(BaseSettings):
     # Lớp chặn 1 (GĐ3): 0,50 < min 0,535 của câu trong phạm vi (docs/eval_retrieval.md); tinh chỉnh ở GĐ6.
     similarity_threshold: float = Field(0.50, ge=0, le=1, alias="SIMILARITY_THRESHOLD")
 
+    # API (GĐ4)
+    chat_max_chars: int = Field(1000, ge=1, alias="CHAT_MAX_CHARS")
+    # Số lượt hỏi-đáp gần nhất đưa vào bước viết lại câu hỏi nhiều lượt
+    rewrite_history_turns: int = Field(3, ge=1, le=5, alias="REWRITE_HISTORY_TURNS")
+    # slowapi: "số/đơn vị", ví dụ "10/minute"; theo địa chỉ IP của client
+    rate_limit_chat: str = Field("10/minute", alias="RATE_LIMIT_CHAT")
+    rate_limit_default: str = Field("60/minute", alias="RATE_LIMIT_DEFAULT")
+
     @property
     def dsn(self) -> str:
         """Chuỗi kết nối psycopg (không lộ trong log)."""
