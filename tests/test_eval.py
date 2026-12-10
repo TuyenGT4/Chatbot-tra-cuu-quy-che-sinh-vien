@@ -24,6 +24,36 @@ def test_recall_hit_mrr_ndcg_basic():
     assert m.ndcg_at_k(ranked, [], 5) == 0.0
 
 
+def test_ndcg_exact_value():
+    # DCG = 1/log2(3) + 1/log2(5); IDCG = 1 + 1/log2(3)
+    import math
+    expected = (1 / math.log2(3) + 1 / math.log2(5)) / (1 + 1 / math.log2(3))
+    assert m.ndcg_at_k(["x", "a", "y", "b"], ["a", "b"], 5) == pytest.approx(expected)
+
+
+def test_ndcg_ideal_capped_by_k():
+    # 3 chunk đúng nhưng k=2: xếp đúng 2 vị trí đầu vẫn đạt 1.0
+    assert m.ndcg_at_k(["a", "b", "c"], ["a", "b", "c"], 2) == pytest.approx(1.0)
+
+
+def test_duplicates_in_ranking_are_counted_once():
+    assert m.ndcg_at_k(["a", "a", "x"], ["a"], 5) == pytest.approx(1.0)
+    assert m.recall_at_k(["a", "a"], ["a", "b"], 2) == 0.5
+    assert m.mrr_at_k(["x", "a", "a"], ["a"], 5) == 0.5
+
+
+def test_k_beyond_ranking_length_and_order_matters():
+    assert m.recall_at_k(["a"], ["a"], 10) == 1.0
+    assert m.mrr_at_k(["x", "y", "a"], ["a"], 2) == 0.0
+    assert m.ndcg_at_k(["a", "x"], ["a"], 5) > m.ndcg_at_k(["x", "a"], ["a"], 5)
+
+
+@pytest.mark.parametrize("fn", [m.recall_at_k, m.hit_at_k, m.mrr_at_k, m.ndcg_at_k])
+def test_k_must_be_positive(fn):
+    with pytest.raises(ValueError):
+        fn(["a"], ["a"], 0)
+
+
 def test_recall_requires_relevant():
     with pytest.raises(ValueError):
         m.recall_at_k(["a"], [], 5)

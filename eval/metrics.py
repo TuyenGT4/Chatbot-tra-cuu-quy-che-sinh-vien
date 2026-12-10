@@ -10,21 +10,28 @@ from dataclasses import dataclass
 from typing import Iterable, Sequence
 
 
+def _top_k(ranked: Sequence[str], k: int) -> list[str]:
+    """k phần tử đầu, bỏ chunk trùng (giữ lần xuất hiện đầu) để không tính điểm hai lần."""
+    if k <= 0:
+        raise ValueError("k phải là số nguyên dương")
+    return list(dict.fromkeys(ranked))[:k]
+
+
 def recall_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int) -> float:
     rel = set(relevant)
     if not rel:
         raise ValueError("Câu hỏi trong phạm vi phải có ít nhất 1 chunk đúng")
-    return len(set(ranked[:k]) & rel) / len(rel)
+    return len(set(_top_k(ranked, k)) & rel) / len(rel)
 
 
 def hit_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int) -> float:
     rel = set(relevant)
-    return 1.0 if any(c in rel for c in ranked[:k]) else 0.0
+    return 1.0 if any(c in rel for c in _top_k(ranked, k)) else 0.0
 
 
 def mrr_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int) -> float:
     rel = set(relevant)
-    for i, c in enumerate(ranked[:k], start=1):
+    for i, c in enumerate(_top_k(ranked, k), start=1):
         if c in rel:
             return 1.0 / i
     return 0.0
@@ -32,7 +39,7 @@ def mrr_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int) -> float:
 
 def ndcg_at_k(ranked: Sequence[str], relevant: Iterable[str], k: int) -> float:
     rel = set(relevant)
-    dcg = sum(1.0 / math.log2(i + 1) for i, c in enumerate(ranked[:k], start=1) if c in rel)
+    dcg = sum(1.0 / math.log2(i + 1) for i, c in enumerate(_top_k(ranked, k), start=1) if c in rel)
     ideal = sum(1.0 / math.log2(i + 1) for i in range(1, min(len(rel), k) + 1))
     return dcg / ideal if ideal else 0.0
 
