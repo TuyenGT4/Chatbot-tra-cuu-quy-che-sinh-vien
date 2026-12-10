@@ -99,12 +99,18 @@ def render_report(records, items, top_k: int, n_verified: int) -> str:
     all_out = [r["max_dense"] for r in hyb if not r["in_scope"]]
     all_choice = choose_threshold(all_in, all_out)
     n_in = sum(it["in_scope"] for it in items)
+    official = n_verified == len(items)
+    status = (
+        f"> **CHÍNH THỨC.** Golden set đã được người dùng đối chiếu văn bản gốc và duyệt {n_verified}/{len(items)} câu "
+        "(`verified=true`)."
+        if official else
+        f"> **SƠ BỘ — chưa phải kết quả chính thức.** Mới {n_verified}/{len(items)} câu được người dùng xác nhận "
+        "(`verified=true`); số liệu sẽ thay đổi sau khi đối chiếu văn bản gốc."
+    )
     lines = [
-        "# Đánh giá truy xuất GĐ2 (SƠ BỘ)",
+        f"# Đánh giá truy xuất GĐ2 ({'CHÍNH THỨC' if official else 'SƠ BỘ'})",
         "",
-        f"> **SƠ BỘ — chưa phải kết quả chính thức.** Golden set là bản NHÁP: {n_verified}/{len(items)} câu đã được "
-        "người dùng xác nhận (`verified=true`). Nhãn `expected_chunk_ids` là ứng viên do Claude gợi ý; số liệu "
-        "sẽ thay đổi sau khi đối chiếu văn bản gốc.",
+        status,
         "",
         f"- Thời điểm: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
         f"- Golden set: {len(items)} câu ({n_in} trong phạm vi, {len(items) - n_in} ngoài phạm vi), chia dev/test",

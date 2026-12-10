@@ -122,5 +122,7 @@ def test_run_summarize_and_render_report():
     assert summ["hybrid"]["recall@1"] == 0.5
     report = re_.render_report(records, ITEMS, 5, n_verified=0)
     assert "SƠ BỘ" in report and "0/4" in report
+    official = re_.render_report(records, ITEMS, 5, n_verified=4)
+    assert "CHÍNH THỨC" in official and "SƠ BỘ" not in official
     assert "| hybrid | 2 |" in report
     assert "(không có)" in report  # không câu nào trượt top-5
