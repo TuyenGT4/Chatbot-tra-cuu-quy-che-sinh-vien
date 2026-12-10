@@ -1,0 +1,41 @@
+# Tiến độ dự án — Chatbot RAG tra cứu quy chế sinh viên EPU
+
+Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowledge của project không truy cập được từ máy dev nên được dựng lại ở đây — cần đối chiếu/đồng bộ với bản knowledge.)
+
+## GĐ0 — Dataset
+- [x] OCR + làm sạch + chunk theo cấu trúc pháp lý → `dataset_processed/chunks.jsonl` **531 chunk** (trước đây 485), có trường `ap_dung`
+- [x] `scripts/verify_dataset.py` 6/6 PASS
+- [x] Bảng/công thức chép tay P2 tích hợp (`manual_tables/`)
+
+## GĐ1 — Hạ tầng DB
+- [x] `docker-compose.yml` (pgvector/pgvector:pg17, container `rag_postgres`; đã bỏ mount `db/init.sql` không tồn tại)
+- [x] `db/schema.sql` (bảng `chunks`, HNSW cosine, index `tim_kiem_mac_dinh`)
+- [x] `src/rag/config.py` (pydantic-settings, đọc `.env`)
+- [x] Nạp 531 chunk kèm vector bge-m3 1024 chiều (DB: 531 dòng, 336 dòng `tim_kiem_mac_dinh = true`)
+- [x] Pool kết nối `src/rag/db.py` (psycopg_pool + register_vector, `get_pool`/`close_pool`/`healthcheck`, dùng cho FastAPI lifespan) + `tests/test_db.py`
+- [x] `scripts/spike_gemini.py` (đo TTFT/tổng thời gian streaming) + `tests/test_spike_gemini.py`
+- [ ] Chạy spike Gemini, ghi `docs/spike_gemini_results.md`, chọn model chính — **chờ điền `GEMINI_API_KEY` vào `.env`**
+
+## GĐ2 — Truy xuất hybrid
+- [x] `src/rag/embedder.py` (bge-m3)
+- [x] `src/rag/ingest.py` (upsert theo `chunk_id`, idempotent)
+- [ ] `validity_filter` — lọc trước (pre-filter) `tim_kiem_mac_dinh = TRUE`
+- [ ] Dense search (pgvector cosine)
+- [ ] `bm25_search` — tokenizer giữ nguyên dấu `+` ở B+/C+/D+
+- [ ] `rrf` — hợp nhất kết quả, giữ kèm `dense_score` gốc cho `threshold.py` (GĐ3)
+- [ ] `eval/golden_set.json` — bộ câu hỏi ground truth (câu hỏi → chunk_id kỳ vọng) để đo `eval/metrics.py`
+- [ ] `eval/metrics.py` (Recall@k, MRR, …)
+
+## GĐ3 — Sinh câu trả lời + trích dẫn
+- [ ] `prompts/system_prompt.md` (ràng buộc RULES.md §3)
+- [ ] `threshold.py` — fallback không gọi LLM khi không chunk nào đạt ngưỡng (RULES.md §4)
+- [ ] Sinh câu trả lời Gemini + `sources`; cảnh báo chunk `ocr_noisy_table`
+
+## GĐ4 — API FastAPI
+- [ ] Endpoint chat SSE, lifespan dùng `rag.db.get_pool/close_pool`, `/health` dùng `healthcheck()`
+
+## GĐ5 — Admin + UI
+- [ ] Quản trị văn bản, giao diện chat
+
+## GĐ6 — Đánh giá + đóng gói
+- [ ] Chạy eval trên golden set, báo cáo, đóng gói
