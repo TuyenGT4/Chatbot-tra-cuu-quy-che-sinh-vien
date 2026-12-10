@@ -14,7 +14,6 @@ dependencies = [
     "pyjwt>=2.15.1",
     "pymupdf>=2.2",
     "pytesseract>=0.3.13",
-    "pytest>=9.2.0",
     "python-docx>=1.2.0",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
@@ -43,5 +42,6 @@ markers = [
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
 ]

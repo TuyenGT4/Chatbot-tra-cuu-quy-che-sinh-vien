@@ -23,7 +23,7 @@ Lần đầu sẽ tự tải model `bge-m3` từ HuggingFace (~2 GB). Cần `PYT
 ```bash
 PYTHONPATH=src uv run python -m rag.ingest --chunks dataset_processed/chunks.jsonl --apply-schema
 ```
-Lệnh idempotent: chạy lại sẽ upsert theo `chunk_id` (không nhân bản). In ra số chunk đã nạp (hiện tại 523).
+Lệnh idempotent: chạy lại sẽ upsert theo `chunk_id` (không nhân bản). In ra số chunk đã nạp (hiện tại 531, trong đó 336 chunk `tim_kiem_mac_dinh = true`).
 
 ## 5. Tạo index vector
 `db/schema.sql` đã tạo HNSW cosine. Nếu muốn build lại sau khi nạp đủ dữ liệu cho nhanh, chạy lại phần `CREATE INDEX ... hnsw`.
