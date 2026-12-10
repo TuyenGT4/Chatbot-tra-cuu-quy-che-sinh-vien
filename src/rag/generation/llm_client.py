@@ -1,4 +1,4 @@
-"""Client LLM có dự phòng: Gemini (chính) → Gemini model khác hoặc endpoint chuẩn OpenAI (agentrouter.org).
+"""Client LLM có dự phòng: Gemini (chính) → Gemini model khác hoặc endpoint chuẩn OpenAI (OpenRouter).
 
 - Hỗ trợ non-streaming (`generate`) và streaming từng mẩu text (`stream`, dùng cho SSE ở GĐ4).
 - Chuyển sang provider kế tiếp khi gặp lỗi tạm thời: HTTP 429/500/502/503/504 hoặc timeout.
@@ -315,15 +315,15 @@ def build_llm_client(settings) -> FallbackLLMClient:
             )
         )
     elif kind == "openai_compat":
-        if settings.agentrouter_api_key:
+        if settings.fallback_api_key:
             providers.append(
                 OpenAICompatProvider(
-                    settings.agentrouter_api_key,
-                    settings.agentrouter_base_url,
-                    settings.agentrouter_model,
+                    settings.fallback_api_key,
+                    settings.fallback_base_url,
+                    settings.fallback_model,
                     settings.llm_timeout_s,
                 )
             )
         else:
-            logger.warning("LLM_FALLBACK_PROVIDER=openai_compat nhưng thiếu AGENTROUTER_API_KEY: bỏ qua dự phòng")
+            logger.warning("LLM_FALLBACK_PROVIDER=openai_compat nhưng thiếu FALLBACK_API_KEY: bỏ qua dự phòng")
     return FallbackLLMClient(providers)

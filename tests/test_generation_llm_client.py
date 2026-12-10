@@ -277,7 +277,7 @@ def test_fallback_requires_provider():
 
 _ENV_KEYS = (
     "GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_FALLBACK_MODEL", "LLM_FALLBACK_PROVIDER",
-    "AGENTROUTER_API_KEY", "AGENTROUTER_MODEL", "AGENTROUTER_BASE_URL", "LLM_TIMEOUT_S",
+    "FALLBACK_API_KEY", "FALLBACK_MODEL", "FALLBACK_BASE_URL", "LLM_TIMEOUT_S",
 )
 
 
@@ -304,8 +304,8 @@ def test_build_skips_fallback_identical_to_primary(env):
 
 def test_build_openai_compat_fallback(env):
     env.setenv("LLM_FALLBACK_PROVIDER", "openai_compat")
-    env.setenv("AGENTROUTER_API_KEY", "test-key")
-    env.setenv("AGENTROUTER_MODEL", "mock-model")
+    env.setenv("FALLBACK_API_KEY", "test-key")
+    env.setenv("FALLBACK_MODEL", "mock-model")
     names = lc.build_llm_client(Settings(_env_file=None)).provider_names
     assert names == ("gemini:gemini-3.5-flash", "openai_compat:mock-model")
 
