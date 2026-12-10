@@ -69,7 +69,7 @@ def test_first_load_shows_title_examples_and_documents(fake_backend):
     at = run_app()
     assert not at.exception
     assert at.title[0].value == "Chatbot tra cứu quy chế sinh viên EPU"
-    assert len(at.button) >= 4  # nút "Cuộc trò chuyện mới" + 3 câu gợi ý
+    assert len(at.button) >= 4  # nút "Cuộc trò chuyện mới" + 4 câu gợi ý
     assert not at.chat_message
 
 
@@ -140,3 +140,26 @@ def test_examples_hidden_once_question_is_submitted(fake_backend):
     at.chat_input[0].set_value("[MOCK] câu hỏi").run()
     assert not any("gợi ý" in i.value for i in at.info)
     assert not [b for b in at.button if b.key and b.key.startswith("ex")]
+
+
+def test_sources_show_ap_dung_when_present(fake_backend):
+    fake_backend()
+    at = run_app()
+    at.chat_input[0].set_value("[MOCK] câu hỏi").run()
+    captions = " ".join(c.value for c in at.caption)
+    assert "Áp dụng:" in captions
+
+
+def test_recent_sessions_listed_and_reopenable(fake_backend):
+    fake_backend()
+    at = run_app()
+    at.chat_input[0].set_value("[MOCK] câu hỏi A").run()
+    next(b for b in at.button if b.label == "Cuộc trò chuyện mới").click().run()
+    at.chat_input[0].set_value("[MOCK] câu hỏi B").run()
+    recent = [b for b in at.button if b.key and b.key.startswith("rc_")]
+    assert len(recent) == 2
+    older = next(b for b in recent if "câu hỏi A" in b.label)
+    older.click().run()
+    assert not at.exception
+    assert "câu hỏi A" in at.chat_message[0].markdown[0].value
+    assert GOOD_ANSWER in at.chat_message[1].markdown[0].value
