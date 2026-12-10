@@ -29,11 +29,16 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [ ] (Tùy chọn) Bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề để chốt ngưỡng chắc hơn
 - [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (**CHÍNH THỨC** trên v1: Recall@5 hybrid 0,944 > dense 0,878 > BM25 0,817; Hit@5 hybrid 1,000; MRR@5 0,922; nDCG@5 0,898)
 
-## GĐ3 — Sinh câu trả lời + trích dẫn
-- [ ] `prompts/system_prompt.md` (ràng buộc RULES.md §3)
-- [ ] `threshold.py` — fallback không gọi LLM khi không chunk nào đạt ngưỡng (RULES.md §4); dùng `dense_score` (luôn có, đã tính bù). Ngưỡng sơ bộ 0,55–0,60 (0,45 hiện tại quá thấp), giữ lớp từ chối thứ hai trong prompt
-- [ ] Sinh câu trả lời Gemini + `sources`; cảnh báo chunk `ocr_noisy_table`
-- [ ] `generation/llm_client.py` — chọn provider qua `.env` (`LLM_PROVIDER=gemini|openai_compat`, `LLM_BASE_URL`, `LLM_MODEL`); dự phòng agentrouter.org (chuẩn OpenAI; nhóm default của tài khoản chỉ có `gpt-6.2-sol`, `gpt-6.2-astra`) khi Gemini bị 429/503
+## GĐ3 — Sinh câu trả lời + trích dẫn ✅ (code xong 2026-12-10; còn chạy lại trọn bằng gemini-3.5-flash khi hạn mức reset)
+- [x] `prompts/system_prompt.md` (ràng buộc RULES.md §3; placeholder `{{REFUSAL_MESSAGE}}`) + `src/rag/generation/prompt.py` (đóng gói top-k kèm citation, doc_title, so_hieu, ap_dung, hiệu lực, trang, cờ nhiễu OCR)
+- [x] `generation/threshold.py` — Lớp chặn 1: `dense_score` cao nhất < `SIMILARITY_THRESHOLD` (mặc định **0,50**, < min 0,535 của câu trong phạm vi) thì không gọi LLM (RULES.md §4); Lớp 2 là câu từ chối thống nhất trong system prompt
+- [x] `generation/llm_client.py` — Gemini `gemini-3.5-flash` + thinking `minimal`, streaming và non-streaming, timeout `LLM_TIMEOUT_S=20`, SDK không tự retry; fallback khi 429/500/502/503/504/timeout sang `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.6-flash`) hoặc endpoint chuẩn OpenAI (`LLM_FALLBACK_PROVIDER=openai_compat`, `AGENTROUTER_API_KEY/BASE_URL/MODEL`; chưa có khóa trong `.env`, mới test bằng mock)
+- [x] `generation/citation.py` — tách `[..]`, khớp số hiệu + Điều/mục + giao Khoản với chunk trong ngữ cảnh; trả `sources` (chunk_id, citation, page, ap_dung, trích đoạn, toàn văn) và cờ trích dẫn ngoài ngữ cảnh; `is_refusal` nhận diện Lớp 2
+- [x] `generation/pipeline.py` (`RAGPipeline.answer` / `.stream` sự kiện meta→delta→done cho SSE GĐ4) + cảnh báo `ocr_noisy_table`
+- [x] CLI `PYTHONPATH=src uv run python -m rag.cli` (tương tác hoặc 1 câu; `--json`, `--no-stream`, `--threshold`)
+- [x] Unit test `tests/test_generation_*.py` (129 test; GĐ3 phủ ~97%; câu trả lời không có trích dẫn hợp lệ trả trạng thái `unverified`); toàn bộ 276/276 PASS
+- [x] Chạy thử thật `eval/run_generation_trial.py` → `docs/gd3_trial_results.md`: ngoài phạm vi từ chối **10/10** (Lớp 1: 4, Lớp 2: 6), trong phạm vi **5/5** trả lời có trích dẫn hợp lệ (6/6) và đúng chunk kỳ vọng, số liệu khớp nguồn
+- [ ] Chạy lại 15 câu chỉ bằng `gemini-3.5-flash` khi hạn mức miễn phí reset (20 request/ngày/model; lần này 8 câu phải chạy bằng `gemini-3.5-flash-lite`)
 
 ## GĐ4 — API FastAPI
 - [ ] Endpoint chat SSE, lifespan dùng `rag.db.get_pool/close_pool`, `/health` dùng `healthcheck()`
