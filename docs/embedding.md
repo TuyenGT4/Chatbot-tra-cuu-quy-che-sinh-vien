@@ -5,12 +5,11 @@ Pipeline: `dataset_processed/chunks.jsonl` → sinh vector `bge-m3` (1024 chiề
 ## 1. Chuẩn bị `.env`
 Điền giá trị thật vào `.env` (đã có sẵn khóa mẫu): `POSTGRES_*`, `GEMINI_API_KEY`. Không commit `.env`.
 
-## 2. Chạy PostgreSQL có pgvector (Docker)
+## 2. Chạy PostgreSQL có pgvector (Docker Compose)
 ```bash
-docker run -d --name rag-pg -p 5432:5432 \
-  -e POSTGRES_USER="$POSTGRES_USER" -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
-  -e POSTGRES_DB="$POSTGRES_DB" pgvector/pgvector:pg17
+docker compose up -d
 ```
+`docker-compose.yml` dùng image `pgvector/pgvector:pg17`, container `rag_postgres`, đọc `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` từ `.env`, dữ liệu lưu ở volume `pgdata`. Kiểm tra: `docker compose ps` phải báo `healthy`.
 
 ## 3. Tạo schema
 ```bash
