@@ -36,10 +36,10 @@ class Settings(BaseSettings):
         "gemini", alias="LLM_FALLBACK_PROVIDER"
     )
     gemini_fallback_model: str = Field("gemini-3.6-flash", alias="GEMINI_FALLBACK_MODEL")
-    # Endpoint chuẩn OpenAI (agentrouter.org); chỉ dùng khi LLM_FALLBACK_PROVIDER=openai_compat
-    agentrouter_api_key: str = Field("", alias="AGENTROUTER_API_KEY")
-    agentrouter_base_url: str = Field("https://agentrouter.org/v1", alias="AGENTROUTER_BASE_URL")
-    agentrouter_model: str = Field("gpt-6.2-sol", alias="AGENTROUTER_MODEL")
+    # Endpoint chuẩn OpenAI (OpenRouter); chỉ dùng khi LLM_FALLBACK_PROVIDER=openai_compat
+    fallback_api_key: str = Field("", alias="FALLBACK_API_KEY")
+    fallback_base_url: str = Field("https://openrouter.ai/api/v1", alias="FALLBACK_BASE_URL")
+    fallback_model: str = Field("openrouter/free", alias="FALLBACK_MODEL")
 
     # Embedding
     embedding_model: str = Field("BAAI/bge-m3", alias="EMBEDDING_MODEL")
