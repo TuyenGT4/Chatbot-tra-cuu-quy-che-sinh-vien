@@ -1,4 +1,4 @@
-"""Kiểm tra cấu trúc eval/golden_set.json theo đặc tả người dùng (không kiểm nội dung quy chế)."""
+"""Kiểm tra cấu trúc eval/golden_set_v2.json (bản 50 câu theo đặc tả Bước 2, chờ duyệt) — không kiểm nội dung quy chế."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -11,7 +11,7 @@ GROUPS = {"dieu_khoan_le", "bang_cong_thuc", "tinh_huong", "xung_dot_331_543"}
 
 @pytest.fixture(scope="module")
 def items():
-    return json.loads((ROOT / "eval/golden_set.json").read_text(encoding="utf-8"))["items"]
+    return json.loads((ROOT / "eval/golden_set_v2.json").read_text(encoding="utf-8"))["items"]
 
 
 @pytest.fixture(scope="module")

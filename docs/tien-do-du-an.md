@@ -16,16 +16,17 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] `scripts/spike_gemini.py` (đo TTFT/tổng thời gian streaming) + `tests/test_spike_gemini.py`
 - [x] Chạy spike Gemini (`docs/spike_gemini_results.md`) và **chốt model: `gemini-3.5-flash` + `thinking_level=minimal`** (TTFT trung vị 0,87 s, tổng 3,34 s); `GEMINI_MODEL`/`GEMINI_THINKING_LEVEL` trong `config.py`, `.env.example`
 
-## GĐ2 — Truy xuất hybrid ✅ (code xong 2026-12-10; chờ duyệt golden set)
+## GĐ2 — Truy xuất hybrid ✅ (xong 2026-12-10, số đo chính thức trên golden set đã duyệt)
 - [x] `src/rag/embedder.py` (bge-m3)
 - [x] `src/rag/ingest.py` (upsert theo `chunk_id`, idempotent)
 - [x] `src/rag/retrieval/validity_filter.py` — pre-filter `tim_kiem_mac_dinh = TRUE`; doc_id/chu_de/ap_dung tùy chọn (mặc định không lọc)
 - [x] `vector_search.py` — cosine, quét chính xác trên tập đã lọc (CTE MATERIALIZED), luôn đủ top-20
 - [x] `tokenizer.py` + `bm25_search.py` — underthesea, giữ B+/C+/D+ và số hiệu QĐ; chỉ mục trong bộ nhớ, dựng lại được
 - [x] `rrf.py` + `retriever.py` — RRF k=60, giữ dense_score gốc, tính bù cosine thật cho chunk chỉ lên từ BM25; metadata luôn có ap_dung; CLI `python -m rag.retrieval.cli`
-- [x] `eval/golden_set.json` v2 — NHÁP 50 câu theo đặc tả người dùng: 41 trong phạm vi (4 nhóm: điều khoản lẻ 11, bảng/công thức 10, tình huống 10, bẫy xung đột 331–543 là 10; phủ 12 văn bản) + 9 ngoài phạm vi; dev 35/test 15; có `expected_citations`, `trap_chunk_ids`; `verified=false`. Phiếu duyệt: `docs/golden_set_review.md` (`eval/build_review_sheet.py`)
+- [x] `eval/golden_set.json` (v1) — 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), **người dùng đã duyệt 58/58**, chỉnh nhãn 12 câu; phiếu `docs/golden_set_review.md`
+- [ ] `eval/golden_set_v2.json` — 50 câu theo đặc tả Bước 2 (4 nhóm, `expected_citations`, bẫy 331–543), `verified=false`, **chờ duyệt riêng**; phiếu `docs/golden_set_v2_review.md`
 - [ ] **Người dùng đối chiếu văn bản gốc, đặt `verified=true`, bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề**
-- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (SƠ BỘ trên v2: hybrid Recall@5 0,87 > dense 0,78 > BM25 0,70; metrics có test độ phủ 100%)
+- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (**CHÍNH THỨC** trên v1: Recall@5 hybrid 0,944 > dense 0,878 > BM25 0,817; Hit@5 hybrid 1,000; MRR@5 0,922; nDCG@5 0,898)
 
 ## GĐ3 — Sinh câu trả lời + trích dẫn
 - [ ] `prompts/system_prompt.md` (ràng buộc RULES.md §3)
