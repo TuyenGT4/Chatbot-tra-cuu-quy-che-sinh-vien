@@ -1,7 +1,8 @@
 """Tạo phiếu duyệt golden set: mỗi câu hỏi kèm nội dung chunk đang gắn nhãn và top-5 hybrid.
 
 Người dùng đọc phiếu, đối chiếu PDF gốc, rồi báo câu nào đúng / cần sửa nhãn.
-Không gọi DB: đọc kết quả hybrid đã lưu ở eval/results_retrieval.json (chạy run_eval trước).
+Không gọi DB: đọc kết quả hybrid đã lưu ở eval/results_retrieval.json (chạy run_eval trước;
+câu chưa có trong file kết quả sẽ hiện top-5 rỗng).
 
 Chạy: PYTHONPATH=src:. uv run python -m eval.build_review_sheet
 """
@@ -30,7 +31,10 @@ def _chunk_line(chunk_id: str, chunks: Mapping[str, Mapping[str, Any]]) -> str:
 
 def _item_block(item: Mapping[str, Any], chunks: Mapping[str, Mapping[str, Any]], hybrid: Hybrid) -> list[str]:
     state = "✔ đã duyệt" if item.get("verified") else "chưa duyệt"
-    lines = [f"### {item['id']} · {item['split']} · {item['type']} · {state}", "", f"**Hỏi:** {item['question']}", ""]
+    group = item.get("nhom", item.get("type", "?"))
+    lines = [f"### {item['id']} · {item['split']} · {group} · {state}", "", f"**Hỏi:** {item['question']}", ""]
+    if item.get("ghi_chu"):
+        lines += [f"*Ghi chú:* {item['ghi_chu']}", ""]
     ranked, max_dense = hybrid.get(item["id"], ([], 0.0))
     if item["in_scope"]:
         lines.append("**Nhãn hiện tại (`expected_chunk_ids`):**")
@@ -38,6 +42,10 @@ def _item_block(item: Mapping[str, Any], chunks: Mapping[str, Mapping[str, Any]]
             lines.append(f"- {_chunk_line(cid, chunks)}")
             if cid in chunks:
                 lines.append(f"  > {snippet(chunks[cid]['text'])}")
+        if item.get("expected_citations"):
+            lines.append(f"Trích dẫn mong đợi: {', '.join(item['expected_citations'])}")
+        if item.get("trap_chunk_ids"):
+            lines.append(f"Bẫy: {len(item['trap_chunk_ids'])} chunk QĐ 331 đã bị sửa đổi không được xuất hiện")
         lines += ["", "**Hybrid top-5** (✅ = đang nằm trong nhãn):"]
         expected = set(item["expected_chunk_ids"])
         for rank, cid in enumerate(ranked, 1):

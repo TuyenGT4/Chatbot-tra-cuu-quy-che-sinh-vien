@@ -23,9 +23,9 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] `vector_search.py` — cosine, quét chính xác trên tập đã lọc (CTE MATERIALIZED), luôn đủ top-20
 - [x] `tokenizer.py` + `bm25_search.py` — underthesea, giữ B+/C+/D+ và số hiệu QĐ; chỉ mục trong bộ nhớ, dựng lại được
 - [x] `rrf.py` + `retriever.py` — RRF k=60, giữ dense_score gốc, tính bù cosine thật cho chunk chỉ lên từ BM25; metadata luôn có ap_dung; CLI `python -m rag.retrieval.cli`
-- [x] `eval/golden_set.json` — NHÁP 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), `verified=false`
+- [x] `eval/golden_set.json` v2 — NHÁP 50 câu theo đặc tả người dùng: 41 trong phạm vi (4 nhóm: điều khoản lẻ 11, bảng/công thức 10, tình huống 10, bẫy xung đột 331–543 là 10; phủ 12 văn bản) + 9 ngoài phạm vi; dev 35/test 15; có `expected_citations`, `trap_chunk_ids`; `verified=false`. Phiếu duyệt: `docs/golden_set_review.md` (`eval/build_review_sheet.py`)
 - [ ] **Người dùng đối chiếu văn bản gốc, đặt `verified=true`, bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề**
-- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (SƠ BỘ: hybrid Recall@5 0,90 > dense 0,85 > BM25 0,80)
+- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (SƠ BỘ trên v2: hybrid Recall@5 0,87 > dense 0,78 > BM25 0,70; metrics có test độ phủ 100%)
 
 ## GĐ3 — Sinh câu trả lời + trích dẫn
 - [ ] `prompts/system_prompt.md` (ràng buộc RULES.md §3)

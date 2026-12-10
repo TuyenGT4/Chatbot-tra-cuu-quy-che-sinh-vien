@@ -6,7 +6,8 @@ CHUNKS = {
     "mock#b": {"citation": "[MOCK_DOC_01 - Điều 2]", "text": "[MOCK_DOC_01] Điều 2: Nội dung giả lập B"},
 }
 ITEMS = [
-    {"id": "q001", "question": "Câu hỏi giả lập?", "expected_chunk_ids": ["mock#a"], "type": "khai_niem",
+    {"id": "q001", "question": "Câu hỏi giả lập?", "expected_chunk_ids": ["mock#a"], "nhom": "dieu_khoan_le",
+     "expected_citations": ["[MOCK_DOC_01 - Điều 1]"], "ghi_chu": "ghi chú giả lập",
      "in_scope": True, "split": "dev", "verified": False},
     {"id": "q002", "question": "Câu ngoài phạm vi?", "expected_chunk_ids": [], "type": "ngoai_pham_vi",
      "in_scope": False, "split": "test", "verified": True},
@@ -37,3 +38,10 @@ def test_sheet_flags_unknown_chunk_id():
     items = [{**ITEMS[0], "expected_chunk_ids": ["mock#zzz"]}]
     md = build_sheet(items, CHUNKS, HYBRID)
     assert "KHÔNG TỒN TẠI" in md
+
+
+def test_sheet_shows_group_citations_and_note():
+    md = build_sheet(ITEMS, CHUNKS, HYBRID)
+    assert "### q001 · dev · dieu_khoan_le" in md
+    assert "Trích dẫn mong đợi: [MOCK_DOC_01 - Điều 1]" in md
+    assert "*Ghi chú:* ghi chú giả lập" in md
