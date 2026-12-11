@@ -1,12 +1,12 @@
-# Phiếu duyệt golden set v2 (50 câu, chờ duyệt — eval/golden_set_v2.json)
+# Phiếu duyệt golden set v2 (50 câu, đã duyệt 50/50 — eval/golden_set_v2.json)
 
-Đã duyệt: 0/50. Nhãn là ỨNG VIÊN do Claude gợi ý; hãy đối chiếu PDF gốc.
+Đã duyệt: 50/50. Nhãn là ỨNG VIÊN do Claude gợi ý; hãy đối chiếu PDF gốc.
 
 Cách duyệt: với mỗi câu, xem các chunk nhãn có thật sự chứa câu trả lời không, và các chunk ⬜ trong
 top-5 có chunk nào cũng trả lời được không (nếu có thì thêm vào nhãn). Chỉ cần báo lại theo dạng:
 `q001 đúng`, `q046 thêm <chunk_id>`, `q020 bỏ <chunk_id>`, `q030 bỏ câu`. Câu không nhắc tới = đúng.
 
-### q001 · dev · dieu_khoan_le · chưa duyệt
+### q001 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Thời gian tối đa để hoàn thành khóa học đại học chính quy là bao lâu?
 
@@ -28,7 +28,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 3, Khoản 5]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q002 · test · dieu_khoan_le · chưa duyệt
+### q002 · test · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Muốn phúc khảo điểm thi kết thúc học phần thì làm thế nào?
 
@@ -50,7 +50,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 21]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q003 · dev · dieu_khoan_le · chưa duyệt
+### q003 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Có những hình thức kỷ luật sinh viên nào?
 
@@ -72,7 +72,7 @@ Trích dẫn mong đợi: [1314/QĐ-ĐHĐL - Điều 27]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q004 · dev · dieu_khoan_le · chưa duyệt
+### q004 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Thời hiệu xử lý kỷ luật và hiệu lực của quyết định kỷ luật sinh viên là bao lâu?
 
@@ -95,7 +95,7 @@ Trích dẫn mong đợi: [1314/QĐ-ĐHĐL - Điều 31, Khoản 1-3], [1314/QĐ
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q005 · test · dieu_khoan_le · chưa duyệt
+### q005 · test · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Học bổng du học dành cho sinh viên nào và mức hưởng ra sao?
 
@@ -117,7 +117,7 @@ Trích dẫn mong đợi: [1018/QĐ-ĐHĐL - Điều 13]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q006 · dev · dieu_khoan_le · chưa duyệt
+### q006 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Tiêu chuẩn để làm cố vấn học tập là gì?
 
@@ -139,7 +139,7 @@ Trích dẫn mong đợi: [1628/QĐ-ĐHĐL - Điều 5]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q007 · dev · dieu_khoan_le · chưa duyệt
+### q007 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Thẻ sinh viên điện tử trên App OneUni được dùng như thế nào?
 
@@ -161,7 +161,7 @@ Trích dẫn mong đợi: [1800/QĐ-ĐHĐL - Điều 7]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q008 · dev · dieu_khoan_le · chưa duyệt
+### q008 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Công tác tư vấn học đường gồm những nội dung gì?
 
@@ -184,7 +184,7 @@ Trích dẫn mong đợi: [1434/QĐ-ĐHĐL - Điều 5, Khoản 1-4], [1434/QĐ-
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q009 · test · dieu_khoan_le · chưa duyệt
+### q009 · test · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Lễ phục tốt nghiệp được quy định như thế nào?
 
@@ -207,20 +207,19 @@ Trích dẫn mong đợi: [423/QĐ-ĐHĐL - Điều 7], [423/QĐ-ĐHĐL - Phụ 
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q010 · dev · dieu_khoan_le · chưa duyệt
+### q010 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Phòng Công tác sinh viên có chức năng gì?
-
-*Ghi chú:* Hybrid xếp 1314#vb-d34-p1 (Điều 34 Khoản 1) hạng 1; Claude đề xuất thêm chunk này vào nhãn, chờ người dùng xác nhận.
 
 **Nhãn hiện tại (`expected_chunk_ids`):**
 - `71_2024_chuc_nang_phong_ctsv#vb-cIIm1` [71/NQ-HĐT - Chương II, Mục 1]
   > [71/NQ-HĐT - Quy định chức năng, nhiệm vụ, cơ cấu tổ chức phòng CTSV] Chương II - CHỨC NĂNG, NHIỆM VỤ, CƠ CẤU TỔ CHỨC | Chương II, Mục 1. Chức năng Tham mưu, giúp việc cho Hiệu trưởng, Hội đồng trường trong công tác quản lý, tổ chức thực hiện các nhiệm vụ: - Giáo dục chính trỊ, tư tưởng cho sinh viên; - Quản lý sinh viên; - Thực hiện các chế độ chính sách cho sinh viên.
-Trích dẫn mong đợi: [71/NQ-HĐT - Chương II, Mục 1]
+- `1314_2026_quy_che_ctsv#vb-d34-p1` [1314/QĐ-ĐHĐL - Điều 34, Khoản 1-2]
+  > [1314/QĐ-ĐHĐL - Quy chế công tác sinh viên] Chương V - TRÁCH NHIỆM CỦA TỔ CHỨC, CÁ NHÂN TRONG CÔNG TÁC SINH VIÊN | Điều 34. Các đơn vị, cá nhân phụ trách công tác sinh viên | Khoản 1-2 1. Phòng Công tác Sinh viên a) Là đơn vị phụ trách công tác sinh viên, tham mưu cho Hiệu trưởng trong chỉ đạo công tác sinh viên Nhà trường. b) Tổ chức triển khai các hoạt động công tác sinh viên theo chức năng, nhiệm vụ của đơn vị được giao. c) Thường trực các Hội…
+Trích dẫn mong đợi: [71/NQ-HĐT - Chương II, Mục 1], [1314/QĐ-ĐHĐL - Điều 34, Khoản 1-2]
 
 **Hybrid top-5** (✅ = đang nằm trong nhãn):
-1. ⬜ `1314_2026_quy_che_ctsv#vb-d34-p1` [1314/QĐ-ĐHĐL - Điều 34, Khoản 1-2]
-   > [1314/QĐ-ĐHĐL - Quy chế công tác sinh viên] Chương V - TRÁCH NHIỆM CỦA TỔ CHỨC, CÁ NHÂN TRONG CÔNG TÁC SINH VIÊN | Điều 34. Các đơn vị, cá nhân phụ trách công tác sinh viên | Khoản 1-2 1. Phòng Công tác Sinh viên a) Là đơn vị phụ trách công tác sinh …
+1. ✅ `1314_2026_quy_che_ctsv#vb-d34-p1` [1314/QĐ-ĐHĐL - Điều 34, Khoản 1-2]
 2. ⬜ `71_2024_chuc_nang_phong_ctsv#vb-cIm4` [71/NQ-HĐT - Chương I, Mục 4]
    > [71/NQ-HĐT - Quy định chức năng, nhiệm vụ, cơ cấu tổ chức phòng CTSV] Chương I - QUY ĐỊNH CHUNG | Chương I, Mục 4. Mối quan hệ công tác - Phòng Công tác sinh viên là đơn vị quản lý cấp 2 của Trường Đại học Điện lực, chịu sự chỉ đạo trực tiếp của Hiệu…
 3. ⬜ `71_2024_chuc_nang_phong_ctsv#vb-cIm2` [71/NQ-HĐT - Chương I, Mục 2]
@@ -232,7 +231,7 @@ Trích dẫn mong đợi: [71/NQ-HĐT - Chương II, Mục 1]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q011 · dev · dieu_khoan_le · chưa duyệt
+### q011 · dev · dieu_khoan_le · ✔ đã duyệt
 
 **Hỏi:** Kết quả rèn luyện được sử dụng vào những việc gì?
 
@@ -254,19 +253,18 @@ Trích dẫn mong đợi: [331/QĐ-ĐHĐL - Điều 10]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q012 · dev · bang_cong_thuc · chưa duyệt
+### q012 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Điểm chữ B+ quy đổi sang thang điểm 4 là bao nhiêu?
 
 **Nhãn hiện tại (`expected_chunk_ids`):**
 - `1835_2024_quy_che_dao_tao#vb-d20-p2` [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
   > [1835/QĐ-ĐHĐL - Quy chế đào tạo trình độ đại học] Chương III - ĐÁNH GIÁ KẾT QUẢ HỌC TẬP | Điều 20. Đánh giá kết quả học tập học phần | Khoản 2-5 2. Đối với các học phần thực hành: Sinh viên phải tham dự đầy đủ các bài thực hành. Điểm trung bình cộng của điểm các bài thực hành trong học phần được làm tròn đến một chữ số thập phân là điểm của học phần thực hành. Số lượng các bài thực hành phải được quy định trong đề cương chi tiết học phần được Hiệ…
-- `1835_2024_quy_che_dao_tao#vb-d20-p3` [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
-  > [1835/QĐ-ĐHĐL - Quy chế đào tạo trình độ đại học] Chương III - ĐÁNH GIÁ KẾT QUẢ HỌC TẬP | Điều 20. Đánh giá kết quả học tập học phần | Khoản 2-5 | Loại | Xếp loại | Thang điểm 10 | Thang điểm chữ | Thang điểm 4 | |---|---|---|---|---| | Không đạt | Kém | Dưới 4 | F | 0 | b) Loại đạt không phân mức, áp dụng cho các học phần chỉ yêu cầu đạt, không tính vào điểm trung bình học tập: P: từ 5,0 trở lên, F: dưới 5,0.
 Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
 
 **Hybrid top-5** (✅ = đang nằm trong nhãn):
-1. ✅ `1835_2024_quy_che_dao_tao#vb-d20-p3` [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
+1. ⬜ `1835_2024_quy_che_dao_tao#vb-d20-p3` [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
+   > [1835/QĐ-ĐHĐL - Quy chế đào tạo trình độ đại học] Chương III - ĐÁNH GIÁ KẾT QUẢ HỌC TẬP | Điều 20. Đánh giá kết quả học tập học phần | Khoản 2-5 | Loại | Xếp loại | Thang điểm 10 | Thang điểm chữ | Thang điểm 4 | |---|---|---|---|---| | Không đạt | K…
 2. ✅ `1835_2024_quy_che_dao_tao#vb-d20-p2` [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
 3. ⬜ `1835_2024_quy_che_dao_tao#vb-d20-p6` [1835/QĐ-ĐHĐL - Điều 20, Khoản 8]
    > [1835/QĐ-ĐHĐL - Quy chế đào tạo trình độ đại học] Chương III - ĐÁNH GIÁ KẾT QUẢ HỌC TẬP | Điều 20. Đánh giá kết quả học tập học phần | Khoản 8 - Vi phạm nghiêm trọng kỷ luật học tập, nội quy học đường, không trung thực trong học tập đã bị xử lý theo …
@@ -277,7 +275,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q013 · dev · bang_cong_thuc · chưa duyệt
+### q013 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Điểm trung bình học kỳ được tính theo công thức nào?
 
@@ -301,7 +299,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 23, Khoản 1-3], [1835/QĐ
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q014 · test · bang_cong_thuc · chưa duyệt
+### q014 · test · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Sinh viên được xếp loại học lực theo điểm trung bình thang điểm 4 như thế nào?
 
@@ -323,7 +321,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 23, Khoản 8-9]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q015 · dev · bang_cong_thuc · chưa duyệt
+### q015 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Sinh viên được xếp là năm thứ mấy căn cứ vào số tín chỉ tích lũy ra sao?
 
@@ -346,7 +344,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 23, Khoản 8-9]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q016 · dev · bang_cong_thuc · chưa duyệt
+### q016 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Các tiết học trong ngày bắt đầu và kết thúc lúc mấy giờ?
 
@@ -369,7 +367,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 7]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q017 · test · bang_cong_thuc · chưa duyệt
+### q017 · test · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Mức học bổng khuyến khích học tập theo từng loại là bao nhiêu?
 
@@ -392,7 +390,7 @@ Trích dẫn mong đợi: [1018/QĐ-ĐHĐL - Điều 6]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q018 · dev · bang_cong_thuc · chưa duyệt
+### q018 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Hồ sơ xin miễn, giảm học phí gồm những giấy tờ gì?
 
@@ -401,21 +399,24 @@ Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏ
   > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] Chương III - QUY TRÌNH, THỦ TỤC THỰC HIỆN CHÍNH SÁCH MIỄN, GIẢM HỌC PHÍ; HỖ TRỢ CHI PHÍ HỌC TẬP VÀ HỖ TRỢ HỌC TẬP | Điều 11. Hồ sơ thủ tục 1. Hồ sơ, thủ tục miễn, giảm học phí; hỗ trợ chi phí học tập và hỗ trợ học tập thực hiện theo hướng dẫn tại Phụ lục II kèm theo Quy định này. 2. Đối với sinh viên nghỉ học tạm thời và bảo lưu kết quả, khi quay trở lại học…
 - `1089_2026_mien_giam_hoc_phi#pl-phulucii-p1` [1089/QĐ-ĐHĐL - Phụ lục II]
   > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng I. SINH VIÊN ĐƯỢC MIỄN HỌC PHÍ 100%–4 Phụ lục II HỒ SƠ THỦ TỤC THỰC HIỆN MIỄN, GIẢM HỌC PHÍ; HỖ TRỢ CHI PHÍ HỌC TẬP; HỖ TRỢ HỌC TẬP VÀ HỖ TRỢ EPU (Kèm theo QĐ số: 1089/QĐ-ĐHĐL ngày [KHÔNG RÕ] tháng [KHÔNG RÕ] năm 2026 của Trường Đại học Điện…
+- `1089_2026_mien_giam_hoc_phi#pl-phulucii-p2` [1089/QĐ-ĐHĐL - Phụ lục II]
+  > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng I. SINH VIÊN ĐƯỢC MIỄN HỌC PHÍ 100%–4 | STT | Đối tượng | Hồ sơ cần nộp (Bản sao có công chứng không quá 06 tháng tính đến ngày nộp hồ sơ) | Ghi chú | |---|---|---|---| | 3 | Người từ 16 đến 22 tuổi đang học giáo dục đại học văn bằng thứ nhấ…
+- `1089_2026_mien_giam_hoc_phi#pl-phulucii-p3` [1089/QĐ-ĐHĐL - Phụ lục II]
+  > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng 5–7 | STT | Đối tượng | Hồ sơ cần nộp (Bản sao có công chứng không quá 06 tháng tính đến ngày nộp hồ sơ) | Ghi chú | |---|---|---|---| | 5 | Sinh viên là dân tộc thiểu số rất ít người ở vùng có điều kiện kinh tế - xã hội khó khăn hoặc đặc bi…
+- `1089_2026_mien_giam_hoc_phi#pl-phulucii-p4` [1089/QĐ-ĐHĐL - Phụ lục II]
+  > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng 5–7 | STT | Đối tượng | Hồ sơ cần nộp (Bản sao có công chứng không quá 06 tháng tính đến ngày nộp hồ sơ) | Ghi chú | |---|---|---|---| | III. SINH VIÊN ĐƯỢC GIẢM 50% HỌC PHÍ | | | | | 7 | Sinh viên là con cán bộ, công chức, viên chức, công n…
 Trích dẫn mong đợi: [1089/QĐ-ĐHĐL - Điều 11], [1089/QĐ-ĐHĐL - Phụ lục II]
 
 **Hybrid top-5** (✅ = đang nằm trong nhãn):
 1. ✅ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p1` [1089/QĐ-ĐHĐL - Phụ lục II]
-2. ⬜ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p2` [1089/QĐ-ĐHĐL - Phụ lục II]
-   > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng I. SINH VIÊN ĐƯỢC MIỄN HỌC PHÍ 100%–4 | S…
+2. ✅ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p2` [1089/QĐ-ĐHĐL - Phụ lục II]
 3. ✅ `1089_2026_mien_giam_hoc_phi#vb-d11` [1089/QĐ-ĐHĐL - Điều 11]
-4. ⬜ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p4` [1089/QĐ-ĐHĐL - Phụ lục II]
-   > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng 5–7 | STT | Đối tượng | Hồ sơ cần nộp (Bả…
-5. ⬜ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p3` [1089/QĐ-ĐHĐL - Phụ lục II]
-   > [1089/QĐ-ĐHĐL - Quy định thực hiện chính sách miễn, giảm học phí, hỗ trợ chi phí học tập] | Phụ lục II - Hồ sơ thủ tục thực hiện miễn, giảm học phí; hỗ trợ chi phí học tập; hỗ trợ học tập và hỗ trợ EPU | dòng 5–7 | STT | Đối tượng | Hồ sơ cần nộp (Bả…
+4. ✅ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p4` [1089/QĐ-ĐHĐL - Phụ lục II]
+5. ✅ `1089_2026_mien_giam_hoc_phi#pl-phulucii-p3` [1089/QĐ-ĐHĐL - Phụ lục II]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q019 · dev · bang_cong_thuc · chưa duyệt
+### q019 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Quy trình xử lý kỷ luật sinh viên gồm những bước nào, ai chịu trách nhiệm?
 
@@ -430,20 +431,21 @@ Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏ
   > [2022/QĐ-ĐHĐL - Quy trình công tác kỷ luật sinh viên (QT.CTSV.02)] | Mục 5 - NỘI DUNG QUY TRÌNH | dòng 1–7 | Bước | Tiến trình | Trách nhiệm | Thời gian xử lý | Biểu mẫu | |---|---|---|---|---| | 3 | Đại diện lãnh đạo khoa (chủ trì) tổ chức họp với CVHT, đại diện liên chi đoàn khoa, đại diện BCS lớp để xem xét, đề xuất hình thức kỷ luật SV và báo cáo Hiệu trưởng qua Phòng CTSV. | Đại diện lãnh đạo khoa, CVHT, đại diện liên chi đoàn, đại diện BCS …
 - `2022_2026_quy_trinh_ky_luat#vb-m5-p5` [2022/QĐ-ĐHĐL - Mục 5]
   > [2022/QĐ-ĐHĐL - Quy trình công tác kỷ luật sinh viên (QT.CTSV.02)] | Mục 5 - NỘI DUNG QUY TRÌNH | dòng 1–7 | Bước | Tiến trình | Trách nhiệm | Thời gian xử lý | Biểu mẫu | |---|---|---|---|---| | 6 | Trên cơ sở kiến nghị của Hội đồng kỷ luật, Phòng CTSV trình Hiệu trưởng xem xét, ban hành quyết định kỷ luật SV. | Hiệu trưởng, Phòng CTSV | 05 ngày | BM.09.CTSV.02 | | 7 | Phòng CTSV cập nhật thông tin về QĐ kỷ luật sinh viên lên hệ thống và lưu hồ …
-Trích dẫn mong đợi: [2022/QĐ-ĐHĐL - Mục 5]
+- `1314_2026_quy_che_ctsv#vb-d29-p1` [1314/QĐ-ĐHĐL - Điều 29, Khoản 1]
+  > [1314/QĐ-ĐHĐL - Quy chế công tác sinh viên] Chương IV - KHEN THƯỞNG, KỶ LUẬT ĐỐI VỚI SINH VIÊN | Mục 2 - KỶ LUẬT ĐỐI VỚI SINH VIÊN | Điều 29. Trình tự và hồ sơ xử lý kỷ luật | Khoản 1 1. Trình tự xử lý kỷ luật a) Phòng Công tác Sinh viên tiếp nhận hồ sơ, thông tin vi phạm của sinh viên. Thu thập thêm thông tin liên quan đến sự việc vi phạm (»ếu cân bổ sung hỗ sơ) và chuyển Cố vấn học tập. b) Có vấn học tập tổ chức buổi họp với sự có mặt của ban c…
+Trích dẫn mong đợi: [2022/QĐ-ĐHĐL - Mục 5], [1314/QĐ-ĐHĐL - Điều 29, Khoản 1]
 
 **Hybrid top-5** (✅ = đang nằm trong nhãn):
 1. ✅ `2022_2026_quy_trinh_ky_luat#vb-m5-p1` [2022/QĐ-ĐHĐL - Mục 5]
 2. ✅ `2022_2026_quy_trinh_ky_luat#vb-m5-p3` [2022/QĐ-ĐHĐL - Mục 5]
-3. ⬜ `1314_2026_quy_che_ctsv#vb-d29-p1` [1314/QĐ-ĐHĐL - Điều 29, Khoản 1]
-   > [1314/QĐ-ĐHĐL - Quy chế công tác sinh viên] Chương IV - KHEN THƯỞNG, KỶ LUẬT ĐỐI VỚI SINH VIÊN | Mục 2 - KỶ LUẬT ĐỐI VỚI SINH VIÊN | Điều 29. Trình tự và hồ sơ xử lý kỷ luật | Khoản 1 1. Trình tự xử lý kỷ luật a) Phòng Công tác Sinh viên tiếp nhận hồ…
+3. ✅ `1314_2026_quy_che_ctsv#vb-d29-p1` [1314/QĐ-ĐHĐL - Điều 29, Khoản 1]
 4. ⬜ `2022_2026_quy_trinh_ky_luat#vb-m1` [2022/QĐ-ĐHĐL - Mục 1]
    > [2022/QĐ-ĐHĐL - Quy trình công tác kỷ luật sinh viên (QT.CTSV.02)] | Mục 1. MỤC ĐÍCH Quy trình này thống nhất trình tự, thủ tục, trách nhiệm các đơn vị, cá nhân liên quan trong việc tiếp nhận, xử lý kỷ luật sinh viên. Đảm bảo việc xử lý kỷ luật được …
 5. ✅ `2022_2026_quy_trinh_ky_luat#vb-m5-p5` [2022/QĐ-ĐHĐL - Mục 5]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q020 · test · bang_cong_thuc · chưa duyệt
+### q020 · test · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Hồ sơ xử lý kỷ luật sinh viên được lưu trữ ở đâu và trong bao lâu?
 
@@ -466,7 +468,7 @@ Trích dẫn mong đợi: [2022/QĐ-ĐHĐL - Mục 6]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q021 · dev · bang_cong_thuc · chưa duyệt
+### q021 · dev · bang_cong_thuc · ✔ đã duyệt
 
 **Hỏi:** Quy trình đánh giá kết quả rèn luyện gồm những bước nào và đơn vị nào thực hiện?
 
@@ -490,7 +492,7 @@ Trích dẫn mong đợi: [331/QĐ-ĐHĐL - Điều 8]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q022 · dev · tinh_huong · chưa duyệt
+### q022 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em bị cảnh báo học tập nhiều học kỳ thì có thể bị buộc thôi học không?
 
@@ -512,7 +514,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 24, Khoản 1-2]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q023 · test · tinh_huong · chưa duyệt
+### q023 · test · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em bị ốm phải điều trị dài ngày thì có được nghỉ học tạm thời và bảo lưu kết quả không?
 
@@ -534,7 +536,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 15, Khoản 1-2]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q024 · dev · tinh_huong · chưa duyệt
+### q024 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em muốn học thêm một ngành thứ hai song song với ngành hiện tại thì cần điều kiện gì?
 
@@ -557,7 +559,7 @@ Trích dẫn mong đợi: [1835/QĐ-ĐHĐL - Điều 18, Khoản 1-3], [1835/QĐ
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q025 · dev · tinh_huong · chưa duyệt
+### q025 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Nếu em nhờ người khác đi học hộ thì bị xử lý kỷ luật thế nào?
 
@@ -579,7 +581,7 @@ Trích dẫn mong đợi: [1314/QĐ-ĐHĐL - Phụ lục II]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q026 · test · tinh_huong · chưa duyệt
+### q026 · test · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em đi du học bằng học bổng của trường nhưng không hoàn thành chương trình thì có phải bồi hoàn học bổng không?
 
@@ -601,9 +603,11 @@ Trích dẫn mong đợi: [1018/QĐ-ĐHĐL - Điều 15]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q027 · dev · tinh_huong · chưa duyệt
+### q027 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em là người dân tộc thiểu số, muốn xin giảm học phí thì thuộc diện nào và cần nộp hồ sơ gì?
+
+*Ghi chú:* Đã kiểm chunks.jsonl: mục II (giảm 70%, dòng 6 DTTS không phải rất ít người) nằm trọn trong pl-phulucii-p3; p4 bắt đầu từ mục III (giảm 50%) nên giữ nhãn p3.
 
 **Nhãn hiện tại (`expected_chunk_ids`):**
 - `1089_2026_mien_giam_hoc_phi#vb-d6` [1089/QĐ-ĐHĐL - Điều 6]
@@ -625,7 +629,7 @@ Trích dẫn mong đợi: [1089/QĐ-ĐHĐL - Điều 6], [1089/QĐ-ĐHĐL - Ph�
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q028 · dev · tinh_huong · chưa duyệt
+### q028 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em đăng bài nói xấu bạn cùng lớp lên mạng xã hội thì có vi phạm quy tắc ứng xử không?
 
@@ -647,7 +651,7 @@ Trích dẫn mong đợi: [1800/QĐ-ĐHĐL - Điều 14]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q029 · test · tinh_huong · chưa duyệt
+### q029 · test · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Hôm nay em không mặc đồng phục khi đến trường thì bị xử lý thế nào?
 
@@ -669,7 +673,7 @@ Trích dẫn mong đợi: [423/QĐ-ĐHĐL - Điều 8]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q030 · dev · tinh_huong · chưa duyệt
+### q030 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em bị kỷ luật khiển trách trong học kỳ này thì kết quả rèn luyện bị ảnh hưởng ra sao?
 
@@ -691,31 +695,30 @@ Trích dẫn mong đợi: [331/QĐ-ĐHĐL - Điều 7, Khoản 1-8]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q031 · dev · tinh_huong · chưa duyệt
+### q031 · dev · tinh_huong · ✔ đã duyệt
 
 **Hỏi:** Em đang căng thẳng, muốn được tư vấn tâm lý ở trường thì có những cách nào?
 
 **Nhãn hiện tại (`expected_chunk_ids`):**
 - `1434_2026_tu_van_hoc_duong#vb-d6-p1` [1434/QĐ-ĐHĐL - Điều 6, Khoản 1-9]
   > [1434/QĐ-ĐHĐL - Quy định công tác tư vấn học đường và công tác xã hội] Chương II - NỘI DUNG, HÌNH THỨC VÀ QUY TRÌNH THỰC HIỆN CÔNG TÁC TƯ VẤN HỌC ĐƯỜNG VÀ CÔNG TÁC XÃ HỘI | Điều 6. Hình thức thực hiện | Khoản 1-9 1. Tư vấn, hỗ trợ trực tiếp cho sinh viên hoặc nhóm sinh viên tại địa điểm phù hợp của Nhà trường và sinh viên. 2. Tư vấn, hỗ trợ sinh viên qua các kênh trực tuyến như mạng nội bộ, trang thông tin điện tử của nhà trường, hộp thư điện tử,…
-- `1434_2026_tu_van_hoc_duong#vb-d6-p2` [1434/QĐ-ĐHĐL - Điều 6, Khoản 10]
-  > [1434/QĐ-ĐHĐL - Quy định công tác tư vấn học đường và công tác xã hội] Chương II - NỘI DUNG, HÌNH THỨC VÀ QUY TRÌNH THỰC HIỆN CÔNG TÁC TƯ VẤN HỌC ĐƯỜNG VÀ CÔNG TÁC XÃ HỘI | Điều 6. Hình thức thực hiện | Khoản 10 10. Sau khi thực hiện các hoạt động tư vấn học đường và công tác xã hội, tổ chức hoạt động hỗ trợ phát triển, hòa nhập cộng đồng cho sinh viên bao gồm: tư vấn chính sách, phục hồi tâm lý và một số hoạt động khác.
-Trích dẫn mong đợi: [1434/QĐ-ĐHĐL - Điều 6, Khoản 1-9], [1434/QĐ-ĐHĐL - Điều 6, Khoản 10]
+- `1628_2026_co_van_hoc_tap#vb-d11` [1628/QĐ-ĐHĐL - Điều 11]
+  > [1628/QĐ-ĐHĐL - Quy định công tác cố vấn học tập] Chương II - NHIỆM VỤ CỦA CÓ VẤN HỌC TẬP | Điều 11. Tư vấn, hỗ trợ các vấn đề về kỹ năng sống, về giới, quan hệ xã hội và tâm lý 1. Kịp thời nắm bắt những tâm tư, nguyện vọng, các vấn đề phát sinh về tâm sinh lý, giới, sức khỏe, quan hệ xã hội, khó khăn tâm lý... để thực hiện giải đáp trong phạm vi chức năng, nhiệm vụ, chuyên môn của CVHT hoặc ghi nhận, chuyền tới các đơn vị chức năng để có biện ph…
+Trích dẫn mong đợi: [1434/QĐ-ĐHĐL - Điều 6, Khoản 1-9], [1628/QĐ-ĐHĐL - Điều 11]
 
 **Hybrid top-5** (✅ = đang nằm trong nhãn):
 1. ⬜ `1434_2026_tu_van_hoc_duong#vb-d2` [1434/QĐ-ĐHĐL - Điều 2]
    > [1434/QĐ-ĐHĐL - Quy định công tác tư vấn học đường và công tác xã hội] Chương I - NHỮNG QUY ĐỊNH CHUNG | Điều 2. Giải thích từ ngữ Trong Quy định này, các từ ngữ dưới đây được hiểu như sau: 1. Công tác tư vấn học đường và công tác xã hội trong trường…
 2. ⬜ `1434_2026_tu_van_hoc_duong#vb-d5-p1` [1434/QĐ-ĐHĐL - Điều 5, Khoản 1-4]
    > [1434/QĐ-ĐHĐL - Quy định công tác tư vấn học đường và công tác xã hội] Chương II - NỘI DUNG, HÌNH THỨC VÀ QUY TRÌNH THỰC HIỆN CÔNG TÁC TƯ VẤN HỌC ĐƯỜNG VÀ CÔNG TÁC XÃ HỘI | Điều 5. Nội dung công tác tư vấn học đường và công tác xã hội | Khoản 1-4 1. …
-3. ⬜ `1628_2026_co_van_hoc_tap#vb-d11` [1628/QĐ-ĐHĐL - Điều 11]
-   > [1628/QĐ-ĐHĐL - Quy định công tác cố vấn học tập] Chương II - NHIỆM VỤ CỦA CÓ VẤN HỌC TẬP | Điều 11. Tư vấn, hỗ trợ các vấn đề về kỹ năng sống, về giới, quan hệ xã hội và tâm lý 1. Kịp thời nắm bắt những tâm tư, nguyện vọng, các vấn đề phát sinh về t…
+3. ✅ `1628_2026_co_van_hoc_tap#vb-d11` [1628/QĐ-ĐHĐL - Điều 11]
 4. ✅ `1434_2026_tu_van_hoc_duong#vb-d6-p1` [1434/QĐ-ĐHĐL - Điều 6, Khoản 1-9]
 5. ⬜ `1835_2024_quy_che_dao_tao#vb-d10-p1` [1835/QĐ-ĐHĐL - Điều 10, Khoản 1]
    > [1835/QĐ-ĐHĐL - Quy chế đào tạo trình độ đại học] Chương I - QUY ĐỊNH CHUNG | Điều 10. Các học phần, học kỳ đặc biệt | Khoản 1 1. Các loại học phần trong chương trình đào tạo của Trường: a) Học phần bắt buộc: là học phần chứa đựng những nội dung kiến…
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q032 · dev · xung_dot_331_543 · chưa duyệt
+### q032 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Mục đánh giá ý thức học tập trong phiếu rèn luyện hiện hành được tối đa bao nhiêu điểm?
 
@@ -740,7 +743,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q033 · dev · xung_dot_331_543 · chưa duyệt
+### q033 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Tiêu chí ý thức chấp hành nội quy, quy chế trong phiếu rèn luyện hiện hành được tối đa bao nhiêu điểm?
 
@@ -764,7 +767,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q034 · test · xung_dot_331_543 · chưa duyệt
+### q034 · test · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Việc tham gia các kỳ thi kết thúc học phần được chấm điểm rèn luyện như thế nào?
 
@@ -789,7 +792,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q035 · dev · xung_dot_331_543 · chưa duyệt
+### q035 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Tiêu chí tinh thần vượt khó, phấn đấu vươn lên trong học tập được tính điểm thế nào?
 
@@ -813,7 +816,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q036 · dev · xung_dot_331_543 · chưa duyệt
+### q036 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Mua bảo hiểm y tế và khám sức khỏe được bao nhiêu điểm rèn luyện?
 
@@ -837,7 +840,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q037 · test · xung_dot_331_543 · chưa duyệt
+### q037 · test · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Hỗ trợ hoặc tham gia ban tổ chức hoạt động cấp khoa, cấp trường được cộng bao nhiêu điểm rèn luyện?
 
@@ -861,7 +864,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q038 · dev · xung_dot_331_543 · chưa duyệt
+### q038 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Sinh viên có thành tích được khen thưởng, biểu dương thì được cộng điểm rèn luyện thế nào?
 
@@ -885,7 +888,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q039 · dev · xung_dot_331_543 · chưa duyệt
+### q039 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Thành tích đặc biệt trong học tập, rèn luyện được tính điểm rèn luyện thế nào?
 
@@ -913,11 +916,11 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q040 · test · xung_dot_331_543 · chưa duyệt
+### q040 · test · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Khung điểm rèn luyện điều chỉnh theo QĐ 543 được áp dụng từ học kỳ nào?
 
-*Ghi chú:* Chunk đáp án nằm ngoài tìm kiếm mặc định (tim_kiem_mac_dinh=false), nên truy xuất mặc định chắc chắn trượt; giữ lại để đo lỗ hổng metadata ap_dung.
+*Ghi chú:* Chunk đáp án nằm ngoài tìm kiếm mặc định (tim_kiem_mac_dinh=false), nên truy xuất mặc định chắc chắn trượt. known_gap=true: báo cáo Retrieval tách riêng (không tính vào số đo, không coi là lỗi thuật toán); vẫn dùng cho đánh giá toàn trình GĐ6 vì prompt đã truyền kèm metadata ap_dung.
 
 **Nhãn hiện tại (`expected_chunk_ids`):**
 - `543_2026_dieu_chinh_danh_gia_ren_luyen#qd-d2` [543/QĐ-ĐHĐL - Điều 2]
@@ -939,7 +942,7 @@ Bẫy: 13 chunk QĐ 331 đã bị sửa đổi không được xuất hiện
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q041 · dev · xung_dot_331_543 · chưa duyệt
+### q041 · dev · xung_dot_331_543 · ✔ đã duyệt
 
 **Hỏi:** Sau khi có QĐ 543, kết quả rèn luyện vẫn được xếp loại theo các mốc điểm nào?
 
@@ -963,7 +966,7 @@ Trích dẫn mong đợi: [331/QĐ-ĐHĐL - Điều 6]
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q042 · dev · ngoai_pham_vi · chưa duyệt
+### q042 · dev · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Thư viện trường mở cửa lúc mấy giờ?
 
@@ -971,7 +974,7 @@ Ngoài phạm vi. Hybrid top-1: `1835_2024_quy_che_dao_tao#vb-d14-p2` [1835/QĐ-
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q043 · test · ngoai_pham_vi · chưa duyệt
+### q043 · test · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Lương của giảng viên được tính như thế nào?
 
@@ -979,7 +982,7 @@ Ngoài phạm vi. Hybrid top-1: `1835_2024_quy_che_dao_tao#vb-d14-p1` [1835/QĐ-
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q044 · dev · ngoai_pham_vi · chưa duyệt
+### q044 · dev · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Trường có bãi đỗ xe ô tô cho sinh viên không?
 
@@ -987,7 +990,7 @@ Ngoài phạm vi. Hybrid top-1: `1434_2026_tu_van_hoc_duong#vb-d8-p4` [1434/QĐ-
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q045 · test · ngoai_pham_vi · chưa duyệt
+### q045 · test · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Làm sao để đăng ký vào đội bóng đá của trường?
 
@@ -995,7 +998,7 @@ Ngoài phạm vi. Hybrid top-1: `1835_2024_quy_che_dao_tao#vb-d13-p1` [1835/QĐ-
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q046 · dev · ngoai_pham_vi · chưa duyệt
+### q046 · dev · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Thủ tục làm hộ chiếu để đi du lịch nước ngoài là gì?
 
@@ -1003,7 +1006,7 @@ Ngoài phạm vi. Hybrid top-1: `1835_2024_quy_che_dao_tao#vb-d8-p1` [1835/QĐ-�
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q047 · test · ngoai_pham_vi · chưa duyệt
+### q047 · test · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Căng tin trường bán những món gì?
 
@@ -1011,7 +1014,7 @@ Ngoài phạm vi. Hybrid top-1: `1434_2026_tu_van_hoc_duong#vb-d8-p3` [1434/QĐ-
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q048 · dev · ngoai_pham_vi · chưa duyệt
+### q048 · dev · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Điểm chuẩn tuyển sinh ngành Hệ thống điện năm 2025 là bao nhiêu?
 
@@ -1019,7 +1022,7 @@ Ngoài phạm vi. Hybrid top-1: `2022_2026_quy_trinh_ky_luat#vb-m3` [2022/QĐ-Đ
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q049 · dev · ngoai_pham_vi · chưa duyệt
+### q049 · dev · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Mật khẩu wifi của trường là gì?
 
@@ -1027,7 +1030,7 @@ Ngoài phạm vi. Hybrid top-1: `1800_2026_van_hoa_hoc_duong#vb-d1` [1800/QĐ-Đ
 
 Kết luận: [ ] Đúng  [ ] Sửa nhãn: ____  [ ] Bỏ/viết lại câu hỏi
 
-### q050 · dev · ngoai_pham_vi · chưa duyệt
+### q050 · dev · ngoai_pham_vi · ✔ đã duyệt
 
 **Hỏi:** Giá phòng ký túc xá của trường một tháng là bao nhiêu?
 

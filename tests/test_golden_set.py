@@ -1,4 +1,4 @@
-"""Kiểm tra cấu trúc eval/golden_set_v2.json (bản 50 câu theo đặc tả Bước 2, chờ duyệt) — không kiểm nội dung quy chế."""
+"""Kiểm tra cấu trúc eval/golden_set_v2.json (bản 50 câu theo đặc tả Bước 2, đã duyệt 50/50) — không kiểm nội dung quy chế."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -38,9 +38,15 @@ def test_dev_test_split_is_70_30(items):
     assert Counter(it["split"] for it in items) == {"dev": 35, "test": 15}
 
 
-def test_ids_unique_and_draft(items):
+def test_ids_unique_and_all_verified(items):
     assert len({it["id"] for it in items}) == len(items)
-    assert all(it["verified"] is False for it in items)
+    assert all(it["verified"] is True for it in items)
+
+
+def test_only_q040_is_known_gap_and_its_answer_is_not_searchable(items, chunks):
+    gaps = [it for it in items if it.get("known_gap")]
+    assert [it["id"] for it in gaps] == ["q040"]
+    assert all(not chunks[c]["tim_kiem_mac_dinh"] for c in gaps[0]["expected_chunk_ids"])
 
 
 def test_expected_chunks_exist_and_citations_match(items, chunks):

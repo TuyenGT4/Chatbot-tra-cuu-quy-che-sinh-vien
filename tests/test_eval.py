@@ -126,3 +126,23 @@ def test_run_summarize_and_render_report():
     assert "CHÍNH THỨC" in official and "SƠ BỘ" not in official
     assert "| hybrid | 2 |" in report
     assert "(không có)" in report  # không câu nào trượt top-5
+
+
+def test_known_gap_is_excluded_from_metrics_but_reported_separately():
+    items = [dict(it) for it in ITEMS]
+    in_scope = [it for it in items if it["in_scope"]]
+    gap = in_scope[0]
+    gap.update(known_gap=True, nhom="nhom_a", trap_chunk_ids=["[MOCK]-bay"])
+    in_scope[1]["nhom"] = "nhom_b"
+    records = re_.run(_FakeRetriever(), items, top_k=5)
+    assert re_.summarize(records, items, None)["hybrid"]["n"] == len(in_scope) - 1
+    report = re_.render_report(records, items, 5, n_verified=len(items))
+    assert "`known_gap`" in report and gap["id"] in report
+    assert "| nhom_b | 1 |" in report and "| nhom_a | 0 |" in report  # câu known_gap không được đếm vào nhóm
+    assert "Số câu có bẫy: 1" in report
+
+
+def test_report_uses_given_current_threshold():
+    records = re_.run(_FakeRetriever(), ITEMS, top_k=5)
+    assert "| 0.50 (hiện tại) | test |" in re_.render_report(records, ITEMS, 5, 4)
+    assert "| 0.62 (hiện tại) | test |" in re_.render_report(records, ITEMS, 5, 4, current_threshold=0.62)

@@ -55,11 +55,14 @@ def run(retriever, items: list[dict[str, Any]], top_k: int) -> list[dict[str, An
     return records
 
 
-def summarize(records: list[dict[str, Any]], items: list[dict[str, Any]], split: str | None) -> dict[str, dict[str, float]]:
+def summarize(records: list[dict[str, Any]], items: list[dict[str, Any]], split: str | None,
+              group: str | None = None) -> dict[str, dict[str, float]]:
+    """Số đo truy xuất trên câu trong phạm vi; bỏ câu `known_gap` (kiểm thử lỗ hổng metadata, không phải lỗi thuật toán)."""
     gold = {it["id"]: it for it in items}
     out = {}
     for mode in MODES:
-        rows = [r for r in records if r["mode"] == mode and r["in_scope"] and (split is None or r["split"] == split)]
+        rows = [r for r in records if r["mode"] == mode and r["in_scope"] and (split is None or r["split"] == split)
+                and not gold[r["id"]].get("known_gap") and (group is None or gold[r["id"]].get("nhom") == group)]
         scored = [score_ranking(r["ranked"], gold[r["id"]]["expected_chunk_ids"]) for r in rows]
         lat = [r["latency_ms"] for r in records if r["mode"] == mode and (split is None or r["split"] == split)]
         summary = {key: mean([s[key] for s in scored]) for key in (scored[0] if scored else {})}
@@ -81,6 +84,44 @@ def _metrics_table(summary: dict[str, dict[str, float]]) -> list[str]:
     return lines
 
 
+def _group_table(records, items) -> list[str]:
+    """Hybrid theo nhóm câu hỏi (chỉ có ở golden set v2, có trường `nhom`)."""
+    groups = list(dict.fromkeys(it["nhom"] for it in items if it["in_scope"] and it.get("nhom")))
+    if not groups:
+        return []
+    lines = ["## Hybrid theo nhóm câu hỏi", "",
+             "| Nhóm | n | Recall@5 | Hit@5 | MRR@5 |", "|---|---|---|---|---|"]
+    for g in groups:
+        s = summarize(records, items, None, g)["hybrid"]
+        lines.append(f"| {g} | {s['n']} | {s.get('recall@5', 0):.3f} | {s.get('hit@5', 0):.3f} | {s.get('mrr@5', 0):.3f} |")
+    return lines + [""]
+
+
+def _trap_and_gap_sections(records, items) -> list[str]:
+    gold = {it["id"]: it for it in items}
+    hyb = [r for r in records if r["mode"] == "hybrid"]
+    lines = []
+    trapped = [(r["id"], sorted(set(r["ranked"]) & set(gold[r["id"]].get("trap_chunk_ids", ()))))
+               for r in hyb if gold[r["id"]].get("trap_chunk_ids")]
+    if trapped:
+        bad = [(i, t) for i, t in trapped if t]
+        lines += ["## Chunk bẫy (QĐ 331 đã bị QĐ 543 sửa đổi) lọt vào top-5", "",
+                  f"- Số câu có bẫy: {len(trapped)}; số câu để lọt chunk bẫy: {len(bad)}"
+                  + ("" if not bad else " — " + "; ".join(f"{i}: {', '.join(t)}" for i, t in bad)), ""]
+    gaps = [r for r in hyb if gold[r["id"]].get("known_gap")]
+    if gaps:
+        lines += ["## Câu kiểm thử lỗ hổng metadata (`known_gap`, KHÔNG tính vào số đo ở trên)", "",
+                  "Chunk đáp án có `tim_kiem_mac_dinh = false` nên truy xuất mặc định trượt là điều dự kiến, không phải lỗi "
+                  "thuật toán; các câu này dùng cho đánh giá toàn trình.", ""]
+        for r in gaps:
+            it = gold[r["id"]]
+            hit = hit_at_k(r["ranked"], it["expected_chunk_ids"], 5)
+            lines.append(f"- {r['id']} ({r['split']}): {it['question']} — Hit@5 = {hit:.0f}; "
+                         f"top-5: {', '.join(r['ranked']) or '(rỗng)'}")
+        lines.append("")
+    return lines
+
+
 def _dist(values: Sequence[float]) -> str:
     if not values:
         return "—"
@@ -88,17 +129,18 @@ def _dist(values: Sequence[float]) -> str:
             f"· p90 {percentile(values, 90):.3f} · max {max(values):.3f}")
 
 
-def render_report(records, items, top_k: int, n_verified: int) -> str:
+def render_report(records, items, top_k: int, n_verified: int, current_threshold: float = 0.50) -> str:
     hyb = [r for r in records if r["mode"] == "hybrid"]
     def scores(split, in_scope):
         return [r["max_dense"] for r in hyb if r["split"] == split and r["in_scope"] is in_scope]
     dev_choice = choose_threshold(scores("dev", True), scores("dev", False))
     test_eval = evaluate_threshold(dev_choice.threshold, scores("test", True), scores("test", False))
-    current = evaluate_threshold(0.45, scores("test", True), scores("test", False))
+    current = evaluate_threshold(current_threshold, scores("test", True), scores("test", False))
     all_in = [r["max_dense"] for r in hyb if r["in_scope"]]
     all_out = [r["max_dense"] for r in hyb if not r["in_scope"]]
     all_choice = choose_threshold(all_in, all_out)
     n_in = sum(it["in_scope"] for it in items)
+    n_gap = sum(bool(it.get("known_gap")) for it in items)
     official = n_verified == len(items)
     status = (
         f"> **CHÍNH THỨC.** Golden set đã được người dùng đối chiếu văn bản gốc và duyệt {n_verified}/{len(items)} câu "
@@ -113,13 +155,16 @@ def render_report(records, items, top_k: int, n_verified: int) -> str:
         status,
         "",
         f"- Thời điểm: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
-        f"- Golden set: {len(items)} câu ({n_in} trong phạm vi, {len(items) - n_in} ngoài phạm vi), chia dev/test",
+        f"- Golden set: {len(items)} câu ({n_in} trong phạm vi, {len(items) - n_in} ngoài phạm vi), chia dev/test"
+        + (f"; {n_gap} câu `known_gap` tách khỏi số đo" if n_gap else ""),
         f"- top-k = {top_k}; ứng viên mỗi nhánh = 20; RRF k = 60; pre-filter `tim_kiem_mac_dinh = TRUE`",
         "- Độ trễ đo cả bước nhúng câu hỏi bằng bge-m3 trên CPU (trừ BM25 cũng nhúng để tính bù dense_score)",
         "",
         "## Toàn bộ câu trong phạm vi", "", *_metrics_table(summarize(records, items, None)), "",
         "## Tập dev", "", *_metrics_table(summarize(records, items, "dev")), "",
         "## Tập test", "", *_metrics_table(summarize(records, items, "test")), "",
+        *_group_table(records, items),
+        *_trap_and_gap_sections(records, items),
         "## Phân bố dense_score cao nhất trong top-k (hybrid)", "",
         f"- Trong phạm vi: {_dist([r['max_dense'] for r in hyb if r['in_scope']])}",
         f"- Ngoài phạm vi: {_dist([r['max_dense'] for r in hyb if not r['in_scope']])}",
@@ -129,14 +174,14 @@ def render_report(records, items, top_k: int, n_verified: int) -> str:
         "|---|---|---|---|---|",
         f"| {dev_choice.threshold:.2f} (gợi ý) | dev | {dev_choice.in_scope_pass:.2f} | {dev_choice.out_scope_reject:.2f} | {dev_choice.balanced_accuracy:.2f} |",
         f"| {dev_choice.threshold:.2f} (gợi ý) | test | {test_eval.in_scope_pass:.2f} | {test_eval.out_scope_reject:.2f} | {test_eval.balanced_accuracy:.2f} |",
-        f"| 0.45 (hiện tại) | test | {current.in_scope_pass:.2f} | {current.out_scope_reject:.2f} | {current.balanced_accuracy:.2f} |",
+        f"| {current_threshold:.2f} (hiện tại) | test | {current.in_scope_pass:.2f} | {current.out_scope_reject:.2f} | {current.balanced_accuracy:.2f} |",
         f"| {all_choice.threshold:.2f} (tham khảo, chọn trên toàn bộ) | dev+test | {all_choice.in_scope_pass:.2f} "
         f"| {all_choice.out_scope_reject:.2f} | {all_choice.balanced_accuracy:.2f} |",
         "",
         "## Câu trong phạm vi hybrid trượt top-5 (cần xem lại nhãn hoặc truy xuất)", "",
     ]
     gold = {it["id"]: it for it in items}
-    misses = [r for r in hyb if r["in_scope"] and hit_at_k(r["ranked"], gold[r["id"]]["expected_chunk_ids"], 5) == 0]
+    misses = [r for r in hyb if r["in_scope"] and not gold[r["id"]].get("known_gap") and hit_at_k(r["ranked"], gold[r["id"]]["expected_chunk_ids"], 5) == 0]
     lines += [f"- {r['id']} ({r['split']}): {gold[r['id']]['question']}" for r in misses] or ["- (không có)"]
     return "\n".join(lines) + "\n"
 
@@ -164,7 +209,8 @@ def main() -> None:
     finally:
         close_pool()
     Path(args.raw).write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
-    report = render_report(records, items, args.top_k, sum(it.get("verified", False) for it in items))
+    report = render_report(records, items, args.top_k, sum(it.get("verified", False) for it in items),
+                           s.similarity_threshold)
     notes = Path(args.notes)
     if notes.exists():
         report += "\n" + notes.read_text(encoding="utf-8")

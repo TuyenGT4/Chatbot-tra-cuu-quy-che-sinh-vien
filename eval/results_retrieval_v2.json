@@ -11,7 +11,7 @@
    "1835_2024_quy_che_dao_tao#vb-d3-p5",
    "1835_2024_quy_che_dao_tao#vb-d3-p1"
   ],
-  "latency_ms": 507.1189599984791,
+  "latency_ms": 369.4814520131331,
   "max_dense": 0.7207139633809406
  },
  {
@@ -26,7 +26,7 @@
    "1835_2024_quy_che_dao_tao#vb-d2-p1",
    "1835_2024_quy_che_dao_tao#vb-d8-p4"
   ],
-  "latency_ms": 396.31525600270834,
+  "latency_ms": 376.6100049833767,
   "max_dense": 0.7207139633809406
  },
  {
@@ -41,7 +41,7 @@
    "1835_2024_quy_che_dao_tao#vb-d3-p1",
    "1835_2024_quy_che_dao_tao#vb-d8-p1"
   ],
-  "latency_ms": 599.2991519888164,
+  "latency_ms": 353.51879699737765,
   "max_dense": 0.7207139633809406
  },
  {
@@ -56,7 +56,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "1835_2024_quy_che_dao_tao#vb-d20-p2"
   ],
-  "latency_ms": 623.7060109997401,
+  "latency_ms": 334.3589309952222,
   "max_dense": 0.7203579163658002
  },
  {
@@ -71,7 +71,7 @@
    "1018_2026_hoc_bong#vb-d10",
    "1835_2024_quy_che_dao_tao#vb-d10-p1"
   ],
-  "latency_ms": 386.8526450096397,
+  "latency_ms": 325.1735019730404,
   "max_dense": 0.7203579163658002
  },
  {
@@ -86,7 +86,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "1835_2024_quy_che_dao_tao#vb-d20-p2"
   ],
-  "latency_ms": 381.4615259907441,
+  "latency_ms": 353.7773439893499,
   "max_dense": 0.7203579163658002
  },
  {
@@ -101,7 +101,7 @@
    "1314_2026_quy_che_ctsv#vb-d29-p3",
    "1314_2026_quy_che_ctsv#vb-d26"
   ],
-  "latency_ms": 453.4544040070614,
+  "latency_ms": 318.33395300782286,
   "max_dense": 0.7791455519708675
  },
  {
@@ -116,7 +116,7 @@
    "1314_2026_quy_che_ctsv#vb-d28",
    "1835_2024_quy_che_dao_tao#vb-d8-p3"
   ],
-  "latency_ms": 335.26972400431987,
+  "latency_ms": 315.24867299594916,
   "max_dense": 0.7768882513046265
  },
  {
@@ -131,7 +131,7 @@
    "1314_2026_quy_che_ctsv#vb-d25-p2",
    "1314_2026_quy_che_ctsv#vb-d29-p1"
   ],
-  "latency_ms": 344.95257001253776,
+  "latency_ms": 364.34552798164077,
   "max_dense": 0.7791455519708675
  },
  {
@@ -146,7 +146,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m5-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m6-p2"
   ],
-  "latency_ms": 634.6649640036048,
+  "latency_ms": 348.9360340172425,
   "max_dense": 0.8246126174926758
  },
  {
@@ -161,7 +161,7 @@
    "1314_2026_quy_che_ctsv#vb-d25-p1",
    "1314_2026_quy_che_ctsv#vb-d29-p2"
   ],
-  "latency_ms": 411.5619079966564,
+  "latency_ms": 376.0915150051005,
   "max_dense": 0.8246126174926758
  },
  {
@@ -176,7 +176,7 @@
    "1314_2026_quy_che_ctsv#vb-d25-p1",
    "1314_2026_quy_che_ctsv#vb-d29-p1"
   ],
-  "latency_ms": 481.35613900376484,
+  "latency_ms": 429.94402899057604,
   "max_dense": 0.8246126174926758
  },
  {
@@ -191,7 +191,7 @@
    "1018_2026_hoc_bong#vb-d12",
    "1018_2026_hoc_bong#vb-d4"
   ],
-  "latency_ms": 505.8412660000613,
+  "latency_ms": 330.332489014836,
   "max_dense": 0.700934112071991
  },
  {
@@ -206,7 +206,7 @@
    "1018_2026_hoc_bong#vb-d22",
    "1018_2026_hoc_bong#vb-d15"
   ],
-  "latency_ms": 381.86067099741194,
+  "latency_ms": 334.22818197868764,
   "max_dense": 0.6722887353725007
  },
  {
@@ -221,7 +221,7 @@
    "1018_2026_hoc_bong#vb-d12",
    "1018_2026_hoc_bong#vb-d4"
   ],
-  "latency_ms": 401.79183399595786,
+  "latency_ms": 334.537486982299,
   "max_dense": 0.700934112071991
  },
  {
@@ -236,7 +236,7 @@
    "1628_2026_co_van_hoc_tap#vb-d2",
    "1628_2026_co_van_hoc_tap#vb-d3"
   ],
-  "latency_ms": 393.8193229987519,
+  "latency_ms": 368.6783610028215,
   "max_dense": 0.7492619902335425
  },
  {
@@ -251,7 +251,7 @@
    "1628_2026_co_van_hoc_tap#vb-d16-p1",
    "1628_2026_co_van_hoc_tap#vb-d3"
   ],
-  "latency_ms": 433.1239599996479,
+  "latency_ms": 374.5168629975524,
   "max_dense": 0.7492619902335425
  },
  {
@@ -266,7 +266,7 @@
    "1628_2026_co_van_hoc_tap#vb-d3",
    "1628_2026_co_van_hoc_tap#vb-d4"
   ],
-  "latency_ms": 390.4570869926829,
+  "latency_ms": 367.04866800573654,
   "max_dense": 0.7492619902335425
  },
  {
@@ -281,7 +281,7 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
    "1314_2026_quy_che_ctsv#vb-d11"
   ],
-  "latency_ms": 393.43347599788103,
+  "latency_ms": 350.0148640014231,
   "max_dense": 0.6873494386672974
  },
  {
@@ -296,7 +296,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d14",
    "1018_2026_hoc_bong#vb-d7-p1"
   ],
-  "latency_ms": 361.9193579943385,
+  "latency_ms": 418.3299069991335,
   "max_dense": 0.6873494386672974
  },
  {
@@ -311,7 +311,7 @@
    "1314_2026_quy_che_ctsv#vb-d18-p3",
    "1835_2024_quy_che_dao_tao#vb-d17"
   ],
-  "latency_ms": 377.52368199289776,
+  "latency_ms": 331.87076897593215,
   "max_dense": 0.6873494386672974
  },
  {
@@ -326,7 +326,7 @@
    "1434_2026_tu_van_hoc_duong#vb-d6-p1",
    "1434_2026_tu_van_hoc_duong#vb-d3"
   ],
-  "latency_ms": 365.16505999315996,
+  "latency_ms": 387.3915489821229,
   "max_dense": 0.7504715024862936
  },
  {
@@ -341,7 +341,7 @@
    "1434_2026_tu_van_hoc_duong#vb-d4",
    "1434_2026_tu_van_hoc_duong#vb-d5-p1"
   ],
-  "latency_ms": 399.4905750005273,
+  "latency_ms": 339.9763610213995,
   "max_dense": 0.7504715024862936
  },
  {
@@ -356,7 +356,7 @@
    "1434_2026_tu_van_hoc_duong#vb-d4",
    "1434_2026_tu_van_hoc_duong#vb-d7-p1"
   ],
-  "latency_ms": 459.13706099963747,
+  "latency_ms": 388.04643097682856,
   "max_dense": 0.7504715024862936
  },
  {
@@ -371,7 +371,7 @@
    "423_2026_trang_phuc#vb-d3",
    "423_2026_trang_phuc#vb-d9"
   ],
-  "latency_ms": 388.05718898947816,
+  "latency_ms": 398.61332598957233,
   "max_dense": 0.7223003672182354
  },
  {
@@ -386,7 +386,7 @@
    "423_2026_trang_phuc#pl-phuluc2",
    "423_2026_trang_phuc#vb-d8"
   ],
-  "latency_ms": 489.7006220126059,
+  "latency_ms": 380.20925398450345,
   "max_dense": 0.7223003672182354
  },
  {
@@ -401,7 +401,7 @@
    "423_2026_trang_phuc#vb-d3",
    "423_2026_trang_phuc#vb-d9"
   ],
-  "latency_ms": 450.24620099866297,
+  "latency_ms": 424.73251701449044,
   "max_dense": 0.7223003672182354
  },
  {
@@ -416,7 +416,7 @@
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4",
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1"
   ],
-  "latency_ms": 346.25565000169445,
+  "latency_ms": 349.3032440019306,
   "max_dense": 0.747034289031202
  },
  {
@@ -431,7 +431,7 @@
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4",
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1"
   ],
-  "latency_ms": 334.38759099226445,
+  "latency_ms": 324.5589210127946,
   "max_dense": 0.7414795756340079
  },
  {
@@ -446,7 +446,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr11-p1",
    "71_2024_chuc_nang_phong_ctsv#vb-cIIm3-p1"
   ],
-  "latency_ms": 327.6749020005809,
+  "latency_ms": 337.4799650046043,
   "max_dense": 0.7414795756340079
  },
  {
@@ -461,7 +461,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d8-p3",
    "331_2024_danh_gia_ren_luyen#vb-d6"
   ],
-  "latency_ms": 491.12771499494556,
+  "latency_ms": 369.140603026608,
   "max_dense": 0.6415891051292419
  },
  {
@@ -476,7 +476,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d9",
    "331_2024_danh_gia_ren_luyen#vb-d11"
   ],
-  "latency_ms": 377.588786999695,
+  "latency_ms": 384.9545939883683,
   "max_dense": 0.6415891051292419
  },
  {
@@ -491,7 +491,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d8-p2",
    "331_2024_danh_gia_ren_luyen#vb-d7-p1"
   ],
-  "latency_ms": 360.7330950035248,
+  "latency_ms": 410.7224110048264,
   "max_dense": 0.6415891051292419
  },
  {
@@ -506,7 +506,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3"
   ],
-  "latency_ms": 353.9575299946591,
+  "latency_ms": 333.5933150083292,
   "max_dense": 0.5352351505984437
  },
  {
@@ -521,7 +521,7 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p3",
    "1835_2024_quy_che_dao_tao#vb-d21"
   ],
-  "latency_ms": 357.85474299336784,
+  "latency_ms": 310.148096003104,
   "max_dense": 0.4927073863955608
  },
  {
@@ -536,7 +536,7 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p4",
    "1835_2024_quy_che_dao_tao#vb-d26-p2"
   ],
-  "latency_ms": 374.21098099730443,
+  "latency_ms": 317.83798002288677,
   "max_dense": 0.5352351505984437
  },
  {
@@ -551,7 +551,7 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p2",
    "1835_2024_quy_che_dao_tao#vb-d28"
   ],
-  "latency_ms": 558.2150929985801,
+  "latency_ms": 366.01677199359983,
   "max_dense": 0.7171854545363525
  },
  {
@@ -566,7 +566,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d9",
    "1835_2024_quy_che_dao_tao#vb-d26-p3"
   ],
-  "latency_ms": 390.9683770034462,
+  "latency_ms": 366.10010897857137,
   "max_dense": 0.7171854545363525
  },
  {
@@ -581,7 +581,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p1",
    "1835_2024_quy_che_dao_tao#vb-d24-p1"
   ],
-  "latency_ms": 354.15676700358745,
+  "latency_ms": 370.2181350090541,
   "max_dense": 0.7171854545363525
  },
  {
@@ -596,7 +596,7 @@
    "1835_2024_quy_che_dao_tao#vb-d28",
    "1835_2024_quy_che_dao_tao#vb-d23-p1"
   ],
-  "latency_ms": 404.13654800795484,
+  "latency_ms": 369.66135998954996,
   "max_dense": 0.7102792263031006
  },
  {
@@ -611,7 +611,7 @@
    "1835_2024_quy_che_dao_tao#vb-d18-p1",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2"
   ],
-  "latency_ms": 393.02354799292516,
+  "latency_ms": 436.81948498124257,
   "max_dense": 0.7102792263031006
  },
  {
@@ -626,7 +626,7 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p3",
    "1835_2024_quy_che_dao_tao#vb-d28"
   ],
-  "latency_ms": 398.38081899506506,
+  "latency_ms": 370.4550350084901,
   "max_dense": 0.7102792263031006
  },
  {
@@ -641,7 +641,7 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p3",
    "1314_2026_quy_che_ctsv#vb-d22-p1"
   ],
-  "latency_ms": 403.9027850085404,
+  "latency_ms": 345.5798499926459,
   "max_dense": 0.6653077800663647
  },
  {
@@ -656,7 +656,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d10",
    "1314_2026_quy_che_ctsv#vb-d32-p2"
   ],
-  "latency_ms": 392.40142299968284,
+  "latency_ms": 361.1077459936496,
   "max_dense": 0.6653077800663647
  },
  {
@@ -671,7 +671,7 @@
    "1835_2024_quy_che_dao_tao#vb-d27-p1",
    "1835_2024_quy_che_dao_tao#vb-d23-p3"
   ],
-  "latency_ms": 401.9797429937171,
+  "latency_ms": 353.1421890074853,
   "max_dense": 0.6653077800663647
  },
  {
@@ -686,7 +686,7 @@
    "1835_2024_quy_che_dao_tao#vb-d14-p2",
    "1835_2024_quy_che_dao_tao#vb-d3-p1"
   ],
-  "latency_ms": 362.60125099215657,
+  "latency_ms": 313.83674099924974,
   "max_dense": 0.6856385060764262
  },
  {
@@ -701,7 +701,7 @@
    "1835_2024_quy_che_dao_tao#vb-d14-p2",
    "1835_2024_quy_che_dao_tao#vb-d20-p1"
   ],
-  "latency_ms": 381.8468509998638,
+  "latency_ms": 321.2918529752642,
   "max_dense": 0.6626532479937973
  },
  {
@@ -716,7 +716,7 @@
    "1835_2024_quy_che_dao_tao#vb-d7-p2",
    "1800_2026_van_hoa_hoc_duong#vb-d5"
   ],
-  "latency_ms": 432.7865009981906,
+  "latency_ms": 336.11071199993603,
   "max_dense": 0.6856385060764262
  },
  {
@@ -731,7 +731,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d8",
    "1018_2026_hoc_bong#vb-d4"
   ],
-  "latency_ms": 392.5535929884063,
+  "latency_ms": 352.6689310092479,
   "max_dense": 0.7363212422941686
  },
  {
@@ -746,7 +746,7 @@
    "1018_2026_hoc_bong#vb-d9",
    "1018_2026_hoc_bong#vb-d11"
   ],
-  "latency_ms": 386.63306800299324,
+  "latency_ms": 363.05715001071803,
   "max_dense": 0.7363212422941686
  },
  {
@@ -761,7 +761,7 @@
    "1018_2026_hoc_bong#vb-d3",
    "1018_2026_hoc_bong#vb-d7-p1"
   ],
-  "latency_ms": 386.64208800764754,
+  "latency_ms": 331.89444901654497,
   "max_dense": 0.7363212422941686
  },
  {
@@ -776,7 +776,7 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
   ],
-  "latency_ms": 385.83641999866813,
+  "latency_ms": 358.30803398857825,
   "max_dense": 0.7621657252311707
  },
  {
@@ -791,7 +791,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d12-p1",
    "1089_2026_mien_giam_hoc_phi#vb-d14-tr10"
   ],
-  "latency_ms": 666.6356119967531,
+  "latency_ms": 371.06028900598176,
   "max_dense": 0.7408164739608765
  },
  {
@@ -806,7 +806,7 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3"
   ],
-  "latency_ms": 461.7286819993751,
+  "latency_ms": 334.6671570034232,
   "max_dense": 0.7621657252311707
  },
  {
@@ -821,7 +821,7 @@
    "1314_2026_quy_che_ctsv#vb-d29-p3",
    "2022_2026_quy_trinh_ky_luat#vb-m5-p3"
   ],
-  "latency_ms": 652.1558590029599,
+  "latency_ms": 333.7836150021758,
   "max_dense": 0.7758535146713257
  },
  {
@@ -836,7 +836,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m1",
    "1835_2024_quy_che_dao_tao#vb-d24-p2"
   ],
-  "latency_ms": 399.89645799505524,
+  "latency_ms": 389.70019898260944,
   "max_dense": 0.7631933689117432
  },
  {
@@ -851,7 +851,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m1",
    "2022_2026_quy_trinh_ky_luat#vb-m5-p5"
   ],
-  "latency_ms": 393.5357180016581,
+  "latency_ms": 365.3283189923968,
   "max_dense": 0.7758535146713257
  },
  {
@@ -866,7 +866,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m6-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m5-p1"
   ],
-  "latency_ms": 494.5768540055724,
+  "latency_ms": 347.1220369974617,
   "max_dense": 0.7450304335319532
  },
  {
@@ -881,7 +881,7 @@
    "1434_2026_tu_van_hoc_duong#vb-d7-p2",
    "1628_2026_co_van_hoc_tap#vb-d12-p3"
   ],
-  "latency_ms": 539.8802729905583,
+  "latency_ms": 326.97148801526055,
   "max_dense": 0.7450304335319532
  },
  {
@@ -896,7 +896,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m6-p2",
    "1314_2026_quy_che_ctsv#vb-d29-p3"
   ],
-  "latency_ms": 427.1749089966761,
+  "latency_ms": 333.0175989831332,
   "max_dense": 0.7450304335319532
  },
  {
@@ -911,7 +911,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d9",
    "331_2024_danh_gia_ren_luyen#vb-d6"
   ],
-  "latency_ms": 438.15492700377945,
+  "latency_ms": 341.35731600690633,
   "max_dense": 0.7477331011136248
  },
  {
@@ -926,7 +926,7 @@
    "1835_2024_quy_che_dao_tao#vb-d15-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m5-p3"
   ],
-  "latency_ms": 661.8923089990858,
+  "latency_ms": 339.9946140125394,
   "max_dense": 0.7477331011136248
  },
  {
@@ -941,7 +941,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d8-p3",
    "331_2024_danh_gia_ren_luyen#vb-d2"
   ],
-  "latency_ms": 670.2991140045924,
+  "latency_ms": 338.54532599798404,
   "max_dense": 0.7477331011136248
  },
  {
@@ -956,7 +956,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "331_2024_danh_gia_ren_luyen#vb-d7-p1"
   ],
-  "latency_ms": 400.7972100080224,
+  "latency_ms": 377.72809600573964,
   "max_dense": 0.6665801207172954
  },
  {
@@ -971,7 +971,7 @@
    "1628_2026_co_van_hoc_tap#vb-d9-p2",
    "1835_2024_quy_che_dao_tao#vb-d13-p2"
   ],
-  "latency_ms": 594.3000639963429,
+  "latency_ms": 356.6516010032501,
   "max_dense": 0.6665801207172954
  },
  {
@@ -986,7 +986,7 @@
    "1314_2026_quy_che_ctsv#pl-phulucii",
    "1835_2024_quy_che_dao_tao#vb-d24-p2"
   ],
-  "latency_ms": 411.45412701007444,
+  "latency_ms": 330.65819198964164,
   "max_dense": 0.6665801207172954
  },
  {
@@ -1001,7 +1001,7 @@
    "1835_2024_quy_che_dao_tao#vb-d15-p3",
    "1835_2024_quy_che_dao_tao#vb-d20-p5"
   ],
-  "latency_ms": 436.0176469926955,
+  "latency_ms": 386.80286199087277,
   "max_dense": 0.67939927104716
  },
  {
@@ -1016,7 +1016,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d11",
    "1835_2024_quy_che_dao_tao#vb-d24-p1"
   ],
-  "latency_ms": 414.69465399859473,
+  "latency_ms": 349.5824699930381,
   "max_dense": 0.67939927104716
  },
  {
@@ -1031,7 +1031,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p5",
    "1089_2026_mien_giam_hoc_phi#vb-d3-p2"
   ],
-  "latency_ms": 439.9701609945623,
+  "latency_ms": 368.6109089758247,
   "max_dense": 0.67939927104716
  },
  {
@@ -1046,7 +1046,7 @@
    "1835_2024_quy_che_dao_tao#vb-d16-p1",
    "1835_2024_quy_che_dao_tao#vb-d19-p1"
   ],
-  "latency_ms": 410.9367749915691,
+  "latency_ms": 373.26809199294075,
   "max_dense": 0.6849811452649708
  },
  {
@@ -1061,7 +1061,7 @@
    "1835_2024_quy_che_dao_tao#vb-d16-p1",
    "1835_2024_quy_che_dao_tao#vb-d2-p1"
   ],
-  "latency_ms": 398.1928450084524,
+  "latency_ms": 392.65967599931173,
   "max_dense": 0.6849811452649708
  },
  {
@@ -1076,7 +1076,7 @@
    "1835_2024_quy_che_dao_tao#vb-d19-p1",
    "1835_2024_quy_che_dao_tao#vb-d18-p2"
   ],
-  "latency_ms": 405.4930139973294,
+  "latency_ms": 399.18665000004694,
   "max_dense": 0.6849811452649708
  },
  {
@@ -1091,7 +1091,7 @@
    "1018_2026_hoc_bong#vb-d16",
    "423_2026_trang_phuc#vb-d8"
   ],
-  "latency_ms": 616.8542420055019,
+  "latency_ms": 381.9882409879938,
   "max_dense": 0.6202616506737003
  },
  {
@@ -1106,7 +1106,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d7",
    "1314_2026_quy_che_ctsv#vb-d25-p2"
   ],
-  "latency_ms": 402.4085190030746,
+  "latency_ms": 317.2237109974958,
   "max_dense": 0.6202616506737003
  },
  {
@@ -1121,7 +1121,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "1628_2026_co_van_hoc_tap#vb-d9-p2"
   ],
-  "latency_ms": 579.9884779989952,
+  "latency_ms": 338.8834639918059,
   "max_dense": 0.6202616506737003
  },
  {
@@ -1136,7 +1136,7 @@
    "1018_2026_hoc_bong#vb-d3",
    "1018_2026_hoc_bong#vb-d12"
   ],
-  "latency_ms": 603.2262119988445,
+  "latency_ms": 363.7587899866048,
   "max_dense": 0.7231353090324827
  },
  {
@@ -1151,7 +1151,7 @@
    "1018_2026_hoc_bong#vb-d3",
    "1018_2026_hoc_bong#vb-d16"
   ],
-  "latency_ms": 631.3923589914339,
+  "latency_ms": 352.15422499459237,
   "max_dense": 0.7231353090324827
  },
  {
@@ -1166,7 +1166,7 @@
    "1018_2026_hoc_bong#vb-d13",
    "1018_2026_hoc_bong#vb-d12"
   ],
-  "latency_ms": 629.9915199924726,
+  "latency_ms": 361.1483390268404,
   "max_dense": 0.7231353090324827
  },
  {
@@ -1181,7 +1181,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d6",
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p5"
   ],
-  "latency_ms": 588.782644001185,
+  "latency_ms": 362.32604502583854,
   "max_dense": 0.7325643301010132
  },
  {
@@ -1196,7 +1196,7 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
    "1835_2024_quy_che_dao_tao#vb-d4-p2"
   ],
-  "latency_ms": 594.2025969998213,
+  "latency_ms": 365.65763398539275,
   "max_dense": 0.7325643301010132
  },
  {
@@ -1211,7 +1211,7 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
    "1089_2026_mien_giam_hoc_phi#vb-d5-p4"
   ],
-  "latency_ms": 625.4946370027028,
+  "latency_ms": 366.7561600159388,
   "max_dense": 0.7325643301010132
  },
  {
@@ -1226,7 +1226,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d13",
    "1800_2026_van_hoa_hoc_duong#vb-d16"
   ],
-  "latency_ms": 693.5658010042971,
+  "latency_ms": 360.17526997602545,
   "max_dense": 0.6245852894957452
  },
  {
@@ -1241,7 +1241,7 @@
    "1835_2024_quy_che_dao_tao#vb-d6-p3",
    "1314_2026_quy_che_ctsv#vb-d19-p2"
   ],
-  "latency_ms": 673.6530920024961,
+  "latency_ms": 341.99617500416934,
   "max_dense": 0.6245852894957452
  },
  {
@@ -1256,7 +1256,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d16",
    "1800_2026_van_hoa_hoc_duong#vb-d15-p1"
   ],
-  "latency_ms": 693.6775680078426,
+  "latency_ms": 356.5333659935277,
   "max_dense": 0.6245852894957452
  },
  {
@@ -1271,7 +1271,7 @@
    "423_2026_trang_phuc#vb-d5",
    "423_2026_trang_phuc#pl-phuluc1-p1"
   ],
-  "latency_ms": 588.1050789903384,
+  "latency_ms": 360.1651810167823,
   "max_dense": 0.6613057659499925
  },
  {
@@ -1286,7 +1286,7 @@
    "423_2026_trang_phuc#vb-d5",
    "423_2026_trang_phuc#vb-d3"
   ],
-  "latency_ms": 539.1009759914596,
+  "latency_ms": 386.103313008789,
   "max_dense": 0.6351611235641774
  },
  {
@@ -1301,7 +1301,7 @@
    "423_2026_trang_phuc#vb-d4",
    "423_2026_trang_phuc#vb-d5"
   ],
-  "latency_ms": 415.528411991545,
+  "latency_ms": 349.40841898787767,
   "max_dense": 0.6613057659499925
  },
  {
@@ -1316,7 +1316,7 @@
    "1835_2024_quy_che_dao_tao#vb-d20-p6",
    "1835_2024_quy_che_dao_tao#vb-d24-p1"
   ],
-  "latency_ms": 632.4194199987687,
+  "latency_ms": 351.1308850138448,
   "max_dense": 0.6998726666201366
  },
  {
@@ -1331,7 +1331,7 @@
    "1314_2026_quy_che_ctsv#vb-d26",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4"
   ],
-  "latency_ms": 647.2747389925644,
+  "latency_ms": 350.83884600317106,
   "max_dense": 0.6998726666201366
  },
  {
@@ -1346,7 +1346,7 @@
    "1314_2026_quy_che_ctsv#vb-d31-p1",
    "1835_2024_quy_che_dao_tao#vb-d20-p6"
   ],
-  "latency_ms": 662.7869180083508,
+  "latency_ms": 384.2936599976383,
   "max_dense": 0.6998726666201366
  },
  {
@@ -1361,7 +1361,7 @@
    "1628_2026_co_van_hoc_tap#vb-d11",
    "1434_2026_tu_van_hoc_duong#vb-d3"
   ],
-  "latency_ms": 580.8233670104528,
+  "latency_ms": 350.436520006042,
   "max_dense": 0.6344151118746344
  },
  {
@@ -1376,7 +1376,7 @@
    "1314_2026_quy_che_ctsv#vb-d25-p2",
    "1835_2024_quy_che_dao_tao#vb-d28"
   ],
-  "latency_ms": 650.0837009953102,
+  "latency_ms": 355.78197898576036,
   "max_dense": 0.6344151118746344
  },
  {
@@ -1391,7 +1391,7 @@
    "1434_2026_tu_van_hoc_duong#vb-d6-p1",
    "1835_2024_quy_che_dao_tao#vb-d10-p1"
   ],
-  "latency_ms": 674.4258449907647,
+  "latency_ms": 421.9273340131622,
   "max_dense": 0.6344151118746344
  },
  {
@@ -1406,7 +1406,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4"
   ],
-  "latency_ms": 713.6144329997478,
+  "latency_ms": 338.87978599523194,
   "max_dense": 0.7137850352397594
  },
  {
@@ -1421,7 +1421,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
   ],
-  "latency_ms": 683.5356240044348,
+  "latency_ms": 338.5958400031086,
   "max_dense": 0.7119671874065896
  },
  {
@@ -1436,7 +1436,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4"
   ],
-  "latency_ms": 703.787870996166,
+  "latency_ms": 345.6316460215021,
   "max_dense": 0.7119671874065896
  },
  {
@@ -1451,7 +1451,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2"
   ],
-  "latency_ms": 619.0991590119665,
+  "latency_ms": 374.6578819991555,
   "max_dense": 0.7095910483842476
  },
  {
@@ -1466,7 +1466,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
   ],
-  "latency_ms": 468.4652789874235,
+  "latency_ms": 365.4594520048704,
   "max_dense": 0.7095910483842476
  },
  {
@@ -1481,7 +1481,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
   ],
-  "latency_ms": 628.6921830032952,
+  "latency_ms": 363.4985380049329,
   "max_dense": 0.7095910483842476
  },
  {
@@ -1496,7 +1496,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p6"
   ],
-  "latency_ms": 626.7559940024512,
+  "latency_ms": 355.5724320176523,
   "max_dense": 0.7165160348107806
  },
  {
@@ -1511,7 +1511,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1",
    "1835_2024_quy_che_dao_tao#vb-d9"
   ],
-  "latency_ms": 639.5889779960271,
+  "latency_ms": 448.04724797722884,
   "max_dense": 0.7165160348107806
  },
  {
@@ -1526,7 +1526,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
   ],
-  "latency_ms": 627.9989989998285,
+  "latency_ms": 350.9044489765074,
   "max_dense": 0.7165160348107806
  },
  {
@@ -1541,7 +1541,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
   ],
-  "latency_ms": 489.9970999977086,
+  "latency_ms": 353.56288199545816,
   "max_dense": 0.6171054472264392
  },
  {
@@ -1556,7 +1556,7 @@
    "1314_2026_quy_che_ctsv#vb-d23-p2",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6"
   ],
-  "latency_ms": 434.8289379995549,
+  "latency_ms": 333.3831389900297,
   "max_dense": 0.6171054472264392
  },
  {
@@ -1571,7 +1571,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
    "1835_2024_quy_che_dao_tao#vb-d23-p1"
   ],
-  "latency_ms": 489.43445799523033,
+  "latency_ms": 338.78338400973007,
   "max_dense": 0.6171054472264392
  },
  {
@@ -1586,7 +1586,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9"
   ],
-  "latency_ms": 418.36875000444707,
+  "latency_ms": 333.8084400165826,
   "max_dense": 0.6165693953546344
  },
  {
@@ -1601,7 +1601,7 @@
    "1314_2026_quy_che_ctsv#vb-d9-p1",
    "1628_2026_co_van_hoc_tap#vb-d6"
   ],
-  "latency_ms": 501.1864260013681,
+  "latency_ms": 341.1954240000341,
   "max_dense": 0.5762469344212694
  },
  {
@@ -1616,7 +1616,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p6"
   ],
-  "latency_ms": 629.3015889968956,
+  "latency_ms": 331.1032530036755,
   "max_dense": 0.5769484467223772
  },
  {
@@ -1631,7 +1631,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
   ],
-  "latency_ms": 450.60953799111303,
+  "latency_ms": 372.83529600244947,
   "max_dense": 0.7111721383128052
  },
  {
@@ -1646,7 +1646,7 @@
    "331_2024_danh_gia_ren_luyen#vb-d9",
    "71_2024_chuc_nang_phong_ctsv#vb-cIIm2-p3"
   ],
-  "latency_ms": 490.52995300735347,
+  "latency_ms": 404.3783130182419,
   "max_dense": 0.7111721383128052
  },
  {
@@ -1661,7 +1661,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
   ],
-  "latency_ms": 445.7940150023205,
+  "latency_ms": 366.2470759882126,
   "max_dense": 0.7111721383128052
  },
  {
@@ -1676,7 +1676,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p4"
   ],
-  "latency_ms": 623.5824840114219,
+  "latency_ms": 385.38306902046315,
   "max_dense": 0.7133839130401611
  },
  {
@@ -1691,7 +1691,7 @@
    "1018_2026_hoc_bong#vb-d7-p1",
    "331_2024_danh_gia_ren_luyen#vb-d10"
   ],
-  "latency_ms": 340.4856809938792,
+  "latency_ms": 346.009934990434,
   "max_dense": 0.7092329436997817
  },
  {
@@ -1706,7 +1706,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
    "1314_2026_quy_che_ctsv#vb-d20-p1"
   ],
-  "latency_ms": 362.27613799565006,
+  "latency_ms": 359.2930969898589,
   "max_dense": 0.7133839130401611
  },
  {
@@ -1721,7 +1721,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p10",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
   ],
-  "latency_ms": 347.98431799572427,
+  "latency_ms": 396.5057329914998,
   "max_dense": 0.6514853266205811
  },
  {
@@ -1736,7 +1736,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7"
   ],
-  "latency_ms": 339.66667400090955,
+  "latency_ms": 375.2367859997321,
   "max_dense": 0.6514853266205811
  },
  {
@@ -1751,7 +1751,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p7",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
   ],
-  "latency_ms": 341.68672999658156,
+  "latency_ms": 359.22994298744015,
   "max_dense": 0.6514853266205811
  },
  {
@@ -1766,7 +1766,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1"
   ],
-  "latency_ms": 349.2789849988185,
+  "latency_ms": 343.8626529823523,
   "max_dense": 0.6597243953079706
  },
  {
@@ -1781,7 +1781,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
    "1314_2026_quy_che_ctsv#pl-phulucii"
   ],
-  "latency_ms": 371.194535997347,
+  "latency_ms": 335.5181980005,
   "max_dense": 0.6597243953079706
  },
  {
@@ -1796,7 +1796,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2"
   ],
-  "latency_ms": 393.7393329979386,
+  "latency_ms": 347.7887540066149,
   "max_dense": 0.6597243953079706
  },
  {
@@ -1811,7 +1811,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p2",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p8"
   ],
-  "latency_ms": 405.48791601031553,
+  "latency_ms": 357.8591890109237,
   "max_dense": 0.6243309826456329
  },
  {
@@ -1826,7 +1826,7 @@
    "1835_2024_quy_che_dao_tao#vb-d28",
    "1835_2024_quy_che_dao_tao#vb-d18-p1"
   ],
-  "latency_ms": 388.60851399658713,
+  "latency_ms": 348.6346279969439,
   "max_dense": 0.49806846672501126
  },
  {
@@ -1841,7 +1841,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p5"
   ],
-  "latency_ms": 385.76261900016107,
+  "latency_ms": 364.37613898306154,
   "max_dense": 0.6243309826456329
  },
  {
@@ -1856,7 +1856,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d17",
    "1835_2024_quy_che_dao_tao#vb-d14-p2"
   ],
-  "latency_ms": 307.2804169933079,
+  "latency_ms": 421.6700200049672,
   "max_dense": 0.519581792404438
  },
  {
@@ -1871,7 +1871,7 @@
    "1835_2024_quy_che_dao_tao#vb-d18-p1",
    "1628_2026_co_van_hoc_tap#vb-d9-p2"
   ],
-  "latency_ms": 319.99811599962413,
+  "latency_ms": 292.34325501602143,
   "max_dense": 0.49507641850991035
  },
  {
@@ -1886,7 +1886,7 @@
    "1835_2024_quy_che_dao_tao#vb-d12-p1",
    "1835_2024_quy_che_dao_tao#vb-d7-p2"
   ],
-  "latency_ms": 348.05188501195516,
+  "latency_ms": 358.4497779957019,
   "max_dense": 0.519581792404438
  },
  {
@@ -1901,7 +1901,7 @@
    "1835_2024_quy_che_dao_tao#vb-d14-p1",
    "1835_2024_quy_che_dao_tao#vb-d4-p1"
   ],
-  "latency_ms": 319.8583379999036,
+  "latency_ms": 318.8411000010092,
   "max_dense": 0.6275244799227142
  },
  {
@@ -1916,7 +1916,7 @@
    "1835_2024_quy_che_dao_tao#vb-d14-p1",
    "1835_2024_quy_che_dao_tao#vb-d6-p1"
   ],
-  "latency_ms": 310.91603699314874,
+  "latency_ms": 312.3284360044636,
   "max_dense": 0.5901137590408367
  },
  {
@@ -1931,7 +1931,7 @@
    "1835_2024_quy_che_dao_tao#vb-d4-p2",
    "1835_2024_quy_che_dao_tao#vb-d10-p5"
   ],
-  "latency_ms": 309.3551390047651,
+  "latency_ms": 331.49877400137484,
   "max_dense": 0.6275244799227142
  },
  {
@@ -1946,7 +1946,7 @@
    "1314_2026_quy_che_ctsv#vb-d9-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m6-p1"
   ],
-  "latency_ms": 370.7923740003025,
+  "latency_ms": 394.12667200667784,
   "max_dense": 0.5122996248663152
  },
  {
@@ -1961,7 +1961,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d9",
    "1314_2026_quy_che_ctsv#vb-d19-p1"
   ],
-  "latency_ms": 371.8405539984815,
+  "latency_ms": 367.62903901399113,
   "max_dense": 0.48880732126192417
  },
  {
@@ -1976,7 +1976,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d6",
    "1314_2026_quy_che_ctsv#vb-d11"
   ],
-  "latency_ms": 369.35628499486484,
+  "latency_ms": 381.2245989975054,
   "max_dense": 0.5122996248663152
  },
  {
@@ -1991,7 +1991,7 @@
    "1835_2024_quy_che_dao_tao#vb-d19-p1",
    "1835_2024_quy_che_dao_tao#vb-d13-p3"
   ],
-  "latency_ms": 364.5609189989045,
+  "latency_ms": 384.04719400568865,
   "max_dense": 0.558558669176182
  },
  {
@@ -2006,7 +2006,7 @@
    "1018_2026_hoc_bong#vb-d19",
    "1835_2024_quy_che_dao_tao#vb-d13-p3"
   ],
-  "latency_ms": 359.9409610033035,
+  "latency_ms": 376.30993299535476,
   "max_dense": 0.551045113677369
  },
  {
@@ -2021,7 +2021,7 @@
    "1835_2024_quy_che_dao_tao#vb-d4-p3",
    "1835_2024_quy_che_dao_tao#vb-d5-p2"
   ],
-  "latency_ms": 492.2207060008077,
+  "latency_ms": 389.2318120051641,
   "max_dense": 0.558558669176182
  },
  {
@@ -2036,7 +2036,7 @@
    "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
    "1314_2026_quy_che_ctsv#vb-d14"
   ],
-  "latency_ms": 328.8253359933151,
+  "latency_ms": 337.0596870081499,
   "max_dense": 0.5128042713170384
  },
  {
@@ -2051,7 +2051,7 @@
    "1835_2024_quy_che_dao_tao#vb-d8-p1",
    "1835_2024_quy_che_dao_tao#vb-d19-p2"
   ],
-  "latency_ms": 317.1984960063128,
+  "latency_ms": 343.218998023076,
   "max_dense": 0.4556638111767618
  },
  {
@@ -2066,7 +2066,7 @@
    "1089_2026_mien_giam_hoc_phi#vb-d13",
    "1018_2026_hoc_bong#vb-d16"
   ],
-  "latency_ms": 327.763656998286,
+  "latency_ms": 358.35523399873637,
   "max_dense": 0.46527884797093333
  },
  {
@@ -2081,7 +2081,7 @@
    "1434_2026_tu_van_hoc_duong#vb-d8-p4",
    "1434_2026_tu_van_hoc_duong#vb-d2"
   ],
-  "latency_ms": 307.4781140021514,
+  "latency_ms": 351.9758830079809,
   "max_dense": 0.391757445544892
  },
  {
@@ -2096,7 +2096,7 @@
    "1314_2026_quy_che_ctsv#vb-d4",
    "1800_2026_van_hoa_hoc_duong#vb-d14"
   ],
-  "latency_ms": 331.53555598983075,
+  "latency_ms": 347.6969529874623,
   "max_dense": 0.32792687416076893
  },
  {
@@ -2111,7 +2111,7 @@
    "1835_2024_quy_che_dao_tao#vb-d24-p4",
    "1800_2026_van_hoa_hoc_duong#vb-d7"
   ],
-  "latency_ms": 326.78169300197624,
+  "latency_ms": 363.9090599899646,
   "max_dense": 0.391757445544892
  },
  {
@@ -2126,7 +2126,7 @@
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1",
    "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1"
   ],
-  "latency_ms": 350.9654719964601,
+  "latency_ms": 360.219700000016,
   "max_dense": 0.5480177345254776
  },
  {
@@ -2141,7 +2141,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m3",
    "1835_2024_quy_che_dao_tao#vb-d30"
   ],
-  "latency_ms": 325.1273109926842,
+  "latency_ms": 338.37280300213024,
   "max_dense": 0.5476423118754077
  },
  {
@@ -2156,7 +2156,7 @@
    "1835_2024_quy_che_dao_tao#vb-d23-p4",
    "331_2024_danh_gia_ren_luyen#vb-d12"
   ],
-  "latency_ms": 311.2887679890264,
+  "latency_ms": 411.09038901049644,
   "max_dense": 0.5480177345254776
  },
  {
@@ -2171,7 +2171,7 @@
    "2022_2026_quy_trinh_ky_luat#vb-m6-p1",
    "1800_2026_van_hoa_hoc_duong#vb-d1"
   ],
-  "latency_ms": 319.6112330042524,
+  "latency_ms": 364.3376549880486,
   "max_dense": 0.5636229515075684
  },
  {
@@ -2186,7 +2186,7 @@
    "1314_2026_quy_che_ctsv#vb-d1",
    "1800_2026_van_hoa_hoc_duong#vb-d1"
   ],
-  "latency_ms": 356.123381992802,
+  "latency_ms": 308.37367300409824,
   "max_dense": 0.4731133894256725
  },
  {
@@ -2201,7 +2201,7 @@
    "1800_2026_van_hoa_hoc_duong#vb-d7",
    "71_2024_chuc_nang_phong_ctsv#vb-cIm4"
   ],
-  "latency_ms": 359.62944899802096,
+  "latency_ms": 339.34636300546117,
   "max_dense": 0.5636229515075684
  },
  {
@@ -2216,7 +2216,7 @@
    "1835_2024_quy_che_dao_tao#vb-d4-p1",
    "1089_2026_mien_giam_hoc_phi#vb-d7"
   ],
-  "latency_ms": 337.81275000364985,
+  "latency_ms": 351.847062993329,
   "max_dense": 0.5636371878061167
  },
  {
@@ -2231,7 +2231,7 @@
    "1314_2026_quy_che_ctsv#vb-d18-p3",
    "1314_2026_quy_che_ctsv#vb-d16-p1"
   ],
-  "latency_ms": 319.5179780013859,
+  "latency_ms": 328.20845299283974,
   "max_dense": 0.4758218697468808
  },
  {
@@ -2246,7 +2246,7 @@
    "1835_2024_quy_che_dao_tao#vb-d4-p2",
    "2022_2026_quy_trinh_ky_luat#vb-m3"
   ],
-  "latency_ms": 356.19403500459157,
+  "latency_ms": 372.3988779820502,
   "max_dense": 0.5636371878061167
  }
 ]
