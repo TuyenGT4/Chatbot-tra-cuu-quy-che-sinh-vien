@@ -16,7 +16,7 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ4 code xong: schema thêm `documents`/`chat_sessions`/`chat_messages`/`admin_users`; `src/rag/generation/query_rewrite.py` (chỉ từ lượt thứ 2 của phiên); `src/rag/api/` (main/lifespan, chat SSE `meta→delta→sources→done|error`, session, documents, health, rate_limit slowapi). pytest 330/330 PASS. Chạy thật: health/documents/Lớp 1 OK; nhánh trả lời và fallback `openai_compat` CHƯA kiểm trên API thật (Gemini hết hạn mức, `.env` chưa có FALLBACK_*).
 
-- GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 404/404 PASS. Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
+- GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 412/412 PASS. Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
 
 Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ6 đánh giá + đóng gói (tune_threshold).
 

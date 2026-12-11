@@ -40,7 +40,12 @@ def create_or_reset(repo, username: str, password: str, reset: bool) -> str:
     if exists:
         repo.set_password(username, digest)
         return "reset"
-    repo.create_user(username, digest)
+    try:
+        repo.create_user(username, digest)
+    except Exception as exc:  # noqa: BLE001 — hai tiến trình cùng tạo một tên: vi phạm UNIQUE, báo gọn thay vì traceback
+        if exc.__class__.__name__ == "UniqueViolation":
+            raise AdminInputError("Tài khoản đã tồn tại; thêm --reset để đặt lại mật khẩu.") from None
+        raise
     return "created"
 
 

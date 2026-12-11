@@ -49,28 +49,36 @@ def read_chunks(path: str | Path) -> list[dict]:
         raise ChunksFileError("File chunks.jsonl không đọc được hoặc sai định dạng.") from exc
 
 
+def _sync(repo: AdminRepository, rebuild_index: Callable[[], None], chunks: list[dict]) -> ReindexReport:
+    """Đồng bộ cờ tìm kiếm theo trạng thái văn bản hiện tại rồi dựng lại BM25 (gọi trong ADMIN_LOCK)."""
+    flags = desired_flags(chunks, repo.inactive_doc_ids())
+    existing = repo.existing_chunk_ids()  # một truy vấn cho cả lượt, không gọi lại theo từng chunk
+    present = {cid: flag for cid, flag in flags.items() if cid in existing}
+    changed = repo.apply_search_flags(present)
+    rebuild_index()
+    return ReindexReport(file_chunks=len(chunks), missing_in_db=len(flags) - len(present), changed=changed,
+                         searchable=sum(present.values()))
+
+
 def reindex(repo: AdminRepository, rebuild_index: Callable[[], None], chunks_path: str | Path) -> ReindexReport:
     with ADMIN_LOCK:
-        chunks = read_chunks(chunks_path)
-        flags = desired_flags(chunks, repo.inactive_doc_ids())
-        existing = repo.existing_chunk_ids()
-        present = {cid: flag for cid, flag in flags.items() if cid in existing}
-        changed = repo.apply_search_flags(present)
-        rebuild_index()
-        return ReindexReport(file_chunks=len(chunks), missing_in_db=len(flags) - len(present), changed=changed,
-                             searchable=sum(present.values()))
+        return _sync(repo, rebuild_index, read_chunks(chunks_path))
 
 
 def set_document_active(repo: AdminRepository, rebuild_index: Callable[[], None], chunks_path: str | Path,
                         doc_id: str, is_active: bool) -> ReindexReport | None:
-    """Đổi trạng thái rồi đồng bộ cờ + BM25. Trả None nếu không có văn bản `doc_id`."""
+    """Đổi trạng thái rồi đồng bộ cờ + BM25. Trả None nếu không có văn bản `doc_id`.
+
+    Nếu đồng bộ lỗi sau khi đã đổi `is_active`, hoàn lại trạng thái cũ để `documents` và cờ của chunk không lệch nhau
+    (lỗi vẫn được ném ra cho API trả 500; tìm kiếm luôn an toàn nhờ lớp chặn ở `finalize`)."""
     with ADMIN_LOCK:
         chunks = read_chunks(chunks_path)  # đọc trước để lỗi file không để lại trạng thái nửa vời
+        was_active = doc_id not in repo.inactive_doc_ids()
         if not repo.set_document_active(doc_id, is_active):
             return None
-        flags = desired_flags(chunks, repo.inactive_doc_ids())
-        present = {cid: flag for cid, flag in flags.items() if cid in repo.existing_chunk_ids()}
-        changed = repo.apply_search_flags(present)
-        rebuild_index()
-        return ReindexReport(file_chunks=len(chunks), missing_in_db=len(flags) - len(present), changed=changed,
-                             searchable=sum(present.values()))
+        try:
+            return _sync(repo, rebuild_index, chunks)
+        except Exception:
+            logger.exception("Đồng bộ sau khi đổi trạng thái %s lỗi, hoàn lại is_active=%s", doc_id, was_active)
+            repo.set_document_active(doc_id, was_active)
+            raise

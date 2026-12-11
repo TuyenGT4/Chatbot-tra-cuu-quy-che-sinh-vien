@@ -67,12 +67,20 @@ def render_documents(api: AdminAPIClient) -> None:
     for doc in docs:
         cols = st.columns([5, 2, 2])
         label = doc.get("so_hieu") or doc["doc_id"]
-        cols[0].markdown(f"**{label}**  \n{doc.get('doc_title') or ''}")
+        state = "đang áp dụng" if doc["is_active"] else "ĐÃ TẮT"
+        cols[0].markdown(f"**{label}** · {state}  \n{doc.get('doc_title') or ''}")
         cols[1].caption(f"{doc['n_searchable']}/{doc['n_chunks']} chunk tìm được")
-        new_state = cols[2].toggle("Đang áp dụng", value=doc["is_active"], key=f"act_{doc['doc_id']}")
-        if new_state != doc["is_active"]:
-            report = api.set_document_active(doc["doc_id"], new_state)
-            st.session_state.flash = (f"Đã {'bật' if new_state else 'tắt'} {label}: đổi {report['changed']} chunk, "
+        # Nút bấm (không dùng st.toggle): widget có key giữ giá trị cũ sau khi gọi API lỗi và sẽ gọi lại ở mọi lần rerun
+        action = "Tắt" if doc["is_active"] else "Bật"
+        if cols[2].button(action, key=f"act_{doc['doc_id']}", use_container_width=True):
+            try:
+                report = api.set_document_active(doc["doc_id"], not doc["is_active"])
+            except SessionExpired:
+                raise
+            except APIError as exc:
+                st.error(f"Không {action.lower()} được {label}: {exc.message}")
+                continue
+            st.session_state.flash = (f"Đã {action.lower()} {label}: đổi {report['changed']} chunk, "
                                       f"còn {report['searchable']} chunk tìm được.")
             st.rerun()
 
