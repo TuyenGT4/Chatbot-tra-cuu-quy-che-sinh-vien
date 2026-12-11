@@ -106,14 +106,14 @@ def test_successful_login_shows_documents_reindex_and_logs(admin_app):
     assert not at.exception
     assert [h.value for h in at.subheader] == ["Văn bản quy chế", "Re-index từ chunks.jsonl",
                                                "Nhật ký hỏi đáp gần đây"]
-    assert len(at.toggle) == 2
+    assert [b.label for b in at.button if b.key and b.key.startswith("act_")] == ["Tắt", "Tắt"]
     assert len(at.dataframe) == 1
 
 
 def test_toggle_disables_document_and_shows_flash(admin_app):
     at, (_, repo, rebuilds, *_) = admin_app
     login_ui(at)
-    next(t for t in at.toggle if t.key == "act_d1").set_value(False).run()
+    next(b for b in at.button if b.key == "act_d1").click().run()
     assert not at.exception
     assert repo.docs["d1"]["is_active"] is False and len(rebuilds) == 1
     assert any("Đã tắt" in s.value for s in at.success)
@@ -142,3 +142,16 @@ def test_expired_session_returns_to_login_with_notice(admin_app):
     next(b for b in at.button if b.label == "Chạy re-index").click().run()
     assert len(at.text_input) == 2
     assert any("hết hạn" in w.value for w in at.warning)
+
+
+def test_failed_toggle_shows_error_and_does_not_retry_on_next_rerun(admin_app):
+    at, (_, repo, rebuilds, _, chunks_file) = admin_app
+    login_ui(at)
+    chunks_file.unlink()  # API sẽ trả 500
+    next(b for b in at.button if b.key == "act_d1").click().run()
+    assert any("Không tắt được" in e.value for e in at.error)
+    assert repo.docs["d1"]["is_active"] is True
+    chunks_file.write_text('{"chunk_id": "c1", "doc_id": "d1", "tim_kiem_mac_dinh": true}', encoding="utf-8")
+    at.run()  # rerun bất kỳ: không được tự gọi lại PATCH
+    assert repo.docs["d1"]["is_active"] is True and not rebuilds
+    assert not at.error

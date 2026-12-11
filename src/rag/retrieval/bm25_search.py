@@ -35,7 +35,7 @@ def index_text(row: Mapping[str, Any]) -> str:
 class BM25Index:
     chunk_ids: tuple[str, ...]
     metas: tuple[Mapping[str, Any], ...]
-    bm25: BM25Okapi
+    bm25: BM25Okapi | None
     tokenizer: Callable[[str], list[str]]
 
     @classmethod
@@ -46,13 +46,18 @@ class BM25Index:
         metas = tuple(MappingProxyType({k: r.get(k) for k in _FILTER_COLUMNS}) for r in rows)
         return cls(tuple(r["chunk_id"] for r in rows), metas, BM25Okapi(corpus), tokenizer)
 
+    @classmethod
+    def empty(cls, tokenizer: Callable[[str], list[str]] = tokenize) -> "BM25Index":
+        """Chỉ mục rỗng (admin tắt hết văn bản): mọi truy vấn BM25 trả [] thay vì lỗi."""
+        return cls((), (), None, tokenizer)
+
     def __len__(self) -> int:
         return len(self.chunk_ids)
 
     def search(self, query: str, flt: RetrievalFilter = DEFAULT_FILTER, limit: int = BM25_CANDIDATES) -> list[Candidate]:
         """Top-`limit` chunk có điểm BM25 > 0 trong tập thỏa bộ lọc."""
         terms = self.tokenizer(query)
-        if not terms:
+        if not terms or self.bm25 is None:
             return []
         scores = self.bm25.get_scores(terms)
         ranked = sorted(
@@ -67,4 +72,4 @@ def load_bm25_index(conn, tokenizer: Callable[[str], list[str]] = tokenize) -> B
     cur = conn.execute(_LOAD_SQL)
     cols = [d.name for d in cur.description]
     rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-    return BM25Index.build(rows, tokenizer)
+    return BM25Index.build(rows, tokenizer) if rows else BM25Index.empty(tokenizer)

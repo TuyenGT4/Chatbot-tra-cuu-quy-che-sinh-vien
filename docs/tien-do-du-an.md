@@ -59,3 +59,6 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 
 ## GĐ6 — Đánh giá + đóng gói
 - [ ] Chạy eval trên golden set, báo cáo, đóng gói
+
+## Review GĐ5 (trước khi merge)
+Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh = FALSE` trong DB, vì BM25 trong RAM có thể còn cũ sau khi admin tắt văn bản hoặc khi dựng lại lỗi; (2) chỉ mục BM25 rỗng hợp lệ (tắt hết văn bản không còn lỗi `ValueError`); (3) bật/tắt văn bản chỉ truy vấn `existing_chunk_ids` một lần và hoàn lại `is_active` nếu đồng bộ lỗi; (4) trang admin dùng nút thay `st.toggle` (tránh gọi lại PATCH ở mỗi rerun sau lỗi); (5) CLI báo gọn khi tạo trùng tài khoản. Giới hạn đã biết: khóa `ADMIN_LOCK` và bộ đếm rate limit chỉ trong một tiến trình (cần Redis/khóa DB nếu chạy nhiều worker, để GĐ6).

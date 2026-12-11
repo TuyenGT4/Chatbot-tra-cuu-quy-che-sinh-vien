@@ -346,3 +346,46 @@ def test_create_admin_creates_then_requires_reset_flag():
     assert repo.users["quantri"].password_hash != old
     with pytest.raises(AdminInputError):
         create_or_reset(repo, "chua-co", TEST_PASSWORD, reset=True)
+
+
+def test_set_document_active_queries_existing_chunks_once(env):
+    client, repo, *_ = env
+    calls = []
+    original = repo.existing_chunk_ids
+    repo.existing_chunk_ids = lambda: calls.append(1) or original()
+    client.patch("/api/admin/documents/d1", json={"is_active": False}, headers=auth_headers(client))
+    assert len(calls) == 1  # không truy vấn lại theo từng chunk
+
+
+def test_failed_sync_restores_previous_active_state(env):
+    client, repo, rebuilds, *_ = env
+    headers = auth_headers(client)
+
+    def boom():
+        raise RuntimeError("[MOCK] dựng BM25 lỗi")
+    env[3].rebuild_index = boom
+    with pytest.raises(RuntimeError):
+        client.patch("/api/admin/documents/d1", json={"is_active": False}, headers=headers)
+    assert repo.docs["d1"]["is_active"] is True  # hoàn lại, documents không lệch với cờ chunk
+
+
+def test_disabling_every_document_is_allowed(env):
+    client, repo, *_ = env
+    headers = auth_headers(client)
+    client.patch("/api/admin/documents/d1", json={"is_active": False}, headers=headers)
+    resp = client.patch("/api/admin/documents/d2", json={"is_active": False}, headers=headers)
+    assert resp.status_code == 200 and resp.json()["searchable"] == 0
+
+
+def test_create_admin_reports_duplicate_race_cleanly():
+    class UniqueViolation(Exception):
+        pass
+
+    class Racy(MemoryAdminRepository):
+        def create_user(self, username, password_hash):
+            raise UniqueViolation()
+
+    repo = Racy({}, {})
+    del repo.users["admin"]
+    with pytest.raises(AdminInputError, match="đã tồn tại"):
+        create_or_reset(repo, "quantri", TEST_PASSWORD, reset=False)
