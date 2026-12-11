@@ -291,7 +291,8 @@ def test_llm_error_details_not_exposed_via_session_history():
         detail = c.get(f"/api/sessions/{events[0][1]['session_id']}").json()
     assistant = detail["messages"][1]
     assert assistant["status"] == "error" and not assistant["warnings"]
-    assert "429" not in json.dumps(detail, ensure_ascii=False) and "nội bộ" not in json.dumps(detail, ensure_ascii=False)
+    dumped = json.dumps(detail, ensure_ascii=False)
+    assert "HTTP 429" not in dumped and "nội bộ" not in dumped  # không so "429" trần: UUID phiên có thể chứa chuỗi đó
 
 
 def test_answer_saved_before_sources_event_is_emitted():
