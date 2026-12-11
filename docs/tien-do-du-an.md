@@ -62,3 +62,8 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 
 ## Review GĐ5 (trước khi merge)
 Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh = FALSE` trong DB, vì BM25 trong RAM có thể còn cũ sau khi admin tắt văn bản hoặc khi dựng lại lỗi; (2) chỉ mục BM25 rỗng hợp lệ (tắt hết văn bản không còn lỗi `ValueError`); (3) bật/tắt văn bản chỉ truy vấn `existing_chunk_ids` một lần và hoàn lại `is_active` nếu đồng bộ lỗi; (4) trang admin dùng nút thay `st.toggle` (tránh gọi lại PATCH ở mỗi rerun sau lỗi); (5) CLI báo gọn khi tạo trùng tài khoản. Giới hạn đã biết: khóa `ADMIN_LOCK` và bộ đếm rate limit chỉ trong một tiến trình (cần Redis/khóa DB nếu chạy nhiều worker, để GĐ6).
+
+## GĐ6 — chuẩn bị: golden set v2 chính thức
+- `eval/golden_set_v2.json` đã duyệt 50/50 (`verified=true`, 2026-12-11); nhãn sửa theo phiếu duyệt (q010, q012, q018, q019, q031). q027 giữ nhãn `pl-phulucii-p3` vì mục "II. Giảm 70%" và dòng 6 (DTTS không phải rất ít người) nằm trọn trong p3, p4 bắt đầu từ mục III.
+- q040 đặt `known_gap=true`: đáp án nằm ngoài tìm kiếm mặc định (`tim_kiem_mac_dinh=false`), tách khỏi số đo Retrieval, vẫn dùng cho đánh giá toàn trình.
+- Số đo Retrieval v2 (40 câu trong phạm vi, không tính q040): hybrid Recall@5 0,917, Hit@5 1,000, MRR@5 0,896; dense 0,824/0,900; BM25 0,720/0,900. Chi tiết `docs/eval_retrieval_v2.md`. Số đo CHÍNH THỨC đang dùng vẫn là v1 (`docs/eval_retrieval.md`) cho tới khi người dùng chốt thay thế.
