@@ -108,6 +108,14 @@ def test_citation_summary_counts_validity_hits_and_numbers(records):
     assert s["answers_with_bad_numbers"] == 1  # q02 có số 99 không nằm trong ngữ cảnh
 
 
+def test_numbers_from_prompt_metadata_are_not_flagged():
+    chunks = {"c1": {"text": "[MOCK] không có số", "ap_dung": "[MOCK] từ 03/5/2021 đến 2026",
+                     "citation": "[MOCK-1 - Điều 4]"}}
+    row = em.citation_row(rec("q01", "answered", answer="[MOCK] áp dụng từ 03/5/2021, năm 2026 và mức 77",
+                              retrieved=["c1"]), ITEMS_BY_ID["q01"], chunks)
+    assert row["bad_numbers"] == ["77"]  # năm/ngày nằm trong `ap_dung` mà LLM đã thấy; 77 thì không
+
+
 def test_citation_row_marks_answer_without_citation():
     row = em.citation_row(rec("q01", "answered", answer="[MOCK] trả lời không trích dẫn", retrieved=["c1"]),
                           ITEMS_BY_ID["q01"], CHUNKS)

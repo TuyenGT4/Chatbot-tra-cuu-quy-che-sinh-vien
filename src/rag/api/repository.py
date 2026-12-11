@@ -52,6 +52,8 @@ class ChatRepository(Protocol):
 
     def recent_messages(self, session_id: str, limit: int) -> list[MessageRecord]: ...
 
+    def count_messages(self, session_id: str) -> int: ...
+
     def session_messages(self, session_id: str) -> list[MessageRecord]: ...
 
     def add_message(self, session_id: str, role: str, content: str, **extra: Any) -> int: ...
@@ -110,6 +112,10 @@ class PgChatRepository:
         )
         with self.pool.connection() as conn:
             return [_message(r) for r in conn.execute(sql, [session_id, limit]).fetchall()]
+
+    def count_messages(self, session_id: str) -> int:
+        with self.pool.connection() as conn:
+            return conn.execute("SELECT count(*) FROM chat_messages WHERE session_id = %s", [session_id]).fetchone()[0]
 
     def session_messages(self, session_id: str) -> list[MessageRecord]:
         return self.recent_messages(session_id, MAX_SESSION_MESSAGES)

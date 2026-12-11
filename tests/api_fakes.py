@@ -50,6 +50,9 @@ class MemoryRepository:
         self._maybe_fail("recent_messages")
         return list(self.messages[session_id][-limit:])
 
+    def count_messages(self, session_id):
+        return len(self.messages[session_id])
+
     def session_messages(self, session_id):
         return list(self.messages[session_id])
 

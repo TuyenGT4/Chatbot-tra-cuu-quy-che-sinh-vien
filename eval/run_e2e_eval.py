@@ -168,7 +168,7 @@ def _section_citations(records, items, chunks) -> list[str]:
              "(phần còn thiếu là lỗi truy xuất, không phải lỗi sinh)",
              f"- Câu có số liệu **không tìm thấy** trong ngữ cảnh: {em.fmt_pct(s['answers_with_bad_numbers'], n)}",
              "", "> Đối chiếu số liệu là kiểm tra heuristic: lấy mọi số trong câu trả lời (bỏ phần trong `[...]` và số thứ tự "
-             "đầu dòng) rồi tìm trong văn bản các chunk đã truy xuất; số suy ra bằng phép tính hoặc viết bằng chữ có thể "
+             "đầu dòng) rồi tìm trong nội dung và metadata (trích dẫn, tên/số hiệu văn bản, `ap_dung`) của các chunk đã truy xuất, tức đúng những gì prompt đưa cho LLM; số suy ra bằng phép tính hoặc viết bằng chữ có thể "
              "bị báo thừa, cần người đọc xác nhận các câu dưới đây.", ""]
     flagged = [r for r in s["rows"] if r["bad_numbers"]]
     if flagged:

@@ -25,7 +25,7 @@ from fastapi.responses import StreamingResponse
 from ..generation.pipeline import AnswerResult, AnswerStatus, StreamEvent, sources_as_dicts
 from ..generation.query_rewrite import RewriteResult
 from .rate_limit import chat_limit, limiter
-from .repository import ASSISTANT_ERROR, pair_turns
+from .repository import ASSISTANT_ERROR, MAX_SESSION_MESSAGES, pair_turns
 from .schemas import ChatRequest
 from .services import Services, get_services
 from .session import SESSION_NOT_FOUND
@@ -36,6 +36,7 @@ router = APIRouter(prefix="/api")
 
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 INTERNAL_ERROR_MESSAGE = "Hệ thống gặp lỗi, vui lòng thử lại sau."
+SESSION_FULL = "Cuộc trò chuyện đã đạt giới hạn số tin nhắn, vui lòng bắt đầu cuộc trò chuyện mới."
 HISTORY_FETCH_FACTOR = 4  # lấy dư tin nhắn để bù các lượt lỗi/thiếu câu trả lời khi ghép lượt
 
 
@@ -142,5 +143,7 @@ def chat(request: Request, body: ChatRequest, svc: Services = Depends(get_servic
         session_id = str(body.session_id)
         if svc.repo.get_session(session_id) is None:
             raise HTTPException(status_code=404, detail=SESSION_NOT_FOUND)
+        if svc.repo.count_messages(session_id) >= MAX_SESSION_MESSAGES:
+            raise HTTPException(status_code=409, detail=SESSION_FULL)
     return StreamingResponse(chat_events(svc, session_id, body.message), media_type="text/event-stream",
                              headers=SSE_HEADERS)

@@ -104,12 +104,22 @@ def unsupported_numbers(answer: str, context_texts: Iterable[str]) -> list[str]:
     return list(seen)
 
 
+# Các trường metadata mà prompt đưa cho LLM cùng nội dung chunk (xem rag.generation.prompt.format_chunk);
+# số năm/ngày trong "Áp dụng: ..." hợp lệ nên không được báo là số lạ.
+PROMPT_METADATA_FIELDS = ("citation", "doc_title", "so_hieu", "ap_dung", "effective_date")
+
+
+def chunk_context(chunk: Mapping[str, Any]) -> str:
+    parts = [str(chunk.get(f) or "") for f in PROMPT_METADATA_FIELDS]
+    return "\n".join([*parts, str(chunk.get("text") or "")])
+
+
 def citation_row(rec: Mapping[str, Any], item: Mapping[str, Any], chunks: Mapping[str, Mapping[str, Any]]) -> dict:
     expected_ids = set(item.get("expected_chunk_ids") or ())
     expected_cites = {_norm_text(c) for c in item.get("expected_citations") or ()}
     checks = rec.get("citations") or []
     cited = {cid for c in checks if c["valid"] for cid in c["chunk_ids"]}
-    context = [chunks[cid]["text"] for cid in rec.get("retrieved_ids") or () if cid in chunks]
+    context = [chunk_context(chunks[cid]) for cid in rec.get("retrieved_ids") or () if cid in chunks]
     return {
         "id": rec["id"], "n_checks": len(checks), "n_valid": sum(bool(c["valid"]) for c in checks),
         "all_valid": bool(checks) and all(c["valid"] for c in checks),

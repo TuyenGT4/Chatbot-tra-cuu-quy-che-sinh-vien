@@ -85,6 +85,14 @@ def test_messages_roundtrip_with_json_and_order(repo, session):
     assert [(t.question, t.answer) for t in pair_turns(msgs, 3)] == [("[MOCK] câu 1", "[MOCK] đáp 1")]
 
 
+def test_count_messages_counts_only_the_given_session(repo, session):
+    other = repo.create_session()
+    repo.add_message(session.id, "user", "[MOCK] a")
+    repo.add_message(session.id, "assistant", "[MOCK] b")
+    repo.add_message(other.id, "user", "[MOCK] c")
+    assert repo.count_messages(session.id) == 2 and repo.count_messages(other.id) == 1
+
+
 def test_add_message_updates_last_active_and_cascade_delete(repo, pool, session):
     with pool.connection() as conn:
         before = conn.execute("SELECT last_active_at FROM chat_sessions WHERE id = %s", [session.id]).fetchone()[0]

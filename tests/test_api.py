@@ -245,6 +245,29 @@ def test_chat_unknown_session_404_before_streaming():
     assert resp.status_code == 404 and "text/event-stream" not in resp.headers["content-type"]
 
 
+def test_chat_refuses_when_session_is_full_without_calling_llm(monkeypatch):
+    monkeypatch.setattr("rag.api.chat.MAX_SESSION_MESSAGES", 2)
+    provider = FakeProvider("fake:a", text=GOOD_ANSWER)
+    svc, repo, *_ = make_services(answer_provider=provider)
+    with client_for(svc) as c:
+        _, events = chat(c, "[MOCK] q1")  # lượt 1: 2 tin nhắn (user + assistant) -> phiên đầy
+        sid = events[0][1]["session_id"]
+        calls_before = provider.calls
+        resp = c.post("/api/chat", json={"message": "[MOCK] q2", "session_id": sid})
+    assert resp.status_code == 409 and "text/event-stream" not in resp.headers["content-type"]
+    assert "cuộc trò chuyện mới" in resp.json()["detail"]
+    assert provider.calls == calls_before and len(repo.messages[sid]) == 2  # không lưu, không gọi LLM
+
+
+def test_chat_allows_turn_while_session_below_limit(monkeypatch):
+    monkeypatch.setattr("rag.api.chat.MAX_SESSION_MESSAGES", 4)
+    with client_for(make_services()[0]) as c:
+        _, events = chat(c, "[MOCK] q1")
+        sid = events[0][1]["session_id"]
+        resp = c.post("/api/chat", json={"message": "[MOCK] q2", "session_id": sid})
+    assert resp.status_code == 200
+
+
 @pytest.mark.parametrize("body", [{}, {"message": ""}, {"message": "   "}, {"message": "x" * 1001},
                                   {"message": "a\u0000b"},
                                   {"message": "[MOCK] q", "session_id": "khong-phai-uuid"}])
