@@ -18,9 +18,9 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 412/412 PASS (441/441 sau công cụ GĐ6). Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
 
-- GĐ6 (nhánh `feat/gd6-eval`): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`) xong, lô test đầu tiên bị Gemini 429, CHƯA có số đo toàn trình. Chạy: `PYTHONPATH=src:. uv run python -m eval.run_e2e_eval --split test --strict-primary --fresh` (rồi `--resume --split dev --limit 15`).
+- GĐ6 (nhánh `feat/gd6-eval`): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`) xong; ĐÃ chạy lô test 15/15 bằng gemini-3.5-flash thuần → `docs/eval_e2e_v2.md` (SƠ BỘ: trong phạm vi 10/11 trả lời, q002 bị Lớp 2 từ chối nhầm; ngoài phạm vi 3/3; bẫy 331 lọt 0/3; TTFT p50 1,65 s). Còn tập dev 35 câu: `--resume --split dev --limit 15` (2 lô). Đã thêm giới hạn 200 tin nhắn/phiên (API 409) và `README.md`; pytest 445/445 PASS.
 
-Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ6 chạy đánh giá toàn trình 3 lô khi quota reset, README.md, tag.
+Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ6 chạy 2 lô dev còn lại khi quota reset, điền số đầy đủ vào README mục 3.3, xử lý q002 (từ chối nhầm Lớp 2) nếu muốn, tag.
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)
