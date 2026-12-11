@@ -25,3 +25,4 @@ data/
 .claude/settings.local.json
 .coverage
 htmlcov/
+*.code-workspace

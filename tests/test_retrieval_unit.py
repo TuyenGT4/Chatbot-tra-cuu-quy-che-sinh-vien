@@ -147,7 +147,7 @@ def test_rrf_rejects_non_positive_k_and_handles_empty():
 def _detail(cid, cos):
     row = {c: None for c in META_COLUMNS}
     row.update(chunk_id=cid, citation=f"[MOCK] {cid}", content="[MOCK_DOC_01] nội dung giả lập",
-               ap_dung="[MOCK] khóa", dense_cosine=cos)
+               ap_dung="[MOCK] khóa", dense_cosine=cos, tim_kiem_mac_dinh=True)
     return row
 
 
@@ -272,3 +272,62 @@ def test_cli_main_prints_results(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["cli", "[MOCK] câu hỏi"])
     cli.main()
     assert "[MOCK] a" in capsys.readouterr().out and closed == [1]
+
+
+def test_finalize_drops_chunks_flagged_out_of_default_search():
+    """Sau khi admin tắt văn bản, chỉ mục BM25 cũ có thể còn chunk đó: DB là nguồn sự thật."""
+    off = _detail("off", 0.9)
+    off["tim_kiem_mac_dinh"] = False
+    fused = [FusedResult("off", 0.03, 0.9, None, 1, None), FusedResult("on", 0.02, 0.8, None, 2, None)]
+    out = finalize(fused, {"off": off, "on": _detail("on", 0.8)})
+    assert [c.chunk_id for c in out] == ["on"]
+
+
+def test_empty_bm25_index_returns_no_candidates_and_loader_builds_it():
+    idx = BM25Index.empty()
+    assert len(idx) == 0 and idx.search("điểm B+") == []
+
+    class _Cur:
+        description = [type("D", (), {"name": n})() for n in ("chunk_id", "doc_id", "chu_de", "ap_dung",
+                                                              "tim_kiem_mac_dinh", "so_hieu", "article_title",
+                                                              "content")]
+
+        def fetchall(self):
+            return []
+
+    class _Conn:
+        def execute(self, sql):
+            return _Cur()
+
+    from rag.retrieval.bm25_search import load_bm25_index
+
+    assert len(load_bm25_index(_Conn())) == 0
+
+
+def test_retriever_survives_concurrent_index_rebuilds(monkeypatch):
+    import threading
+
+    import rag.retrieval.retriever as mod
+
+    indexes = [BM25Index.build(_rows()), BM25Index.empty()]
+    flip = iter(range(10**9))
+    monkeypatch.setattr(mod, "load_bm25_index", lambda conn: indexes[next(flip) % 2])
+    r = HybridRetriever(_FakePool(_FakeConn([])), _FakeEmbedder(), BM25Index.build(_rows()))
+    errors, stop = [], threading.Event()
+
+    def reader():
+        try:
+            while not stop.is_set():
+                r.retrieve("điểm B+", mode="bm25")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=reader) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for _ in range(200):
+        r.rebuild_bm25_index()
+    stop.set()
+    for t in threads:
+        t.join()
+    assert not errors

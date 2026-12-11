@@ -47,6 +47,10 @@ def finalize(fused: Sequence[FusedResult], details: dict[str, dict[str, Any]]) -
         row = details.get(r.chunk_id)
         if row is None:  # chunk đã bị xóa giữa chừng: bỏ qua thay vì trả dữ liệu thiếu
             continue
+        if not row["tim_kiem_mac_dinh"]:
+            # DB là nguồn sự thật (RULES.md §2): chỉ mục BM25 trong RAM có thể còn cũ ngay sau khi admin tắt văn bản
+            # (hoặc khi dựng lại chỉ mục lỗi), nên không bao giờ trả chunk đã bị loại khỏi tìm kiếm mặc định.
+            continue
         backfilled = r.dense_score is None
         dense = float(row["dense_cosine"]) if backfilled else r.dense_score
         meta = MappingProxyType({k: row[k] for k in META_COLUMNS})

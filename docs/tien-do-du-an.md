@@ -53,7 +53,12 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - Lưu ý vận hành: bộ đếm rate limit nằm trong RAM của một tiến trình; nhiều worker cần Redis (GĐ6). Chạy: `PYTHONPATH=src uv run uvicorn rag.api.main:app --host 0.0.0.0 --port 8000`
 
 ## GĐ5 — Admin + UI
-- [ ] Quản trị văn bản, giao diện chat
+- [x] Giao diện chat sinh viên `ui/chat_app.py` (Streamlit, gọi `POST /api/chat` SSE): stream từng mẩu, hộp nguồn trích dẫn, cảnh báo OCR/chưa xác minh, thông báo từ chối Lớp 1/Lớp 2, giữ phiên qua `?s=<uuid>`, danh sách văn bản ở thanh bên. Lõi tách ở `src/rag/ui/` (api_client, turn). Test: `tests/test_ui_client.py` (19), `tests/test_ui_app.py` (8, AppTest). Đã chạy thật với API + Gemini: câu trong phạm vi có trích dẫn, câu ngoài phạm vi bị từ chối.
+- [x] Giao diện chat bổ sung: `API_BASE_URL`, danh sách phiên gần đây (theo tab trình duyệt, vì API không liệt kê phiên của người khác), 4 câu gợi ý mẫu, hiện `ap_dung` trong nguồn.
+- [x] Quản trị: `api/auth.py` (đăng nhập argon2 → JWT HS256 có exp/iss/aud, giới hạn 5 lần/phút), `api/admin.py` (`/api/admin/documents`, `PATCH /documents/{doc_id}`, `/reindex`, `/logs`), `ui/admin_app.py`, CLI `python -m rag.create_admin` (không hardcode mật khẩu). Cờ `tim_kiem_mac_dinh` = cờ gốc trong chunks.jsonl VÀ văn bản đang bật, nên bật lại không làm lộ chunk vốn bị loại. Re-index không tính lại embedding. Đã thử trên DB thật: tắt 1 văn bản BM25 336→307, bật lại 336. Test: `tests/test_admin.py` (33), `tests/test_admin_ui.py` (12).
 
 ## GĐ6 — Đánh giá + đóng gói
 - [ ] Chạy eval trên golden set, báo cáo, đóng gói
+
+## Review GĐ5 (trước khi merge)
+Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh = FALSE` trong DB, vì BM25 trong RAM có thể còn cũ sau khi admin tắt văn bản hoặc khi dựng lại lỗi; (2) chỉ mục BM25 rỗng hợp lệ (tắt hết văn bản không còn lỗi `ValueError`); (3) bật/tắt văn bản chỉ truy vấn `existing_chunk_ids` một lần và hoàn lại `is_active` nếu đồng bộ lỗi; (4) trang admin dùng nút thay `st.toggle` (tránh gọi lại PATCH ở mỗi rerun sau lỗi); (5) CLI báo gọn khi tạo trùng tài khoản. Giới hạn đã biết: khóa `ADMIN_LOCK` và bộ đếm rate limit chỉ trong một tiến trình (cần Redis/khóa DB nếu chạy nhiều worker, để GĐ6).

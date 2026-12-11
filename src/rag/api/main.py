@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from slowapi.errors import RateLimitExceeded
 
 from ..db import close_pool
-from . import chat, documents, health, session
+from . import admin, auth, chat, documents, health, session
 from .rate_limit import limiter, rate_limit_handler
 from .services import Services, build_services
 
@@ -28,10 +28,10 @@ def create_app(services: Services | None = None) -> FastAPI:
             if owns_services:
                 await run_in_threadpool(close_pool)
 
-    app = FastAPI(title="Chatbot tra cứu quy chế sinh viên EPU", version="0.4.0", lifespan=lifespan)
+    app = FastAPI(title="Chatbot tra cứu quy chế sinh viên EPU", version="0.5.0", lifespan=lifespan)
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, rate_limit_handler)
-    for module in (health, session, documents, chat):
+    for module in (health, session, documents, chat, auth, admin):
         app.include_router(module.router)
     return app
 

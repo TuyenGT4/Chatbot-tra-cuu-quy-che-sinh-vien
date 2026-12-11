@@ -59,6 +59,12 @@ class Settings(BaseSettings):
     rate_limit_chat: str = Field("10/minute", alias="RATE_LIMIT_CHAT")
     rate_limit_default: str = Field("60/minute", alias="RATE_LIMIT_DEFAULT")
 
+    # Quản trị (GĐ5): JWT_ALGORITHM trong .env bị bỏ qua, thuật toán cố định HS256 để tránh tấn công đổi thuật toán
+    jwt_secret: str = Field("", alias="JWT_SECRET")
+    jwt_expire_minutes: int = Field(60, ge=1, le=1440, alias="JWT_EXPIRE_MINUTES")
+    rate_limit_login: str = Field("5/minute", alias="RATE_LIMIT_LOGIN")
+    chunks_path: str = Field("dataset_processed/chunks.jsonl", alias="CHUNKS_PATH")
+
     @property
     def dsn(self) -> str:
         """Chuỗi kết nối psycopg (không lộ trong log)."""
