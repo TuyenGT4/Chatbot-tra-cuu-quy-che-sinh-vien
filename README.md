@@ -100,18 +100,28 @@ Hybrid tốt hơn từng nhánh riêng lẻ ở cả hai bộ; chunk bẫy QĐ 3
 
 ### 3.3 Toàn trình ([docs/eval_e2e_v2.md](docs/eval_e2e_v2.md))
 
-> **SƠ BỘ: mới chạy tập test (15/50 câu)** bằng `gemini-3.5-flash` thuần (không dùng model dự phòng). Tập dev
-> (35 câu) sẽ chạy tiếp theo hạn mức 20 request/ngày của gói miễn phí. Số liệu dưới đây sẽ thay đổi khi đủ bộ.
+Chạy đủ 50/50 câu của golden set v2 bằng `gemini-3.5-flash` thuần (thinking `minimal`, không dùng model dự phòng),
+ngưỡng Lớp 1 = 0,50, top-k = 5. `q040` (known_gap) tách riêng, không tính vào các số đo chính.
 
-| Chỉ số (tập test) | Kết quả |
+| Chỉ số | Kết quả |
 |---|---|
-| Câu trong phạm vi được trả lời, trích dẫn hợp lệ | 10/11 (90,9%); 1 câu bị Lớp 2 từ chối nhầm |
-| Câu ngoài phạm vi từ chối đúng | 3/3 (Lớp 1: 1, Lớp 2: 2) |
-| Trích dẫn nằm trong ngữ cảnh truy xuất | 16/16 |
-| Trích dẫn trỏ tới chunk kỳ vọng | 10/10 câu |
-| Chunk bẫy QĐ 331 lọt vào ngữ cảnh | 0/3 câu |
-| TTFT p50 / p95 | 1,65 s / 6,00 s |
-| Tổng thời gian p50 / p95 | 3,45 s / 7,41 s |
+| Câu trong phạm vi được trả lời, trích dẫn hợp lệ (40 câu, không tính q040) | 38/40 (95,0%); 2 câu bị Lớp 2 từ chối nhầm (q002, q010), 0 câu bị Lớp 1 từ chối nhầm |
+| Câu ngoài phạm vi từ chối đúng | 9/9 (Lớp 1: 2, Lớp 2: 7); 0 câu trả lời sai |
+| Trích dẫn nằm trong ngữ cảnh truy xuất | 60/60 |
+| Trích dẫn trỏ tới chunk kỳ vọng | 38/38 câu; khớp đúng chuỗi trích dẫn kỳ vọng 37/38 (q013 trích khoản lẻ thay vì nhãn "Khoản 1-3") |
+| Câu có số liệu không tìm thấy trong ngữ cảnh (heuristic) | 1/38 (q039, báo thừa do định dạng, xem dưới) |
+| Chunk bẫy QĐ 331 lọt vào ngữ cảnh / vào nguồn trích dẫn | 0/9 / 0/9 câu |
+| Truy xuất p50 / p95 | 0,38 s / 0,76 s |
+| TTFT p50 / p95 | 1,79 s / 14,49 s |
+| Tổng thời gian p50 / p95 | 3,81 s / 15,56 s |
+
+Ghi chú các câu đáng chú ý:
+
+- **q002** (phúc khảo điểm thi): chunk đáp án `1835…#vb-d21` đứng hạng 1 nhưng LLM vẫn từ chối ở Lớp 2, tức lỗi ở khâu sinh chứ không phải truy xuất.
+- **q010** (chức năng Phòng CTSV): chunk `71…#vb-cIIm1` không vào top-5; chunk thay thế `1314…#vb-d34-p1` (cũng nằm trong nhãn) đứng hạng 1 nhưng chỉ mô tả vai trò và nhiệm vụ, LLM từ chối ở Lớp 2 (nguyên nhân từ chối là suy luận từ nội dung chunk).
+- **q040** (QĐ 543 áp dụng từ học kỳ nào, known_gap): chunk đáp án bị loại khỏi tìm kiếm mặc định, nhưng câu trả lời vẫn đúng "HK2 năm học 2025-2026" nhờ trường `ap_dung` mà prompt đưa kèm các chunk phụ lục của QĐ 543.
+- **q039** (cờ số `1.2`): báo thừa. Câu trả lời nêu "mục 1.2, 1.5 và 4.2" đúng như nguồn, nhưng nguồn viết liền `1.2,1.5` nên bộ tách số coi đó là một số. Lưu ý câu này mới trúng 2/4 chunk kỳ vọng và chỉ nêu mục 5.4.1 (1 điểm), chưa nêu 5.4.2.
+- **Đuôi p95 của độ trễ**: TTFT 11-20 s ở 5 câu (q048 và q036, q041, q042, q044), trong khi thời gian truy xuất vẫn bình thường (0,3-0,4 s), nên độ trễ nằm ở phía gọi API/mạng chứ không ở truy xuất; p50 không bị ảnh hưởng.
 
 Phương pháp, độ nhạy ngưỡng (0,50 / 0,55 / 0,57) và chi tiết từng câu nằm trong báo cáo. Đối chiếu số liệu
 trong câu trả lời với ngữ cảnh chỉ là kiểm tra heuristic.
@@ -187,7 +197,7 @@ câu trên dòng lệnh: `PYTHONPATH=src uv run python -m rag.cli "câu hỏi"`.
 
 ## 6. Giới hạn đã biết
 
-- Mới đo toàn trình trên 15/50 câu (tập test); tập dev chờ hạn mức Gemini (20 request/ngày/model, gói miễn phí).
+- Số đo toàn trình là một lần chạy duy nhất trên 50 câu (gói Gemini miễn phí hạn mức 20 request/ngày/model), chưa lặp lại để đo độ dao động; độ trễ phụ thuộc mạng/API.
 - Có câu trong phạm vi bị Lớp 2 từ chối nhầm dù đã truy xuất đúng chunk kỳ vọng (xem `q002` trong báo cáo toàn trình).
 - Bộ đếm rate limit và khóa quản trị nằm trong RAM của một tiến trình: chạy nhiều worker cần Redis hoặc khóa DB.
 - Giới hạn tin nhắn mỗi phiên là 200 (API trả 409, UI báo bắt đầu cuộc trò chuyện mới). Chưa có dọn phiên cũ (TTL).
