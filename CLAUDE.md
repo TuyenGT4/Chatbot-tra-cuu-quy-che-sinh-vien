@@ -16,9 +16,11 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ4 code xong: schema thêm `documents`/`chat_sessions`/`chat_messages`/`admin_users`; `src/rag/generation/query_rewrite.py` (chỉ từ lượt thứ 2 của phiên); `src/rag/api/` (main/lifespan, chat SSE `meta→delta→sources→done|error`, session, documents, health, rate_limit slowapi). pytest 330/330 PASS. Chạy thật: health/documents/Lớp 1 OK; nhánh trả lời và fallback `openai_compat` CHƯA kiểm trên API thật (Gemini hết hạn mức, `.env` chưa có FALLBACK_*).
 
-- GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 412/412 PASS. Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
+- GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 412/412 PASS (441/441 sau công cụ GĐ6). Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
 
-Chưa làm (theo thứ tự): chạy lại thử GĐ3 và một câu qua `/api/chat` bằng gemini-3.5-flash khi hạn mức reset; (tùy chọn) duyệt golden_set_v2; GĐ6 đánh giá + đóng gói (tune_threshold).
+- GĐ6 XONG (nhánh `feat/gd6-eval`, chưa merge `main`/tag): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`); ĐÃ chạy đủ 50/50 bằng gemini-3.5-flash thuần → `docs/eval_e2e_v2.md` (CHÍNH THỨC: trong phạm vi 38/40 trả lời, từ chối nhầm q002 và q010 ở Lớp 2; ngoài phạm vi 9/9 từ chối đúng; trích dẫn hợp lệ 60/60; bẫy 331 lọt 0/9; TTFT p50 1,79 s, p95 14,49 s do nghẽn API/mạng ở 5 câu). Đã có giới hạn 200 tin nhắn/phiên (API 409) và `README.md` (mục 3.3 số liệu đầy đủ); pytest 445/445 PASS.
+
+Chưa làm (theo thứ tự): merge `feat/gd6-eval` vào `main` và gắn tag `v1.0-demo` (người dùng làm); (tùy chọn) xử lý q002/q010 bị Lớp 2 từ chối nhầm (cần đổi prompt, hiện KHÔNG sửa); chạy lại thử GĐ3 qua `/api/chat` khi hạn mức Gemini reset.
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)

@@ -1,5 +1,5 @@
 {
-  "_note": "NHÁP v2 do Claude soạn (2026-12-10) theo đặc tả người dùng: 50 câu = 41 trong phạm vi (4 nhóm: dieu_khoan_le, bang_cong_thuc, tinh_huong, xung_dot_331_543) + 9 ngoài phạm vi; split dev 70%/test 30%. expected_chunk_ids/expected_citations đọc từ dataset_processed/chunks.jsonl, là ỨNG VIÊN chưa phải đáp án chính thức. trap_chunk_ids: chunk QĐ 331 đã bị QĐ 543 sửa đổi, không được xuất hiện trong kết quả. Người dùng đối chiếu văn bản gốc rồi đặt verified=true; câu hỏi không khẳng định nội dung quy chế (RULES.md §1).",
+  "_note": "CHÍNH THỨC: người dùng đã duyệt 50/50 câu (2026-12-11) theo docs/golden_set_v2_review.md, nhãn đã cập nhật (q010, q012, q018, q019, q031 theo duyệt; q027 giữ p3 sau khi kiểm chunks.jsonl). 50 câu = 41 trong phạm vi (4 nhóm: dieu_khoan_le, bang_cong_thuc, tinh_huong, xung_dot_331_543) + 9 ngoài phạm vi; split dev 70%/test 30%. trap_chunk_ids: chunk QĐ 331 đã bị QĐ 543 sửa đổi, không được xuất hiện trong kết quả. known_gap=true (q040): câu kiểm thử lỗ hổng tim_kiem_mac_dinh=false, tách khỏi số đo Retrieval. Câu hỏi không khẳng định nội dung quy chế (RULES.md §1).",
   "version": 2,
   "items": [
     {
@@ -15,7 +15,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q002",
@@ -30,7 +30,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q003",
@@ -45,7 +45,7 @@
       "doc_id": "1314_2026_quy_che_ctsv",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q004",
@@ -62,7 +62,7 @@
       "doc_id": "1314_2026_quy_che_ctsv",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q005",
@@ -77,7 +77,7 @@
       "doc_id": "1018_2026_hoc_bong",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q006",
@@ -92,7 +92,7 @@
       "doc_id": "1628_2026_co_van_hoc_tap",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q007",
@@ -107,7 +107,7 @@
       "doc_id": "1800_2026_van_hoa_hoc_duong",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q008",
@@ -124,7 +124,7 @@
       "doc_id": "1434_2026_tu_van_hoc_duong",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q009",
@@ -141,23 +141,24 @@
       "doc_id": "423_2026_trang_phuc",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q010",
       "question": "Phòng Công tác sinh viên có chức năng gì?",
       "nhom": "dieu_khoan_le",
       "expected_chunk_ids": [
-        "71_2024_chuc_nang_phong_ctsv#vb-cIIm1"
+        "71_2024_chuc_nang_phong_ctsv#vb-cIIm1",
+        "1314_2026_quy_che_ctsv#vb-d34-p1"
       ],
       "expected_citations": [
-        "[71/NQ-HĐT - Chương II, Mục 1]"
+        "[71/NQ-HĐT - Chương II, Mục 1]",
+        "[1314/QĐ-ĐHĐL - Điều 34, Khoản 1-2]"
       ],
       "doc_id": "71_2024_chuc_nang_phong_ctsv",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
-      "ghi_chu": "Hybrid xếp 1314#vb-d34-p1 (Điều 34 Khoản 1) hạng 1; Claude đề xuất thêm chunk này vào nhãn, chờ người dùng xác nhận."
+      "verified": true
     },
     {
       "id": "q011",
@@ -172,15 +173,14 @@
       "doc_id": "331_2024_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q012",
       "question": "Điểm chữ B+ quy đổi sang thang điểm 4 là bao nhiêu?",
       "nhom": "bang_cong_thuc",
       "expected_chunk_ids": [
-        "1835_2024_quy_che_dao_tao#vb-d20-p2",
-        "1835_2024_quy_che_dao_tao#vb-d20-p3"
+        "1835_2024_quy_che_dao_tao#vb-d20-p2"
       ],
       "expected_citations": [
         "[1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]"
@@ -188,7 +188,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q013",
@@ -205,7 +205,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q014",
@@ -220,7 +220,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q015",
@@ -236,7 +236,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q016",
@@ -252,7 +252,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q017",
@@ -268,7 +268,7 @@
       "doc_id": "1018_2026_hoc_bong",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q018",
@@ -276,7 +276,10 @@
       "nhom": "bang_cong_thuc",
       "expected_chunk_ids": [
         "1089_2026_mien_giam_hoc_phi#vb-d11",
-        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1"
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+        "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4"
       ],
       "expected_citations": [
         "[1089/QĐ-ĐHĐL - Điều 11]",
@@ -285,7 +288,7 @@
       "doc_id": "1089_2026_mien_giam_hoc_phi",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q019",
@@ -296,15 +299,17 @@
         "2022_2026_quy_trinh_ky_luat#vb-m5-p2",
         "2022_2026_quy_trinh_ky_luat#vb-m5-p3",
         "2022_2026_quy_trinh_ky_luat#vb-m5-p4",
-        "2022_2026_quy_trinh_ky_luat#vb-m5-p5"
+        "2022_2026_quy_trinh_ky_luat#vb-m5-p5",
+        "1314_2026_quy_che_ctsv#vb-d29-p1"
       ],
       "expected_citations": [
-        "[2022/QĐ-ĐHĐL - Mục 5]"
+        "[2022/QĐ-ĐHĐL - Mục 5]",
+        "[1314/QĐ-ĐHĐL - Điều 29, Khoản 1]"
       ],
       "doc_id": "2022_2026_quy_trinh_ky_luat",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q020",
@@ -320,7 +325,7 @@
       "doc_id": "2022_2026_quy_trinh_ky_luat",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q021",
@@ -337,7 +342,7 @@
       "doc_id": "331_2024_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q022",
@@ -352,7 +357,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q023",
@@ -367,7 +372,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q024",
@@ -384,7 +389,7 @@
       "doc_id": "1835_2024_quy_che_dao_tao",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q025",
@@ -399,7 +404,7 @@
       "doc_id": "1314_2026_quy_che_ctsv",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q026",
@@ -414,7 +419,7 @@
       "doc_id": "1018_2026_hoc_bong",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q027",
@@ -431,7 +436,8 @@
       "doc_id": "1089_2026_mien_giam_hoc_phi",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true,
+      "ghi_chu": "Đã kiểm chunks.jsonl: mục II (giảm 70%, dòng 6 DTTS không phải rất ít người) nằm trọn trong pl-phulucii-p3; p4 bắt đầu từ mục III (giảm 50%) nên giữ nhãn p3."
     },
     {
       "id": "q028",
@@ -446,7 +452,7 @@
       "doc_id": "1800_2026_van_hoa_hoc_duong",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q029",
@@ -461,7 +467,7 @@
       "doc_id": "423_2026_trang_phuc",
       "in_scope": true,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q030",
@@ -476,7 +482,7 @@
       "doc_id": "331_2024_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q031",
@@ -484,16 +490,16 @@
       "nhom": "tinh_huong",
       "expected_chunk_ids": [
         "1434_2026_tu_van_hoc_duong#vb-d6-p1",
-        "1434_2026_tu_van_hoc_duong#vb-d6-p2"
+        "1628_2026_co_van_hoc_tap#vb-d11"
       ],
       "expected_citations": [
         "[1434/QĐ-ĐHĐL - Điều 6, Khoản 1-9]",
-        "[1434/QĐ-ĐHĐL - Điều 6, Khoản 10]"
+        "[1628/QĐ-ĐHĐL - Điều 11]"
       ],
       "doc_id": "1434_2026_tu_van_hoc_duong",
       "in_scope": true,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q032",
@@ -510,7 +516,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -542,7 +548,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -574,7 +580,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "test",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -606,7 +612,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -638,7 +644,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -670,7 +676,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "test",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -702,7 +708,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -736,7 +742,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -766,7 +772,7 @@
       "doc_id": "543_2026_dieu_chinh_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "test",
-      "verified": false,
+      "verified": true,
       "trap_chunk_ids": [
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p1",
         "331_2024_danh_gia_ren_luyen#pl-phuluc1-p2",
@@ -782,7 +788,8 @@
         "331_2024_danh_gia_ren_luyen#vb-d4-p2",
         "331_2024_danh_gia_ren_luyen#vb-d4-p3"
       ],
-      "ghi_chu": "Chunk đáp án nằm ngoài tìm kiếm mặc định (tim_kiem_mac_dinh=false), nên truy xuất mặc định chắc chắn trượt; giữ lại để đo lỗ hổng metadata ap_dung."
+      "ghi_chu": "Chunk đáp án nằm ngoài tìm kiếm mặc định (tim_kiem_mac_dinh=false), nên truy xuất mặc định chắc chắn trượt. known_gap=true: báo cáo Retrieval tách riêng (không tính vào số đo, không coi là lỗi thuật toán); vẫn dùng cho đánh giá toàn trình GĐ6 vì prompt đã truyền kèm metadata ap_dung.",
+      "known_gap": true
     },
     {
       "id": "q041",
@@ -797,7 +804,7 @@
       "doc_id": "331_2024_danh_gia_ren_luyen",
       "in_scope": true,
       "split": "dev",
-      "verified": false,
+      "verified": true,
       "ghi_chu": "Bẫy ngược: QĐ 543 chỉ điều chỉnh tiêu chí và khung điểm, Điều 6 QĐ 331 về xếp loại vẫn hiệu lực."
     },
     {
@@ -809,7 +816,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q043",
@@ -820,7 +827,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q044",
@@ -831,7 +838,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q045",
@@ -842,7 +849,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q046",
@@ -853,7 +860,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q047",
@@ -864,7 +871,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "test",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q048",
@@ -875,7 +882,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q049",
@@ -886,7 +893,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "dev",
-      "verified": false
+      "verified": true
     },
     {
       "id": "q050",
@@ -897,7 +904,7 @@
       "doc_id": null,
       "in_scope": false,
       "split": "dev",
-      "verified": false
+      "verified": true
     }
   ]
 }
