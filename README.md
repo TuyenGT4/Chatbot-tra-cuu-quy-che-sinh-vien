@@ -9,7 +9,7 @@ khi không có căn cứ** thay vì đoán.
 
 | | |
 |---|---|
-| Kho tài liệu | 12 văn bản quy chế EPU còn hiệu lực dành cho sinh viên (từ PDF gốc, OCR và làm sạch có kiểm soát) |
+| Kho tài liệu | 13 văn bản quy chế EPU còn hiệu lực dành cho sinh viên (từ PDF gốc, OCR và làm sạch có kiểm soát) |
 | Chunk | 531 chunk, cắt theo cấu trúc pháp lý Chương → Điều → Khoản → Điểm |
 | Chunk tìm kiếm mặc định | 336 (`tim_kiem_mac_dinh = true`): loại mẫu biểu, văn bản không dành cho sinh viên, điều khoản đã bị sửa đổi |
 | Embedding | `BAAI/bge-m3` (1024 chiều, cosine) lưu trong PostgreSQL + pgvector (HNSW) |
@@ -63,7 +63,7 @@ src/rag/ui/           lõi giao diện (API client, xử lý lượt chat)
 ui/                   chat_app.py, admin_app.py (Streamlit)
 prompts/              system_prompt.md, query_rewrite.md
 db/schema.sql         schema PostgreSQL + pgvector
-dataset_processed/    chunks.jsonl và dữ liệu đã xử lý
+dataset_processed/    OCR, văn bản sạch, bảng chép tay, metadata (chunks.jsonl được sinh ra, không track)
 eval/                 golden set, đo truy xuất, đánh giá toàn trình
 docs/                 tiến độ, báo cáo đo đạc
 ```
@@ -143,7 +143,8 @@ Các lệnh dưới đây chạy ở thư mục gốc repo; mỗi lệnh dài (A
 docker compose up -d
 ```
 
-2. Nạp schema và embedding 531 chunk (idempotent; lần đầu tải bge-m3 khoảng 2 GB):
+2. Nạp schema và embedding 531 chunk (idempotent; lần đầu tải bge-m3 khoảng 2 GB). Cần có `dataset_processed/chunks.jsonl`: file này
+   được sinh ra, không nằm trong Git, tạo bằng bước 1 của [mục 4.1](#41-reproducibility--pipeline-chạy-từ-đầu):
 
 ```bash
 PYTHONPATH=src uv run python -m rag.ingest --chunks dataset_processed/chunks.jsonl --apply-schema
@@ -183,6 +184,62 @@ PYTHONPATH=src:. uv run python -m eval.run_e2e_eval --split test --strict-primar
 
 Đánh giá toàn trình ghi checkpoint sau từng câu; chạy tiếp bằng `--resume --split dev --limit 15`. Thử nhanh một
 câu trên dòng lệnh: `PYTHONPATH=src uv run python -m rag.cli "câu hỏi"`.
+
+### 4.1 Reproducibility / Pipeline chạy từ đầu
+
+Repo chỉ track mã nguồn, dữ liệu gốc đã xử lý/chép tay và báo cáo tổng kết. Các file sau **được sinh ra** và nằm trong
+`.gitignore`: `dataset_processed/chunks.jsonl`, `chunks_stats.json`, `chunks_preview.md`, `chunks_warnings.txt`,
+`ocr_cleanup_report.json`, `docs/golden_set_review.md`, `docs/golden_set_v2_review.md`, `eval/results_retrieval*.json`.
+Tái tạo từ clone mới (các bước 1 và 2 không cần DB hay khóa API; bước 3 trở đi cần PostgreSQL đã nạp dữ liệu):
+
+1. **Sinh `chunks.jsonl`** từ `ocr_text/` + `manual_tables/` + `metadata.json` (ghi lại cả `clean_text/`; khoảng 10 giây;
+   lần đầu tải tokenizer `BAAI/bge-m3`, khoảng 22 MB, không tải trọng số model):
+
+```bash
+uv run python scripts/chunk.py dataset_processed
+```
+
+2. **Kiểm tra dữ liệu** (6 tiêu chí tiền-embedding) và chạy test. Nếu thiếu `chunks.jsonl`, `pytest` tự build vào thư mục tạm
+   (không ghi vào working tree) hoặc skip kèm lý do khi offline không có tokenizer; test cần PostgreSQL tự skip nếu không có DB:
+
+```bash
+uv run python scripts/verify_dataset.py dataset_processed
+uv run pytest -q
+```
+
+3. **Nạp DB** (`docker compose up -d`, rồi lệnh ở bước 2 của mục 4): schema + embedding 531 chunk.
+4. **Đo truy xuất** (cần DB). Ghi `docs/eval_retrieval*.md` và `eval/results_retrieval*.json`:
+
+```bash
+PYTHONPATH=src:. uv run python -m eval.run_eval
+PYTHONPATH=src:. uv run python -m eval.run_eval --golden eval/golden_set_v2.json --out docs/eval_retrieval_v2.md --raw eval/results_retrieval_v2.json --notes none
+```
+
+5. **Sinh review sheet** để duyệt nhãn golden set (đọc `eval/results_retrieval*.json` từ bước 4):
+
+```bash
+PYTHONPATH=src:. uv run python -m eval.build_review_sheet
+PYTHONPATH=src:. uv run python -m eval.build_review_sheet --golden eval/golden_set_v2.json --results eval/results_retrieval_v2.json --out docs/golden_set_v2_review.md
+```
+
+6. **Đánh giá toàn trình** (cần DB và `GEMINI_API_KEY`; tốn hạn mức, xem lệnh ở mục 4 bước 7). Số liệu chính thức đã được chạy
+   một lần và lưu ở `eval/results_e2e_v2.jsonl` (kèm `eval/results_generation_trial.json`), được giữ trong Git vì kết quả LLM
+   không tái tạo y hệt được và gói miễn phí giới hạn 20 request/ngày/model. Báo cáo dựng lại từ checkpoint, không gọi LLM:
+   `PYTHONPATH=src:. uv run python -m eval.run_e2e_eval --report-only`.
+
+Đã kiểm chứng: bước 1 sinh lại **y hệt từng byte** `chunks.jsonl`, `chunks_stats.json`, `chunks_preview.md`, `chunks_warnings.txt`,
+`ocr_cleanup_report.json` và `clean_text/`. Review sheet v1 cũng sinh lại y hệt; bản v2 chỉ khác dòng tiêu đề (sửa tay).
+
+### 4.2 Data Versioning
+
+Kho hiện tại gồm 13 văn bản, nên `dataset_processed/ocr_text/` (OCR thô) và `clean_text/` (văn bản sạch, gốc của `char_start`/`char_end`
+trong chunk) được **tạm track trong Git**: nhỏ (khoảng 2,7 MB), diff đọc được, và ai clone về cũng tái tạo toàn bộ chunk mà không cần
+chạy lại OCR. PDF gốc (`data/`) không track vì nặng và tải lại được từ epu.edu.vn. Các artifact sinh ra thì không track, vì đã chứng minh tái tạo được từ
+đầu vào ở trên.
+
+Khi mở rộng lên production (nhiều văn bản, cập nhật thường xuyên), nên chuyển dữ liệu sang Object Storage (S3/GCS) hoặc
+[DVC](https://dvc.org/): Git chỉ giữ file con trỏ `.dvc`, mỗi phiên bản dữ liệu gắn với một commit; `chunks.jsonl` có thể được CI sinh lại và
+đẩy lên bucket kèm hash của đầu vào (`ocr_text`, `manual_tables`, `scripts/chunk.py`) để truy vết bản dữ liệu nào đã tạo ra chỉ số đo nào.
 
 ## 5. Kịch bản demo 4 bước
 
