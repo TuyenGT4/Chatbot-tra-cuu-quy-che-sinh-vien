@@ -15,8 +15,8 @@ def items():
 
 
 @pytest.fixture(scope="module")
-def chunks():
-    with (ROOT / "dataset_processed/chunks.jsonl").open(encoding="utf-8") as fh:
+def chunks(chunks_path):
+    with chunks_path.open(encoding="utf-8") as fh:
         return {c["chunk_id"]: c for c in map(json.loads, fh)}
 
 

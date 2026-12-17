@@ -15,13 +15,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from chunk import apply_patches  # noqa: E402
 from text_cleanup import split_units_by_tokens  # noqa: E402
 
-CHUNKS = ROOT / "dataset_processed" / "chunks.jsonl"
-needs_chunks = pytest.mark.skipif(not CHUNKS.exists(), reason="chưa chạy scripts/chunk.py")
-
 
 @pytest.fixture(scope="module")
-def chunks():
-    return [json.loads(l) for l in CHUNKS.open(encoding="utf-8")]
+def chunks(chunks_path):
+    with chunks_path.open(encoding="utf-8") as fh:
+        return [json.loads(l) for l in fh]
 
 
 def _text(c):
@@ -36,30 +34,25 @@ D1835 = "1835_2024_quy_che_dao_tao#vb-d"
 REVIEW_MARKERS = ["STATUS", "DRAFT", "CẦN ĐỐI CHIẾU", "CHỜ DUYỆT", "manual_table:", "<!--", "-->"]
 
 
-@needs_chunks
 def test_no_review_notes_in_chunks(chunks):
     bad = [(c["chunk_id"], m) for c in chunks for m in REVIEW_MARKERS if m in _text(c)]
     assert not bad, bad[:5]
 
 
-@needs_chunks
 def test_no_superscript_or_unicode_subscript_symbols(chunks):
     bad = [c["chunk_id"] for c in chunks if re.search(r"[BCD]⁺|[₀-₉]", _text(c))]
     assert not bad, bad[:5]
 
 
-@needs_chunks
 def test_no_noisy_chunk_is_searchable_by_default(chunks):
     bad = [c["chunk_id"] for c in chunks if c["ocr_noisy_table"] and c["tim_kiem_mac_dinh"]]
     assert not bad, bad
 
 
-@needs_chunks
 def test_noisy_flag_only_remains_for_331(chunks):
     assert {c["doc_id"] for c in chunks if c["ocr_noisy_table"]} <= {"331_2024_danh_gia_ren_luyen"}
 
 
-@needs_chunks
 def test_1835_dieu20_keeps_all_khoan(chunks):
     t = _joined(chunks, D1835 + "20")
     assert "a = (a_1*3 + a_2*7)/10" in t and "a = (a_1*5 + a_2*5)/10" in t
@@ -69,7 +62,6 @@ def test_1835_dieu20_keeps_all_khoan(chunks):
     assert re.search(r"30\s*%", t), "mất quy định cấm thi 30%"
 
 
-@needs_chunks
 def test_1835_dieu23_keeps_definitions_and_tables(chunks):
     t = _joined(chunks, D1835 + "23")
     assert "B+ tương ứng với 3,5" in t
@@ -79,7 +71,6 @@ def test_1835_dieu23_keeps_definitions_and_tables(chunks):
     assert re.search(r"6\.\s+Điểm trung bình tích lũy", t), "mất định nghĩa ĐTB tích lũy (khoản 6)"
 
 
-@needs_chunks
 def test_1835_dieu23_second_table_does_not_inherit_first_table_header(chunks):
     for c in chunks:
         if c["chunk_id"].startswith(D1835 + "23"):
@@ -89,7 +80,6 @@ def test_1835_dieu23_second_table_does_not_inherit_first_table_header(chunks):
                 assert "| Trình độ | Số tín chỉ tích lũy | Chi tiết - Kĩ sư | Chi tiết - Cử nhân |" in lines[:first_nam], c["chunk_id"]
 
 
-@needs_chunks
 def test_1835_dieu24_typos_fixed(chunks):
     t = _joined(chunks, D1835 + "24")
     assert "xử lú" not in t and "cho sinh về" not in t
@@ -97,7 +87,6 @@ def test_1835_dieu24_typos_fixed(chunks):
     assert "Thông báo cho sinh viên về kết quả xử lý học tập theo tín chỉ" in t
 
 
-@needs_chunks
 def test_1089_pl2_group_headings_not_orphaned(chunks):
     pl2 = [c for c in chunks if c["chunk_id"].startswith("1089_2026_mien_giam_hoc_phi#pl-phulucii")]
     assert len(pl2) > 1
@@ -109,14 +98,12 @@ def test_1089_pl2_group_headings_not_orphaned(chunks):
     assert re.search(r"\| II\. SINH VIÊN[^\n]*\n\| \d+ \|", t)
 
 
-@needs_chunks
 def test_1089_pl3_is_form_and_labelled(chunks):
     c = next(c for c in chunks if "MẪU ĐƠN ĐỀ NGHỊ HƯỚNG CHÍNH SÁCH" in _text(c) and c["chunk_id"].startswith("1089"))
     assert c["article"] == "Phụ lục III"
     assert c["loai_noi_dung"] == "mau_bieu" and c["tim_kiem_mac_dinh"] is False
 
 
-@needs_chunks
 def test_every_chunk_has_ap_dung_key_and_clean_article_title(chunks):
     assert all("ap_dung" in c for c in chunks)
     assert any(c["ap_dung"] for c in chunks)
@@ -124,7 +111,6 @@ def test_every_chunk_has_ap_dung_key_and_clean_article_title(chunks):
     assert d20["article_title"] and not re.search(r"['\"’”:;\-–]\s*$", d20["article_title"])
 
 
-@needs_chunks
 def test_1835_dieu24_keeps_table_and_khoan4(chunks):
     t = _joined(chunks, D1835 + "24")
     assert "Rà soát, đánh giá và tổng hợp dữ liệu điểm trung bình học kỳ" in t
@@ -134,31 +120,26 @@ def test_1835_dieu24_keeps_table_and_khoan4(chunks):
     assert points == ["a)", "b)", "c)", "đ)"], points      # bản in: a, b, c, đ (không có d)
 
 
-@needs_chunks
 def test_1835_formulas_and_thresholds(chunks):
     assert "TCHP_i * MHP_i" in _joined(chunks, D1835 + "4")
     assert "b = (b_1*3 + b_2*7)/10" in _joined(chunks, D1835 + "26")
     assert "≥ 3,60" in _joined(chunks, D1835 + "28")
 
 
-@needs_chunks
 def test_1800_oneuni_and_email(chunks):
     t = _joined(chunks, "1800_2026_van_hoa_hoc_duong")
     assert "(App OneUni)" in t and "cthssv@epu.edu.vn" in t
 
 
-@needs_chunks
 def test_1018_has_kkht_not_kkhit(chunks):
     t = _joined(chunks, "1018_2026_hoc_bong")
     assert "KKHIT" not in t and "KKHT" in t
 
 
-@needs_chunks
 def test_2022_abbreviation_table_has_cvht(chunks):
     assert "| 2 | CVHT | Cố vấn học tập. |" in _joined(chunks, "2022_2026_quy_trinh_ky_luat")
 
 
-@needs_chunks
 def test_543_tail_and_pl2_present(chunks):
     t = _joined(chunks, "543_2026_dieu_chinh_danh_gia_ren_luyen")
     assert "ngày 12 tháng 3 năm 2026" in t
