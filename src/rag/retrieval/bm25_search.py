@@ -6,9 +6,10 @@ Gọi `load_bm25_index` lại để dựng lại chỉ mục sau khi dữ liệu
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 from rank_bm25 import BM25Okapi
 
@@ -39,7 +40,7 @@ class BM25Index:
     tokenizer: Callable[[str], list[str]]
 
     @classmethod
-    def build(cls, rows: Sequence[Mapping[str, Any]], tokenizer: Callable[[str], list[str]] = tokenize) -> "BM25Index":
+    def build(cls, rows: Sequence[Mapping[str, Any]], tokenizer: Callable[[str], list[str]] = tokenize) -> BM25Index:
         if not rows:
             raise ValueError("Không có chunk nào để dựng chỉ mục BM25")
         corpus = [tokenizer(index_text(r)) for r in rows]
@@ -47,7 +48,7 @@ class BM25Index:
         return cls(tuple(r["chunk_id"] for r in rows), metas, BM25Okapi(corpus), tokenizer)
 
     @classmethod
-    def empty(cls, tokenizer: Callable[[str], list[str]] = tokenize) -> "BM25Index":
+    def empty(cls, tokenizer: Callable[[str], list[str]] = tokenize) -> BM25Index:
         """Chỉ mục rỗng (admin tắt hết văn bản): mọi truy vấn BM25 trả [] thay vì lỗi."""
         return cls((), (), None, tokenizer)
 

@@ -5,7 +5,7 @@ Giữ nguyên dense_score / bm25_score gốc; chunk vắng ở nhánh nào thì 
 """
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from .types import Candidate, FusedResult
 

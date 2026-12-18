@@ -4,9 +4,9 @@ Dữ liệu chỉ là [MOCK]; JWT_SECRET trong test là chuỗi giả, không ph
 """
 import json
 import os
-from datetime import datetime, timezone
 import sys
 import time
+from datetime import UTC, datetime
 
 import jwt
 import pytest
@@ -24,10 +24,10 @@ from rag.api.repository_admin import AdminDocument, AdminUser, LogEntry  # noqa:
 from rag.config import get_settings  # noqa: E402
 from rag.create_admin import AdminInputError, create_or_reset, validate  # noqa: E402
 
-TEST_SECRET = "[MOCK]-khoa-jwt-chi-dung-trong-test-0123456789"
+TEST_SECRET = "[MOCK]-khoa-jwt-chi-dung-trong-test-0123456789-0123456789-0123456789"  # >= 64 byte: tránh InsecureKeyLengthWarning của PyJWT khi test ký thử HS512
 TEST_PASSWORD = "[MOCK]-mat-khau-test-1"
 PASSWORD_HASH = hash_password(TEST_PASSWORD)
-NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 class MemoryAdminRepository:

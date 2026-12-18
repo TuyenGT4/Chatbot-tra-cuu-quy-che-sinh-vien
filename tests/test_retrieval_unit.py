@@ -18,7 +18,6 @@ from rag.retrieval.tokenizer import tokenize  # noqa: E402
 from rag.retrieval.types import Candidate, FusedResult  # noqa: E402
 from rag.retrieval.validity_filter import DEFAULT_FILTER, RetrievalFilter  # noqa: E402
 
-
 # ---------------- validity_filter ----------------
 
 def test_default_filter_only_tim_kiem_mac_dinh():

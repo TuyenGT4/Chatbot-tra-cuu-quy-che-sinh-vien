@@ -15,9 +15,10 @@ import argparse
 import json
 import os
 import time
-from datetime import datetime, timezone
+from collections.abc import Callable, Iterable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any
 
 from eval import e2e_metrics as em
 
@@ -53,7 +54,7 @@ def make_record(item: dict, result: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": item["id"], "split": item["split"], "nhom": item.get("nhom"), "in_scope": item["in_scope"],
         "known_gap": bool(item.get("known_gap")), **result,
-        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ts": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 
 
@@ -266,7 +267,7 @@ def render_report(records: Sequence[dict], items_list: Sequence[dict], chunks: d
               "chạy tiếp bằng `--resume`.")
     n_err = sum(r["status"] == em.ERROR for r in records)
     lines = [f"# Đánh giá toàn trình GĐ6 trên golden set v2 ({'ĐẦY ĐỦ' if complete else 'SƠ BỘ'})", "", banner, "",
-             f"- Thời điểm dựng báo cáo: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+             f"- Thời điểm dựng báo cáo: {datetime.now(UTC).isoformat(timespec='seconds')}",
              f"- Model chính: `{meta['primary']}` (thinking `{meta['thinking']}`); ngưỡng Lớp 1 = {meta['threshold']:.2f}; "
              f"top-k = {meta['top_k']}",
              f"- Golden set: `eval/golden_set_v2.json` ({len(items_list)} câu, đã duyệt 50/50); dữ liệu thô "

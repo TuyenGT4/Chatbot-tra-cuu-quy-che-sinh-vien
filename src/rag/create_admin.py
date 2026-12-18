@@ -66,8 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         password = _read_password(args.password_stdin)
-        from .db import close_pool, get_pool
         from .api.repository_admin import PgAdminRepository
+        from .db import close_pool, get_pool
 
         try:
             result = create_or_reset(PgAdminRepository(get_pool()), args.username, password, args.reset)

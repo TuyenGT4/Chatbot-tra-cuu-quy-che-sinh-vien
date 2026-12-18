@@ -7,12 +7,20 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from datetime import datetime, timezone
+from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from eval.metrics import (
-    choose_threshold, evaluate_threshold, hit_at_k, mean, mrr_at_k, ndcg_at_k, percentile, recall_at_k,
+    choose_threshold,
+    evaluate_threshold,
+    hit_at_k,
+    mean,
+    mrr_at_k,
+    ndcg_at_k,
+    percentile,
+    recall_at_k,
 )
 
 MODES = ("dense", "bm25", "hybrid")
@@ -154,7 +162,7 @@ def render_report(records, items, top_k: int, n_verified: int, current_threshold
         "",
         status,
         "",
-        f"- Thời điểm: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+        f"- Thời điểm: {datetime.now(UTC).isoformat(timespec='seconds')}",
         f"- Golden set: {len(items)} câu ({n_in} trong phạm vi, {len(items) - n_in} ngoài phạm vi), chia dev/test"
         + (f"; {n_gap} câu `known_gap` tách khỏi số đo" if n_gap else ""),
         f"- top-k = {top_k}; ứng viên mỗi nhánh = 20; RRF k = 60; pre-filter `tim_kiem_mac_dinh = TRUE`",

@@ -44,4 +44,34 @@ markers = [
 dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.16.9",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"  # khớp .python-version
+extend-exclude = ["dataset_processed", "data", ".tmp_pdf_pages"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = [
+    "E501",  # comment/docstring tiếng Việt dài; không ép xuống dòng để tránh diff nhiễu
+    # TODO: dọn dần ở PR riêng (các rule legacy, chưa sửa ở đợt này vì có thể ảnh hưởng hành vi/đọc code)
+    "E702",  # nhiều câu lệnh trên một dòng (;)
+    "E741",  # tên biến mơ hồ (l, O, I)
+    "B905",  # zip() thiếu strict=; thêm strict= có thể đổi hành vi khi độ dài lệch
+    "UP042",  # (str, Enum) -> StrEnum
+    "F841",  # biến cục bộ không dùng
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Cố ý sys.path.insert(...) trước khi import `rag` nên import không nằm đầu file.
+"tests/*" = ["E402"]
+"ui/*" = ["E402"]
+# test_admin_ui.py import fixture pytest `env` từ test_admin rồi nhận lại qua tham số hàm test: mẫu fixture
+# chuẩn của pytest nên F811 là false positive. Chỉ áp cho đúng file này, không ignore toàn bộ tests/.
+"tests/test_admin_ui.py" = ["F811"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Depends() trong tham số mặc định là cách dùng chuẩn của FastAPI, không phải lỗi B008.
+extend-immutable-calls = ["fastapi.Depends"]

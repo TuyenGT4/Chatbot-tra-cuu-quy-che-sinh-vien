@@ -5,9 +5,10 @@ chạy chúng trên threadpool, không chặn event loop. Toàn bộ truy vấn 
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Any, Protocol, Sequence
+from typing import Any, Protocol
 
 from psycopg.types.json import Jsonb
 

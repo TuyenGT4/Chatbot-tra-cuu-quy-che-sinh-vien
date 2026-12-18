@@ -5,10 +5,11 @@ System prompt KHÔNG viết trong code (RULES.md §3); file Markdown chứa plac
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 # Câu thông báo hệ thống (RULES.md §3.2) — được phép đặt trong code vì không phải nội dung quy chế.
 REFUSAL_MESSAGE = "Tôi không tìm thấy thông tin này trong các văn bản quy chế hiện có."

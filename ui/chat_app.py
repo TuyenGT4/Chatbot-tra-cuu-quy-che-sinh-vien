@@ -18,7 +18,13 @@ import streamlit as st  # noqa: E402
 
 from rag.ui.api_client import APIError, ChatAPIClient  # noqa: E402
 from rag.ui.turn import (  # noqa: E402
-    OCR_NOISY_NOTICE, TurnState, apply_event, escape_markdown, source_heading, status_notice, turn_from_history,
+    OCR_NOISY_NOTICE,
+    TurnState,
+    apply_event,
+    escape_markdown,
+    source_heading,
+    status_notice,
+    turn_from_history,
 )
 
 PAGE_TITLE = "Chatbot tra cứu quy chế sinh viên EPU"

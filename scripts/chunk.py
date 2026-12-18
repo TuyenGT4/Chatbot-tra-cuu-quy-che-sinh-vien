@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Chunk v2 - văn bản quy chế EPU theo Chương -> Điều -> Khoản (RULES.md §2).
 
 Đọc : <base>/metadata.json, <base>/ocr_text/<doc_id>.txt, <base>/manual_tables/manifest.json
@@ -23,13 +22,23 @@ v3 (trước embedding):
 
 Chạy: uv run python scripts/chunk.py dataset_processed [--max-tokens 480] [--tokenizer BAAI/bge-m3]
 """
-import argparse, json, os, re, sys, unicodedata
+import argparse
+import json
+import os
+import re
+import sys
+import unicodedata
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from text_cleanup import (  # noqa: E402
-    OcrFixer, collapse_garbage_tokens, is_junk_line, is_title_continuation,
-    normalize_mau_label, normalize_phuluc_label, split_units_by_tokens,
+    OcrFixer,
+    collapse_garbage_tokens,
+    is_junk_line,
+    is_title_continuation,
+    normalize_mau_label,
+    normalize_phuluc_label,
+    split_units_by_tokens,
 )
 
 BASE = OCR = MAN = CLEAN = ""  # gán trong main() từ tham số dòng lệnh
@@ -395,7 +404,7 @@ def main(argv=None):
 
         # ---- 1) dựng văn bản sạch + danh sách dòng có offset ----
         doc_text, pos = [], 0
-        def emit(text):
+        def emit(text, doc_text=doc_text):  # bind: doc_text là list riêng của từng văn bản (chỉ append)
             nonlocal pos
             s = pos; doc_text.append(text); pos += len(text) + 1
             return (text, s, s + len(text))
@@ -415,13 +424,13 @@ def main(argv=None):
                         page_start=1, page_end=1, units=[], manual=False)
         cur = preamble
 
-        def close():
+        def close(segs=segs):  # bind: segs là list riêng của từng văn bản (chỉ append)
             nonlocal cur
             if cur is not None and (cur["units"] or cur.get("heading_in_body") or (cur["kind"] == "phuluc" and cur.get("head"))):
                 segs.append(cur)
             cur = None
 
-        def phan_code():
+        def phan_code(phan_idx):  # nhận phan_idx làm tham số vì biến này đổi sau khi định nghĩa hàm
             return "quyet_dinh" if phan_idx == 1 else "van_ban_kem_theo"
 
         idx = 0
@@ -451,7 +460,7 @@ def main(argv=None):
                     if in_phuluc:      # nhãn Phụ lục OCR hỏng kế tiếp phải suy theo Phụ lục chép tay này
                         _, pl_num, pl_roman = normalize_phuluc_label(blk["label"].split(" ", 2)[-1], pl_num, pl_roman)
                     u = emit(blk["text"])
-                    cur = dict(kind="manual", phan=blk["phan"] if "phan" in blk else phan_code(),
+                    cur = dict(kind="manual", phan=blk["phan"] if "phan" in blk else phan_code(phan_idx),
                                chuong=None, article=blk["label"], title=blk["title"], khoan=None,
                                page_start=blk["page_start"], page_end=blk["page_end"], units=[u],
                                manual=True, ocr_corrected=True)
@@ -459,7 +468,7 @@ def main(argv=None):
                     if blk["label"].startswith("Mục "):
                         last_muc = int(blk["label"].split()[1])
                     close()
-                    cur = dict(kind="body", phan=phan_code(), chuong=None, article=None, title="", khoan=None,
+                    cur = dict(kind="body", phan=phan_code(phan_idx), chuong=None, article=None, title="", khoan=None,
                                page_start=page, page_end=page, units=[], manual=False)
                     cur_dummy = True
                 continue
@@ -503,7 +512,7 @@ def main(argv=None):
                             and not DIEU_RE.match(items[idx][1]) and not SUBMUC_RE.match(items[idx][1]):
                         tl.append(items[idx][1]); idx += 1
                     chuong_title = " ".join(tl)
-                    cur = dict(kind="chuong", head=[emit(ln)] + [emit(t) for t in tl], phan=phan_code(), chuong=f"Chương {chuong_no} - {chuong_title}",
+                    cur = dict(kind="chuong", head=[emit(ln)] + [emit(t) for t in tl], phan=phan_code(phan_idx), chuong=f"Chương {chuong_no} - {chuong_title}",
                                article=f"Chương {chuong_no}", title=chuong_title, khoan=None,
                                page_start=page_here, page_end=page_here, units=[], manual=False, flag=flag)
                     continue
@@ -518,7 +527,7 @@ def main(argv=None):
                             and not DIEU_RE.match(items[idx][1]) and not SUBMUC_RE.match(items[idx][1]) and not CHUONG_RE.match(items[idx][1]):
                         tl.append(items[idx][1]); idx += 1
                     sub_muc = f"Mục {int(digits[-1]) if len(digits)>1 and digits[0] in '1' and False else int(digits[0])} - " + " ".join(tl)
-                    cur = dict(kind="body", phan=phan_code(), chuong=None, article=None, title="", khoan=None,
+                    cur = dict(kind="body", phan=phan_code(phan_idx), chuong=None, article=None, title="", khoan=None,
                                page_start=page_here, page_end=page_here, units=[], manual=False, head=[emit(ln)] + [emit(t) for t in tl[1:]])
                     continue
             pm = PHULUC_RE.match(ln)
@@ -588,7 +597,7 @@ def main(argv=None):
                         heads.append(emit(items[idx][1])); idx += 1
                     ttl = re.sub(r"[\s'\"’”:;\-–]+$", "", ttl).rstrip(".")   # bỏ đuôi rác OCR ('' : - :) ở tên Điều
                     long_title = (phan_idx == 1) or len(ttl) > 120
-                    cur = dict(kind="dieu", head=heads, sub_muc=sub_muc, heading_in_body=long_title, phan=phan_code(), chuong=(f"Chương {chuong_no} - {chuong_title}" if chuong_no and phan_idx >= 2 else None),
+                    cur = dict(kind="dieu", head=heads, sub_muc=sub_muc, heading_in_body=long_title, phan=phan_code(phan_idx), chuong=(f"Chương {chuong_no} - {chuong_title}" if chuong_no and phan_idx >= 2 else None),
                                article=f"Điều {n}", title=("" if long_title else ttl), khoan=None,
                                page_start=page_here, page_end=page_here, units=[], manual=False, dieu_no=n)
                     continue
@@ -597,7 +606,7 @@ def main(argv=None):
             if skip_noinhan:
                 continue
             if cur is None:
-                cur = dict(kind="body", phan=phan_code(), chuong=None, article=None, title="", khoan=None,
+                cur = dict(kind="body", phan=phan_code(phan_idx), chuong=None, article=None, title="", khoan=None,
                            page_start=page_here, page_end=page_here, units=[], manual=False)
             cur["units"].append(emit(ln))
             cur["page_end"] = max(cur["page_end"], page_here)

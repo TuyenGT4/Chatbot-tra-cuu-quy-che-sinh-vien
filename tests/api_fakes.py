@@ -5,7 +5,7 @@ Chỉ dùng văn bản [MOCK] (RULES.md §1).
 import os
 import sys
 import uuid
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from threading import Lock
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -38,7 +38,7 @@ class MemoryRepository:
 
     def create_session(self):
         self._maybe_fail("create_session")
-        rec = SessionRecord(str(uuid.uuid4()), datetime.now(timezone.utc))
+        rec = SessionRecord(str(uuid.uuid4()), datetime.now(UTC))
         self.sessions[rec.id] = rec
         self.messages[rec.id] = []
         return rec
@@ -62,7 +62,7 @@ class MemoryRepository:
             mid = next(self._ids)
         self.messages[session_id].append(
             MessageRecord(mid, role, content, extra.get("status"), extra.get("sources"), extra.get("warnings"),
-                          datetime.now(timezone.utc))
+                          datetime.now(UTC))
         )
         self.extras.append({"session_id": session_id, "role": role, "content": content, **extra})
         return mid

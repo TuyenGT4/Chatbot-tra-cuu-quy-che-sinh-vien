@@ -17,7 +17,7 @@ import statistics
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 TARGET_INPUT_TOKENS = 1500
@@ -193,7 +193,7 @@ def main() -> int:
     reports = [bench_model(client, m, prompt, args.runs, config) for m in models]
     meta = {
         "thinking_level": args.thinking_level or "mặc định",
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
         "n_chunks": len(picked),
         "approx_tokens": sum(int(c.get("n_tokens") or 0) for c in picked),
         "runs": args.runs,

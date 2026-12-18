@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src
+      # Đường dẫn tuyệt đối (GitHub Actions không mở rộng ~ trong khối env).
+      HF_HOME: /home/runner/.cache/huggingface
+      # Giá trị GIẢ chỉ dành cho container DB tạm của CI. GEMINI_API_KEY / JWT_SECRET cố ý để trống:
+      # Settings có mặc định "" và test dùng LLM giả nên không cần khóa thật.
+      POSTGRES_USER: ci_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: rag_ci
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17   # khớp docker-compose.yml
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: rag_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d rag_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài uv (có cache)
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Cache HuggingFace (tokenizer BAAI/bge-m3 cho scripts/chunk.py)
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.HF_HOME }}
+          key: hf-bge-m3-tokenizer-${{ hashFiles('scripts/chunk.py') }}
+          restore-keys: hf-bge-m3-tokenizer-
+
+      - name: Cài dependency (uv.lock)
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Sinh chunks.jsonl (file sinh ra, không nằm trong Git)
+        run: uv run python scripts/chunk.py dataset_processed
+
+      - name: Nạp schema + 531 chunk vào PostgreSQL (vector GIẢ deterministic, chỉ cho CI)
+        run: uv run python scripts/ci_seed_db.py
+
+      - name: Test không cần DB
+        run: uv run pytest -m "not db" -q -rs
+
+      - name: Test cần DB (phải đúng 15 test, 0 skipped, 0 failed)
+        run: |
+          uv run pytest -m db -q -rs --junitxml=db-tests.xml
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("db-tests.xml").getroot()
+          suite = root if root.tag == "testsuite" else root.find("testsuite")
+          total, skipped = int(suite.get("tests")), int(suite.get("skipped"))
+          bad = int(suite.get("failures")) + int(suite.get("errors"))
+          print(f"DB tests: total={total} skipped={skipped} failed/errors={bad}")
+          if total != 15 or skipped != 0 or bad != 0:
+              sys.exit("Kỳ vọng đúng 15 test DB, 0 skipped, 0 lỗi.")
+          PY
+
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Kiểm tra docker build (không push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: rag-chatbot:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

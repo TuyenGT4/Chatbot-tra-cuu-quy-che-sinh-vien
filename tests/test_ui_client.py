@@ -20,10 +20,21 @@ from rag.config import get_settings  # noqa: E402
 from rag.generation.llm_client import RetryableLLMError  # noqa: E402
 from rag.generation.prompt import REFUSAL_MESSAGE  # noqa: E402
 from rag.ui.api_client import (  # noqa: E402
-    BAD_STREAM_MESSAGE, CONNECT_ERROR_MESSAGE, APIError, ChatAPIClient, SSEEvent, iter_sse,
+    BAD_STREAM_MESSAGE,
+    CONNECT_ERROR_MESSAGE,
+    APIError,
+    ChatAPIClient,
+    SSEEvent,
+    iter_sse,
 )
 from rag.ui.turn import (  # noqa: E402
-    OCR_NOISY_NOTICE, TurnState, apply_event, escape_markdown, source_heading, status_notice, turn_from_history,
+    OCR_NOISY_NOTICE,
+    TurnState,
+    apply_event,
+    escape_markdown,
+    source_heading,
+    status_notice,
+    turn_from_history,
 )
 
 

@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 import streamlit as st
-from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, os.path.dirname(__file__))

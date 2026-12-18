@@ -1,0 +1,15 @@
+# Danh sách cho phép (allowlist): bỏ tất cả, chỉ cho phép đúng những gì image cần.
+# Nhờ vậy .env, .git, .venv, tests/, docs/, eval/, data/, dataset_processed/ ... không bao giờ vào build context.
+*
+
+!pyproject.toml
+!uv.lock
+!.python-version
+!src/
+!ui/
+!prompts/
+!db/schema.sql
+
+# Rác phát sinh bên trong các thư mục được cho phép
+**/__pycache__/
+**/*.py[cod]

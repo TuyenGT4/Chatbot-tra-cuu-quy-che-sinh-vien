@@ -1,3 +1,18 @@
+# Dev local chỉ cần DB:   docker compose up -d db
+# Full-stack (DB + API + UI): cp .env.example .env (điền giá trị), rồi  docker compose up -d --build
+# Trang quản trị (tùy chọn):  docker compose --profile admin up -d admin-ui
+# Nạp dữ liệu (một lần):      docker compose --profile tools run --rm ingest
+
+x-app: &app
+  image: rag-chatbot:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file:
+    - path: .env
+      required: false
+  restart: unless-stopped
+
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -11,11 +26,101 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Tự tạo schema khi volume còn trống (lần khởi tạo đầu). Volume đã có dữ liệu thì không bị chạy lại.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  api:
+    <<: *app
+    container_name: rag_api
+    environment:
+      # Trong mạng compose, API gọi DB qua tên service (ghi đè giá trị localhost trong .env của dev local).
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - hf_cache:/hf-cache
+      # Trang quản trị (reindex, bật/tắt văn bản) đọc CHUNKS_PATH=dataset_processed/chunks.jsonl.
+      - ./dataset_processed:/app/dataset_processed:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s  # lần đầu phải tải model bge-m3 (~2,3 GB) rồi mới nhận request
+
+  ui:
+    <<: *app
+    container_name: rag_ui
+    command:
+      - streamlit
+      - run
+      - ui/chat_app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${UI_PORT:-8501}:8501"
+
+  admin-ui:
+    <<: *app
+    container_name: rag_admin_ui
+    profiles: ["admin"]
+    command:
+      - streamlit
+      - run
+      - ui/admin_app.py
+      - --server.address=0.0.0.0
+      - --server.port=8502
+      - --server.headless=true
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ADMIN_UI_PORT:-8502}:8502"
+
+  # Chạy một lần để nạp 531 chunk + embedding bge-m3 thật vào DB (không tự chạy khi `up`).
+  ingest:
+    <<: *app
+    container_name: rag_ingest
+    profiles: ["tools"]
+    restart: "no"
+    command:
+      - python
+      - -m
+      - rag.ingest
+      - --chunks
+      - dataset_processed/chunks.jsonl
+      - --apply-schema
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - hf_cache:/hf-cache
+      - ./dataset_processed:/app/dataset_processed:ro
+
 volumes:
   pgdata:
+  hf_cache:

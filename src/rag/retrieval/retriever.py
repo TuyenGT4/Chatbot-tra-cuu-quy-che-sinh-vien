@@ -6,9 +6,10 @@ Chế độ `mode`: "hybrid" (mặc định), "dense" hoặc "bm25" (để so s�
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 from types import MappingProxyType
-from typing import Any, Literal, Sequence
+from typing import Any, Literal
 
 from ..embedder import Embedder
 from .bm25_search import BM25_CANDIDATES, BM25Index, load_bm25_index

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Kiểm thử dataset sau chunking (Phần 3 của prompt v3->v4). Chạy: uv run python scripts/verify_dataset.py dataset_processed
 
 In ra từng tiêu chí PASS/FAIL. Thoát mã != 0 nếu có tiêu chí FAIL.

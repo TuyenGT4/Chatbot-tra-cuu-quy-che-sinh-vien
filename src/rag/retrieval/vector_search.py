@@ -6,7 +6,7 @@ cho kết quả chính xác, luôn đủ `limit` ứng viên mà vẫn chỉ và
 """
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 

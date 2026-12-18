@@ -6,8 +6,9 @@ Mặc định 0,50: thấp hơn min 0,535 của câu trong phạm vi trên golde
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 DEFAULT_SIMILARITY_THRESHOLD = 0.50
 

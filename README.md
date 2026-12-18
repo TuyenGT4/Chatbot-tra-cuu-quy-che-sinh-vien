@@ -137,10 +137,10 @@ cp .env.example .env   # điền GEMINI_API_KEY, POSTGRES_*, JWT_SECRET (chuỗi
 
 Các lệnh dưới đây chạy ở thư mục gốc repo; mỗi lệnh dài (API, giao diện) chạy trong một terminal riêng.
 
-1. Khởi động PostgreSQL + pgvector (container `rag_postgres`, kiểm tra `healthy`):
+1. Khởi động PostgreSQL + pgvector (container `rag_postgres`, kiểm tra `healthy`). Dev local chỉ cần DB, nên chạy riêng service `db`:
 
 ```bash
-docker compose up -d
+docker compose up -d db
 ```
 
 2. Nạp schema và embedding 531 chunk (idempotent; lần đầu tải bge-m3 khoảng 2 GB). Cần có `dataset_processed/chunks.jsonl`: file này
@@ -207,7 +207,7 @@ uv run python scripts/verify_dataset.py dataset_processed
 uv run pytest -q
 ```
 
-3. **Nạp DB** (`docker compose up -d`, rồi lệnh ở bước 2 của mục 4): schema + embedding 531 chunk.
+3. **Nạp DB** (`docker compose up -d db`, rồi lệnh ở bước 2 của mục 4): schema + embedding 531 chunk.
 4. **Đo truy xuất** (cần DB). Ghi `docs/eval_retrieval*.md` và `eval/results_retrieval*.json`:
 
 ```bash
@@ -240,6 +240,41 @@ chạy lại OCR. PDF gốc (`data/`) không track vì nặng và tải lại đ
 Khi mở rộng lên production (nhiều văn bản, cập nhật thường xuyên), nên chuyển dữ liệu sang Object Storage (S3/GCS) hoặc
 [DVC](https://dvc.org/): Git chỉ giữ file con trỏ `.dvc`, mỗi phiên bản dữ liệu gắn với một commit; `chunks.jsonl` có thể được CI sinh lại và
 đẩy lên bucket kèm hash của đầu vào (`ocr_text`, `manual_tables`, `scripts/chunk.py`) để truy vết bản dữ liệu nào đã tạo ra chỉ số đo nào.
+
+### 4.3 Chạy full-stack bằng Docker Compose
+
+Một `Dockerfile` multi-stage (uv, user không phải root) đóng gói cả API lẫn giao diện; model bge-m3 (~2,3 GB) **không** nằm trong image
+mà được tải lần đầu vào volume `hf_cache`.
+
+```bash
+cp .env.example .env                              # điền POSTGRES_*, JWT_SECRET, GEMINI_API_KEY (không commit .env)
+docker compose up -d --build                      # db + api + ui
+docker compose --profile tools run --rm ingest    # chạy MỘT lần: nạp schema + embedding bge-m3 thật (cần dataset_processed/chunks.jsonl)
+docker compose --profile admin up -d admin-ui     # (tùy chọn) trang quản trị
+```
+
+- Giao diện chat: http://127.0.0.1:8501, trang quản trị: http://127.0.0.1:8502, API: http://127.0.0.1:8000/health.
+- `api` chỉ được đánh dấu healthy sau khi nạp xong bge-m3 (lần đầu có thể mất vài phút, `start_period` 300 s); `ui` và `admin-ui` chờ `api` healthy.
+- Trong mạng compose, `api` gọi DB qua tên `db` (ghi đè `POSTGRES_HOST` trong `.env`), giao diện gọi API qua `http://api:8000`.
+- `docker compose up -d db` vẫn chỉ chạy PostgreSQL như trước, dùng cho dev local.
+- Tạo admin trong container: `docker compose exec api python -m rag.create_admin --username admin`.
+
+### 4.4 CI/CD (GitHub Actions)
+
+Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy khi push vào `main` và khi mở pull request, gồm 2 job song song:
+
+| Job | Nội dung |
+|---|---|
+| `lint-and-test` | Cài `uv` (có cache), `ruff check .`, sinh `chunks.jsonl`, nạp DB `pgvector/pgvector:pg17` (service container), `pytest -m "not db"`, rồi `pytest -m db` và **fail nếu số test DB khác 15 hoặc có test bị skip** |
+| `docker-build` | `docker build` (không push) với cache `gha` để chắc chắn image luôn build được |
+
+**Đánh đổi về embedding trong CI.** Các test DB cần bảng `chunks` đã có dữ liệu. Thay vì tải bge-m3 (~2,3 GB) và embed bằng CPU ở mỗi lần chạy,
+CI nạp 531 chunk bằng **vector giả deterministic** (unit vector sinh từ hash của nội dung, đúng 1024 chiều) qua `scripts/ci_seed_db.py`.
+Vì vậy CI kiểm tra schema, cơ chế SQL/pgvector (truy vấn cosine, HNSW, lọc hiệu lực), chỉ mục BM25 dựng từ DB và API; **không** kiểm tra chất lượng ngữ nghĩa.
+Chất lượng truy xuất thật của bge-m3 được đo riêng bằng bộ eval (`eval/run_eval.py`, [docs/eval_retrieval_v2.md](docs/eval_retrieval_v2.md), [docs/eval_e2e_v2.md](docs/eval_e2e_v2.md)).
+Không dùng `ci_seed_db.py` cho dữ liệu thật; dữ liệu thật nạp bằng `python -m rag.ingest`.
+
+Chạy lint ở local: `uv run ruff check .` (cấu hình trong `pyproject.toml`).
 
 ## 5. Kịch bản demo 4 bước
 

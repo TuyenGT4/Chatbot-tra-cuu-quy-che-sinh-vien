@@ -10,7 +10,7 @@ import argparse
 import json
 import statistics
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 DEFAULT_IDS = [f"q{n:03d}" for n in range(49, 59)] + ["q001", "q008", "q021", "q031", "q037"]
@@ -137,7 +137,7 @@ def main() -> int:
         close_pool()
 
     meta = {
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
         "providers": " → ".join(pipeline.llm.provider_names),
         "threshold": pipeline.threshold,
         "top_k": pipeline.retriever.top_k,

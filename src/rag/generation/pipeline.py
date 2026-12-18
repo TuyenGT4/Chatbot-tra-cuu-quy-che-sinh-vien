@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Iterator, Literal, Mapping, Sequence
+from typing import Any, Literal
 
 from .citation import CitationCheck, Source, is_refusal, verify_citations
 from .llm_client import AllProvidersFailedError, FallbackLLMClient, LLMError

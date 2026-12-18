@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from chunk import apply_patches  # noqa: E402
+
 from text_cleanup import split_units_by_tokens  # noqa: E402
 
 
