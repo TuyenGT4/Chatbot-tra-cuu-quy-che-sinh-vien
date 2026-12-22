@@ -1,0 +1,16 @@
+.header {
+  display: flex; align-items: center; gap: 10px; color: #fff; background: var(--brand);
+  padding: calc(10px + env(safe-area-inset-top)) 10px 10px 14px;
+}
+.titles { flex: 1; min-width: 0; }
+.titles h1 { margin: 0; font-size: 15px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titles p { margin: 0; font-size: 12px; opacity: 0.9; }
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #c3ccd6; }
+.on { background: #4ade80; }
+.off { background: #fbbf24; }
+.icon { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; }
+.icon:hover { background: var(--brand-dark); }
+.icon:focus-visible { outline-color: #fff; }
+@media (pointer: coarse) { .icon { width: 44px; height: 44px; } .header { gap: 6px; } }
+@media (max-width: 339.98px) { .header > svg { display: none; } .titles h1 { font-size: 14px; } }
+@media (max-height: 420px) { .header { padding-block: calc(4px + env(safe-area-inset-top)) 4px; } }

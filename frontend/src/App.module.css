@@ -1,0 +1,11 @@
+.app { display: flex; flex-direction: column; height: var(--app-height, 100dvh); background: var(--bg); }
+.center { flex: 1; margin: 0; padding: 32px 20px; text-align: center; color: var(--muted); }
+.action {
+  margin: 4px; padding: 7px 14px; border: 1px solid var(--brand); border-radius: 8px;
+  background: var(--surface); color: var(--brand); font-weight: 600;
+}
+.full {
+  padding: 8px 14px; text-align: center; background: var(--warn-bg); color: var(--warn-text);
+  border-top: 1px solid var(--warn-line);
+}
+.full p { margin: 0 0 4px; }

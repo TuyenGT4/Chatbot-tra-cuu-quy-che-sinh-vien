@@ -60,12 +60,23 @@ class Settings(BaseSettings):
     # slowapi: "số/đơn vị", ví dụ "10/minute"; theo địa chỉ IP của client
     rate_limit_chat: str = Field("10/minute", alias="RATE_LIMIT_CHAT")
     rate_limit_default: str = Field("60/minute", alias="RATE_LIMIT_DEFAULT")
+    # Origin được gọi API từ trình duyệt, cách nhau bằng dấu phẩy. Chỉ cần origin phục vụ chat widget (iframe),
+    # không cần khai báo từng website nhúng.
+    cors_origins: str = Field(
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080",
+        alias="CORS_ORIGINS",
+    )
 
     # Quản trị (GĐ5): JWT_ALGORITHM trong .env bị bỏ qua, thuật toán cố định HS256 để tránh tấn công đổi thuật toán
     jwt_secret: str = Field("", alias="JWT_SECRET")
     jwt_expire_minutes: int = Field(60, ge=1, le=1440, alias="JWT_EXPIRE_MINUTES")
     rate_limit_login: str = Field("5/minute", alias="RATE_LIMIT_LOGIN")
     chunks_path: str = Field("dataset_processed/chunks.jsonl", alias="CHUNKS_PATH")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Danh sách origin đã bỏ khoảng trắng và dấu `/` cuối (trình duyệt gửi Origin không có `/`)."""
+        return [o for o in (part.strip().rstrip("/") for part in self.cors_origins.split(",")) if o]
 
     @property
     def dsn(self) -> str:

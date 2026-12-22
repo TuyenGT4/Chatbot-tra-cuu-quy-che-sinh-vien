@@ -9,8 +9,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
+from ..config import get_settings
 from ..db import close_pool
 from . import admin, auth, chat, documents, health, session
 from .rate_limit import limiter, rate_limit_handler
@@ -31,6 +33,15 @@ def create_app(services: Services | None = None) -> FastAPI:
     app = FastAPI(title="Chatbot tra cứu quy chế sinh viên EPU", version="0.5.0", lifespan=lifespan)
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, rate_limit_handler)
+    # Cho chat widget (frontend/) gọi API từ origin khác. Không cookie, không header Authorization: API quản trị
+    # chỉ dùng từ máy chủ Streamlit nên không mở cho trình duyệt khác origin.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=get_settings().cors_origin_list,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+        expose_headers=["Retry-After"],
+    )
     for module in (health, session, documents, chat, auth, admin):
         app.include_router(module.router)
     return app

@@ -21,6 +21,11 @@ uploads/
 data/
 .tmp_pdf_pages/
 
+# Frontend (chat widget)
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
 # Claude Code: cấu hình cá nhân
 .claude/settings.local.json
 .coverage
@@ -40,3 +45,6 @@ docs/golden_set_review.md
 docs/golden_set_v2_review.md
 eval/results_retrieval.json
 eval/results_retrieval_v2.json
+
+# Log khi chạy cục bộ (scripts/start_all.sh)
+logs/
