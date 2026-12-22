@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     # Gọi LLM (GĐ3): timeout mỗi request và model/provider dự phòng khi 429/503/timeout
     llm_timeout_s: float = Field(20.0, gt=0, alias="LLM_TIMEOUT_S")
+    # Hạn tổng chờ mẩu text đầu tiên khi stream qua endpoint chuẩn OpenAI (dòng giữ kết nối không gia hạn)
+    llm_first_token_timeout_s: float = Field(30.0, gt=0, alias="LLM_FIRST_TOKEN_TIMEOUT_S")
     llm_fallback_provider: Literal["gemini", "openai_compat", "none"] = Field(
         "gemini", alias="LLM_FALLBACK_PROVIDER"
     )

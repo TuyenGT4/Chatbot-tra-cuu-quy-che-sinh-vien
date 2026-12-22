@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Iterator, Sequence
+import time
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -20,6 +21,9 @@ logger = logging.getLogger(__name__)
 
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 DEFAULT_TIMEOUT_S = 20.0
+# Hạn TỔNG chờ mẩu text đầu tiên khi stream qua endpoint chuẩn OpenAI. Timeout của httpx chỉ đo khoảng trống giữa
+# hai lần nhận byte, nên server xếp hàng mà vẫn gửi dòng giữ kết nối (": OPENROUTER PROCESSING") có thể treo mãi.
+DEFAULT_FIRST_TOKEN_TIMEOUT_S = 30.0
 _ERROR_BODY_MAX = 200
 
 
@@ -51,13 +55,39 @@ class LLMProvider(Protocol):
 
 # ------------------------------ Gemini ------------------------------
 
+try:  # httpcore là dependency bắt buộc của httpx; SDK google-genai có thể ném thẳng lỗi httpcore khi stream treo
+    import httpcore
+
+    _TIMEOUT_ERRORS: tuple[type[BaseException], ...] = (httpx.TimeoutException, TimeoutError,
+                                                        httpcore.TimeoutException)
+    _NETWORK_ERRORS: tuple[type[BaseException], ...] = (httpx.TransportError, ConnectionError,
+                                                        httpcore.NetworkError)
+except ImportError:  # pragma: no cover — chỉ xảy ra nếu httpx đổi backend
+    _TIMEOUT_ERRORS = (httpx.TimeoutException, TimeoutError)
+    _NETWORK_ERRORS = (httpx.TransportError, ConnectionError)
+
+_MAX_CAUSE_DEPTH = 5
+
+
+def _cause_chain(exc: BaseException) -> Iterator[BaseException]:
+    """exc rồi các exception bọc bên trong (__cause__, rồi __context__), tối đa vài tầng, không lặp vòng."""
+    seen: set[int] = set()
+    cur: BaseException | None = exc
+    while cur is not None and id(cur) not in seen and len(seen) < _MAX_CAUSE_DEPTH:
+        seen.add(id(cur))
+        yield cur
+        cur = cur.__cause__ or cur.__context__
+
+
 def _translate_gemini_error(exc: Exception, name: str) -> LLMError:
     from google.genai import errors as genai_errors
 
-    if isinstance(exc, (httpx.TimeoutException, TimeoutError)):
+    chain = list(_cause_chain(exc))
+    if any(isinstance(e, _TIMEOUT_ERRORS) for e in chain):
         return RetryableLLMError(f"{name}: timeout", status=None)
-    if isinstance(exc, (httpx.TransportError, ConnectionError)):
-        return RetryableLLMError(f"{name}: lỗi kết nối {type(exc).__name__}", status=None)
+    network = next((e for e in chain if isinstance(e, _NETWORK_ERRORS)), None)
+    if network is not None:
+        return RetryableLLMError(f"{name}: lỗi kết nối {type(network).__name__}", status=None)
     if isinstance(exc, genai_errors.APIError):
         code = getattr(exc, "code", None)
         msg = f"{name}: HTTP {code} {getattr(exc, 'status', '') or ''}".strip()
@@ -145,9 +175,15 @@ class OpenAICompatProvider:
         model: str,
         timeout_s: float = DEFAULT_TIMEOUT_S,
         http_client: httpx.Client | None = None,
+        first_token_timeout_s: float = DEFAULT_FIRST_TOKEN_TIMEOUT_S,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         if not api_key:
             raise ValueError("Thiếu API key cho endpoint chuẩn OpenAI")
+        if first_token_timeout_s <= 0:
+            raise ValueError("first_token_timeout_s phải > 0")
+        self.first_token_timeout_s = first_token_timeout_s
+        self._clock = clock
         self.model = model
         self.name = f"openai_compat:{model}"
         self._url = base_url.rstrip("/") + "/chat/completions"
@@ -187,6 +223,15 @@ class OpenAICompatProvider:
             raise LLMError(f"{self.name}: phản hồi không đúng định dạng") from exc
 
     def stream(self, system: str, user: str) -> Iterator[str]:
+        """Stream text. Trước mẩu text đầu tiên, mọi dòng nhận được (comment SSE giữ kết nối, dòng trống, chunk
+        delta rỗng) đều bị đối chiếu với hạn tổng `first_token_timeout_s` tính từ lúc gửi request; quá hạn thì
+        thoát khối `with` (đóng HTTP stream) và ném RetryableLLMError để FallbackLLMClient chuyển provider. Sau mẩu
+        đầu tiên không còn hạn này (câu trả lời dài vẫn stream hết; FallbackLLMClient cũng không chuyển provider).
+
+        Nếu server im lặng hẳn thì vòng đọc bị chặn trong httpx, nên thời gian chờ tối đa là hạn này cộng một lần
+        timeout đọc của httpx (`timeout_s`)."""
+        deadline = self._clock() + self.first_token_timeout_s
+        got_first = False
         try:
             with self._http.stream(
                 "POST", self._url, headers=self._headers, json=self._payload(system, user, True)
@@ -197,7 +242,12 @@ class OpenAICompatProvider:
                     if text is None:
                         break
                     if text:
+                        got_first = True
                         yield text
+                    elif not got_first and self._clock() > deadline:
+                        raise RetryableLLMError(
+                            f"{self.name}: timeout chờ chữ đầu tiên quá {self.first_token_timeout_s:g} s"
+                        )
         except httpx.TimeoutException as exc:
             raise RetryableLLMError(f"{self.name}: timeout") from exc
         except httpx.HTTPError as exc:
@@ -323,6 +373,7 @@ def build_llm_client(settings) -> FallbackLLMClient:
                     settings.fallback_base_url,
                     settings.fallback_model,
                     settings.llm_timeout_s,
+                    first_token_timeout_s=settings.llm_first_token_timeout_s,
                 )
             )
         else:
