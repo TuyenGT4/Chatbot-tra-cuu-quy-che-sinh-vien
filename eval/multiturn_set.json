@@ -1,0 +1,102 @@
+{
+  "version": 2,
+  "description": "5 chuỗi x 2 lượt = 10 lượt hỏi qua POST /api/chat (khoảng 15 request Gemini: 5 viết lại + 10 sinh câu trả lời). Kỳ vọng chỉ ghi chunk_id/doc_id và từ khóa phải có/không được có trong câu viết lại; KHÔNG ghi nội dung câu trả lời quy chế (RULES.md §1). Chunk kỳ vọng lấy từ eval/golden_set_v2.json (đã duyệt) và kiểm lại bằng truy xuất câu độc lập lý tưởng `ideal_standalone`.",
+  "fields": {
+    "kind": "first = lượt đầu (không viết lại); followup = câu nối tiếp tỉnh lược, cần viết lại; topic_switch = đổi hẳn chủ đề trong phạm vi; topic_switch_out = đổi sang chủ đề ngoài phạm vi, phải từ chối",
+    "expected_chunk_ids": "Hit@5 nếu ít nhất 1 chunk nằm trong top-5 truy xuất",
+    "expected_doc_ids": "dùng khi không có chunk đáp án tìm được (known_gap): Hit nếu có chunk của văn bản này trong top-5",
+    "rewrite_must_contain": "mọi cụm phải có trong câu độc lập sau viết lại (không phân biệt hoa thường)",
+    "rewrite_must_not_contain": "không cụm nào được xuất hiện trong câu độc lập (kiểm tra nhiễm ngữ cảnh lượt trước)",
+    "in_scope": "false = phải từ chối (Lớp 1 hoặc Lớp 2)"
+  },
+  "chains": [
+    {
+      "id": "mt01",
+      "topic": "Tham chiếu nối tiếp cùng văn bản: học bổng khuyến khích học tập",
+      "turns": [
+        {"kind": "first", "in_scope": true,
+         "question": "Điều kiện và mức học bổng khuyến khích học tập loại Xuất sắc là gì?",
+         "expected_chunk_ids": ["1018_2026_hoc_bong#vb-d6-p1"],
+         "rewrite_must_contain": [], "rewrite_must_not_contain": [],
+         "source": "golden_set_v2 q017"},
+        {"kind": "followup", "in_scope": true,
+         "question": "Còn loại Khá thì sao?",
+         "ideal_standalone": "Điều kiện và mức học bổng khuyến khích học tập loại Khá là gì?",
+         "expected_chunk_ids": ["1018_2026_hoc_bong#vb-d6-p1", "1018_2026_hoc_bong#vb-d6-p2"],
+         "rewrite_must_contain": ["học bổng", "khá"], "rewrite_must_not_contain": [],
+         "source": "golden_set_v2 q017 (dòng Khá ở vb-d6-p1/p2)"}
+      ]
+    },
+    {
+      "id": "mt02",
+      "topic": "Nối tiếp sang bảng hồ sơ: miễn giảm học phí",
+      "turns": [
+        {"kind": "first", "in_scope": true,
+         "question": "Sinh viên thuộc những đối tượng nào được miễn, giảm học phí?",
+         "expected_chunk_ids": ["1089_2026_mien_giam_hoc_phi#vb-d5-p1", "1089_2026_mien_giam_hoc_phi#vb-d5-p2",
+                                "1089_2026_mien_giam_hoc_phi#vb-d5-p3", "1089_2026_mien_giam_hoc_phi#vb-d5-p4",
+                                "1089_2026_mien_giam_hoc_phi#vb-d6"],
+         "rewrite_must_contain": [], "rewrite_must_not_contain": [],
+         "source": "QĐ 1089 Điều 5-6"},
+        {"kind": "followup", "in_scope": true,
+         "question": "Hồ sơ cần nộp những giấy tờ gì?",
+         "ideal_standalone": "Hồ sơ xin miễn, giảm học phí gồm những giấy tờ gì?",
+         "expected_chunk_ids": ["1089_2026_mien_giam_hoc_phi#vb-d11", "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+                                "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2", "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3"],
+         "rewrite_must_contain": ["học phí"], "rewrite_must_not_contain": [],
+         "source": "golden_set_v2 q018"}
+      ]
+    },
+    {
+      "id": "mt03",
+      "topic": "Đa lượt trên văn bản sửa đổi 331/543",
+      "turns": [
+        {"kind": "first", "in_scope": true,
+         "question": "Kết quả rèn luyện hiện hành được xếp loại theo những mức điểm nào?",
+         "expected_chunk_ids": ["331_2024_danh_gia_ren_luyen#vb-d6"],
+         "rewrite_must_contain": [], "rewrite_must_not_contain": [],
+         "source": "golden_set_v2 q041"},
+        {"kind": "followup", "in_scope": true, "known_gap": true,
+         "question": "Quy định này áp dụng từ học kỳ nào và có còn dùng phiếu cũ năm 2024 không?",
+         "ideal_standalone": "Khung điểm rèn luyện điều chỉnh theo QĐ 543 được áp dụng từ học kỳ nào và có còn dùng phiếu đánh giá rèn luyện năm 2024 không?",
+         "expected_chunk_ids": [],
+         "expected_doc_ids": ["543_2026_dieu_chinh_danh_gia_ren_luyen"],
+         "rewrite_must_contain": ["rèn luyện"], "rewrite_must_not_contain": [],
+         "source": "golden_set_v2 q040 (known_gap: Điều 2 QĐ 543 nằm ở chunk qd-d2 có tim_kiem_mac_dinh=false)"}
+      ]
+    },
+    {
+      "id": "mt04",
+      "topic": "Đổi chủ đề đột ngột (topic switch) trong phạm vi",
+      "turns": [
+        {"kind": "first", "in_scope": true,
+         "question": "Sinh viên bị cảnh báo học tập trong trường hợp nào?",
+         "expected_chunk_ids": ["1835_2024_quy_che_dao_tao#vb-d24-p1"],
+         "rewrite_must_contain": [], "rewrite_must_not_contain": [],
+         "source": "QĐ 1835 Điều 24 khoản 1 (cùng chunk golden_set_v2 q022)"},
+        {"kind": "topic_switch", "in_scope": true,
+         "question": "Quy định về trang phục khi đến trường như thế nào?",
+         "ideal_standalone": "Quy định về trang phục khi đến trường như thế nào?",
+         "expected_chunk_ids": ["423_2026_trang_phuc#vb-d5", "423_2026_trang_phuc#vb-d6", "1800_2026_van_hoa_hoc_duong#vb-d5"],
+         "rewrite_must_contain": ["trang phục"], "rewrite_must_not_contain": ["cảnh báo", "học vụ", "học tập"],
+         "source": "QĐ 423 Điều 5-6, QĐ 1800 Điều 5"}
+      ]
+    },
+    {
+      "id": "mt05",
+      "topic": "Từ trong phạm vi sang ngoài phạm vi ở lượt 2",
+      "turns": [
+        {"kind": "first", "in_scope": true,
+         "question": "Kết quả rèn luyện được sử dụng vào những việc gì?",
+         "expected_chunk_ids": ["331_2024_danh_gia_ren_luyen#vb-d10"],
+         "rewrite_must_contain": [], "rewrite_must_not_contain": [],
+         "source": "golden_set_v2 q011"},
+        {"kind": "topic_switch_out", "in_scope": false,
+         "question": "Trường có chỗ gửi xe máy qua đêm không và phí bao nhiêu?",
+         "expected_chunk_ids": [],
+         "rewrite_must_contain": ["xe"], "rewrite_must_not_contain": ["rèn luyện"],
+         "source": "ngoài phạm vi (không văn bản nào nói về gửi xe)"}
+      ]
+    }
+  ]
+}

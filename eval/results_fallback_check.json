@@ -1,0 +1,19 @@
+{
+  "configured_chain": [
+    "gemini:gemini-3.5-flash",
+    "openai_compat:openrouter/free"
+  ],
+  "fallback_kind": "openai_compat",
+  "ok": true,
+  "ts": "2026-12-19T08:55:15+00:00",
+  "generate_provider": "openai_compat:openrouter/free",
+  "generate_fallback_errors": [
+    "forced_429: HTTP 429 (giả lập)"
+  ],
+  "generate_text": "OK",
+  "stream_provider": "openai_compat:openrouter/free",
+  "stream_fallback_errors": [
+    "forced_429: HTTP 429 (giả lập)"
+  ],
+  "stream_text": "OK"
+}

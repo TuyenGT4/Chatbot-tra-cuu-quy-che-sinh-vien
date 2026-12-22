@@ -1,0 +1,90 @@
+[
+  {
+    "chain_id": "mt01",
+    "turn": 2,
+    "raw_hit": true,
+    "raw_ids": [
+      "331_2024_danh_gia_ren_luyen#vb-d6",
+      "331_2024_danh_gia_ren_luyen#vb-d7-p1",
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p3",
+      "1018_2026_hoc_bong#vb-d7-p1",
+      "1018_2026_hoc_bong#vb-d6-p2"
+    ],
+    "raw_top_dense": 0.4587596381449923,
+    "raw_passes_threshold": false,
+    "ideal_hit": true,
+    "ideal_ids": [
+      "1018_2026_hoc_bong#vb-d6-p1",
+      "1018_2026_hoc_bong#vb-d10",
+      "1018_2026_hoc_bong#vb-d6-p2",
+      "1018_2026_hoc_bong#vb-d3",
+      "1018_2026_hoc_bong#vb-d7-p1"
+    ]
+  },
+  {
+    "chain_id": "mt02",
+    "turn": 2,
+    "raw_hit": true,
+    "raw_ids": [
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p6",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1"
+    ],
+    "raw_top_dense": 0.6244612336158752,
+    "raw_passes_threshold": true,
+    "ideal_hit": true,
+    "ideal_ids": [
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p1",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p2",
+      "1089_2026_mien_giam_hoc_phi#vb-d11",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p4",
+      "1089_2026_mien_giam_hoc_phi#pl-phulucii-p3"
+    ]
+  },
+  {
+    "chain_id": "mt03",
+    "turn": 2,
+    "raw_hit": true,
+    "raw_ids": [
+      "1800_2026_van_hoa_hoc_duong#vb-d17",
+      "1628_2026_co_van_hoc_tap#vb-d17",
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+      "1434_2026_tu_van_hoc_duong#vb-d9",
+      "1314_2026_quy_che_ctsv#vb-d35"
+    ],
+    "raw_top_dense": 0.5551553964614868,
+    "raw_passes_threshold": true,
+    "ideal_hit": true,
+    "ideal_ids": [
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p9",
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p4",
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p1",
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc1-p1",
+      "543_2026_dieu_chinh_danh_gia_ren_luyen#pl-phuluc2-p2"
+    ]
+  },
+  {
+    "chain_id": "mt04",
+    "turn": 2,
+    "raw_hit": true,
+    "raw_ids": [
+      "1800_2026_van_hoa_hoc_duong#vb-d5",
+      "423_2026_trang_phuc#vb-d5",
+      "423_2026_trang_phuc#vb-d3",
+      "423_2026_trang_phuc#vb-d4",
+      "423_2026_trang_phuc#vb-d1"
+    ],
+    "raw_top_dense": 0.694492614925793,
+    "raw_passes_threshold": true,
+    "ideal_hit": true,
+    "ideal_ids": [
+      "1800_2026_van_hoa_hoc_duong#vb-d5",
+      "423_2026_trang_phuc#vb-d5",
+      "423_2026_trang_phuc#vb-d3",
+      "423_2026_trang_phuc#vb-d4",
+      "423_2026_trang_phuc#vb-d1"
+    ]
+  }
+]
