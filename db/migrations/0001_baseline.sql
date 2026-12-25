@@ -1,5 +1,6 @@
--- Schema cho kho quy chế RAG: pgvector + metadata trích dẫn.
--- Chạy sau khi đã bật extension trên PostgreSQL có cài pgvector.
+-- 0001: schema gốc (nguyên trạng db/schema.sql trước khi có migration, bỏ phần seed `documents`).
+-- Dùng IF NOT EXISTS để chạy được cả trên DB trống lẫn DB cũ đã có dữ liệu (khi đó file này không đổi gì).
+-- KHÔNG sửa file đã áp dụng: checksum được lưu trong `schema_migrations`; muốn đổi schema thì thêm file mới.
 -- bge-m3 sinh vector 1024 chiều (cosine). Giữ nguyên tên trường theo chunks.jsonl (RULES.md §2).
 
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -52,7 +53,6 @@ CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw
     ON chunks USING hnsw (embedding vector_cosine_ops);
 
 -- ===================== GĐ4: văn bản, phiên chat, tài khoản admin =====================
--- Chỉ dùng CREATE ... IF NOT EXISTS: chạy lại nhiều lần không ảnh hưởng bảng `chunks` đã nạp.
 
 -- Danh mục văn bản quy chế (GĐ5 admin quản lý). Một dòng cho mỗi doc_id trong `chunks`.
 CREATE TABLE IF NOT EXISTS documents (
@@ -66,14 +66,6 @@ CREATE TABLE IF NOT EXISTS documents (
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
--- Đồng bộ ban đầu từ `chunks` (idempotent: không ghi đè dòng đã có, kể cả khi admin đã sửa).
-INSERT INTO documents (doc_id, so_hieu, doc_title, chu_de, ap_dung, effective_date, is_active)
-SELECT doc_id, max(so_hieu), max(doc_title), max(chu_de), max(ap_dung), max(effective_date),
-       bool_or(tim_kiem_mac_dinh)
-FROM chunks
-GROUP BY doc_id
-ON CONFLICT (doc_id) DO NOTHING;
 
 -- Phiên hội thoại ẩn danh: id UUID ngẫu nhiên đóng vai trò mã truy cập; không lưu IP hay danh tính.
 CREATE TABLE IF NOT EXISTS chat_sessions (

@@ -1,0 +1,81 @@
+# Vận hành PostgreSQL: migration, sao lưu, kiểm tra
+
+Các lệnh chạy ở thư mục gốc repo, container `rag_postgres` đang bật (`docker compose up -d db`).
+
+## 1. Migration
+
+Schema nằm ở `db/migrations/NNNN_ten.sql`. `rag.migrate` áp các file còn thiếu trong một giao dịch và ghi số, tên, checksum vào bảng `schema_migrations`.
+
+```bash
+PYTHONPATH=src uv run python -m rag.migrate status
+```
+
+```bash
+PYTHONPATH=src uv run python -m rag.migrate up
+```
+
+- **Vì sao không dùng Alembic:** repo không có model SQLAlchemy để autogenerate, còn vector, HNSW và partial index đằng nào cũng phải viết SQL tay.
+- **Thêm thay đổi:** tạo file số kế tiếp. Không sửa file đã áp, runner sẽ báo lệch checksum và dừng. Không viết `BEGIN`/`COMMIT` hay `CONCURRENTLY` trong file.
+- **DB có từ trước:** `0001_baseline.sql` dùng `IF NOT EXISTS` nên không đổi gì trên DB cũ. Không cần bước đánh dấu riêng.
+- **Quay lui:** không có migration ngược. Lỗi khi áp thì tự hoàn tác; muốn về trước khi áp thì khôi phục bản sao lưu.
+
+| File | Nội dung |
+|---|---|
+| `0001_baseline` | Schema gốc, không còn phần seed `documents` |
+| `0002_chunks_checks` | `n_chars`, `n_tokens`, `ocr_fixes` ≥ 0; `page_start <= page_end` (cho phép NULL) |
+| `0003_chunks_documents_fk` | Bù `documents` còn thiếu, thêm khóa ngoại `chunks.doc_id`, kiểm tra lúc COMMIT |
+| `0004_filter_partial_indexes` | Partial index `doc_id`, `chu_de`, `ap_dung` với `tim_kiem_mac_dinh`; bỏ index boolean cũ |
+
+## 2. Nâng cấp DB đang có dữ liệu
+
+```bash
+bash scripts/db_backup.sh
+```
+
+```bash
+PYTHONPATH=src uv run python -m rag.migrate up
+```
+
+```bash
+PYTHONPATH=src uv run python -m rag.db_check --chunks dataset_processed/chunks.jsonl
+```
+
+Không cần nạp lại embedding. Nếu API đang giữ khóa bảng quá 10 giây, migration dừng và hoàn tác; dừng API rồi chạy lại.
+
+## 3. Ingest
+
+`rag.ingest` kiểm tra khóa bắt buộc (`chunk_id`, `doc_id`, `citation`, `text`), trùng `chunk_id` và độ khớp `COLUMNS` với bảng **trước** khi nạp model. Sau đó upsert `chunks` và tạo dòng `documents` còn thiếu trong cùng một giao dịch, rồi chạy `db_check`.
+
+- Văn bản admin đã tắt vẫn bị ẩn sau khi nạp lại.
+- Chunk có trong DB nhưng không còn trong file chỉ bị cảnh báo, không tự xóa.
+- API đang chạy giữ chỉ mục BM25 cũ cho tới khi re-index ở trang quản trị hoặc khởi động lại.
+
+`rag.db_check` chỉ đọc, thoát mã 1 khi: còn migration chưa áp, `COLUMNS` lệch bảng, bảng trống, có embedding NULL, `doc_id` thiếu trong `documents`, chunk của văn bản đã tắt vẫn tìm được, hoặc (khi có `--chunks`) thiếu chunk so với file.
+
+## 4. Sao lưu và khôi phục
+
+`db_backup.sh` ghi `backups/<db>_<thời gian>.dump`. File chứa cả nội dung chat và băm mật khẩu admin nên nằm trong `.gitignore`, quyền 600.
+
+`db_restore.sh` chỉ khôi phục vào DB **mới**, dừng nếu tên đã tồn tại:
+
+```bash
+bash scripts/db_restore.sh backups/<file>.dump rag_restore
+```
+
+```bash
+POSTGRES_DB=rag_restore PYTHONPATH=src uv run python -m rag.db_check
+```
+
+Kiểm tra xong, đổi `POSTGRES_DB` trong `.env` sang tên mới rồi khởi động lại API.
+
+## 5. Kế hoạch truy vấn
+
+```bash
+docker exec -i rag_postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -P pager=off' < db/explain_filters.sql
+```
+
+Đo ngày 2026-12-25 trên bản sao của DB thật (531 chunk):
+
+- **Bộ lọc mặc định:** vẫn quét tuần tự, khoảng 2 ms gồm cả tính cosine. 336/531 dòng thỏa điều kiện nên partial index không giúp gì.
+- **Lọc `doc_id`, `chu_de`, `ap_dung`:** dùng đúng partial index tương ứng, dưới 0,06 ms. Trước đó 0,07 đến 0,3 ms, nên lợi ích hiện tại rất nhỏ và chỉ đáng kể khi kho lớn hơn. API hiện chưa truyền các bộ lọc này.
+- **HNSW (4,2 MB):** không được dùng, vì `vector_search` cố ý quét chính xác. Giữ lại cho lúc kho lớn hơn.

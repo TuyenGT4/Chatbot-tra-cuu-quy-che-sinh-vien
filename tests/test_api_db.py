@@ -1,11 +1,10 @@
 """Integration test GĐ4 trên PostgreSQL thật (marker `db`, tự skip nếu không kết nối được).
 
-Kiểm tra PgChatRepository và schema (chạy lặp được, không đụng bảng `chunks`). Mọi dữ liệu tạo ra là [MOCK]
+Kiểm tra PgChatRepository (chạy lặp được, không đụng bảng `chunks`). Mọi dữ liệu tạo ra là [MOCK]
 và bị xóa cuối test (xóa phiên kéo theo tin nhắn nhờ ON DELETE CASCADE).
 """
 import os
 import sys
-from pathlib import Path
 
 import pytest
 
@@ -29,8 +28,6 @@ def _db_available() -> bool:
 
 pytestmark = [pytest.mark.db, pytest.mark.skipif(not _db_available(), reason="PostgreSQL không chạy")]
 
-SCHEMA = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-
 
 @pytest.fixture(scope="module")
 def pool():
@@ -52,16 +49,11 @@ def session(repo, pool):
         conn.execute("DELETE FROM chat_sessions WHERE id = %s", [rec.id])
 
 
-def test_schema_can_be_applied_twice_without_touching_chunks(pool):
-    sql = SCHEMA.read_text(encoding="utf-8")
+def test_application_tables_exist(pool):
+    """Chỉ đọc. Việc áp migration được kiểm trên database tạm ở test_migrations_db.py."""
     with pool.connection() as conn:
-        before = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
-        conn.execute(sql)
-        conn.execute(sql)
-        after = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
         tables = {r[0] for r in conn.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'").fetchall()}
-    assert before == after
     assert {"chunks", "documents", "chat_sessions", "chat_messages", "admin_users"} <= tables
 
 
@@ -85,12 +77,16 @@ def test_messages_roundtrip_with_json_and_order(repo, session):
     assert [(t.question, t.answer) for t in pair_turns(msgs, 3)] == [("[MOCK] câu 1", "[MOCK] đáp 1")]
 
 
-def test_count_messages_counts_only_the_given_session(repo, session):
+def test_count_messages_counts_only_the_given_session(repo, pool, session):
     other = repo.create_session()
-    repo.add_message(session.id, "user", "[MOCK] a")
-    repo.add_message(session.id, "assistant", "[MOCK] b")
-    repo.add_message(other.id, "user", "[MOCK] c")
-    assert repo.count_messages(session.id) == 2 and repo.count_messages(other.id) == 1
+    try:
+        repo.add_message(session.id, "user", "[MOCK] a")
+        repo.add_message(session.id, "assistant", "[MOCK] b")
+        repo.add_message(other.id, "user", "[MOCK] c")
+        assert repo.count_messages(session.id) == 2 and repo.count_messages(other.id) == 1
+    finally:
+        with pool.connection() as conn:
+            conn.execute("DELETE FROM chat_sessions WHERE id = %s", [other.id])
 
 
 def test_add_message_updates_last_active_and_cascade_delete(repo, pool, session):

@@ -5,7 +5,7 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 Đã xong:
 - GĐ0 dataset: `dataset_processed/chunks.jsonl` 531 chunk (có trường `ap_dung`); `verify_dataset.py` 6/6 PASS; pytest 276/276 PASS (sau GĐ3); pytest nằm trong nhóm dependency `dev`.
-- PostgreSQL + pgvector chạy bằng `docker-compose.yml` (container `rag_postgres`); `db/schema.sql` đã nạp; 531 chunk đã nạp kèm vector bge-m3 1024 chiều. Chi tiết: @docs/embedding.md
+- PostgreSQL + pgvector chạy bằng `docker-compose.yml` (container `rag_postgres`); schema quản lý bằng migration `db/migrations/` (`rag.migrate`, xem `docs/db_operations.md`); 531 chunk đã nạp kèm vector bge-m3 1024 chiều. Chi tiết: @docs/embedding.md
 - Skill pdf/docx/xlsx/pptx ở `.claude/skills/`.
 - Pool kết nối `src/rag/db.py` (get_pool/close_pool/healthcheck, register_vector) — dùng cho FastAPI lifespan.
 - GĐ1 xong. Model LLM ĐÃ CHỐT: `gemini-3.5-flash` + `GEMINI_THINKING_LEVEL=minimal` (TTFT trung vị 0,87 s, tổng 3,34 s; `docs/spike_gemini_results.md`). gemini-2.5-flash đã 404.
@@ -24,7 +24,8 @@ Chưa làm (theo thứ tự): merge `feat/gd6-eval` vào `main` và gắn tag `v
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)
-- `PYTHONPATH=src uv run python -m rag.ingest --chunks dataset_processed/chunks.jsonl --apply-schema` (nạp schema + embedding, idempotent)
+- `PYTHONPATH=src uv run python -m rag.ingest --chunks dataset_processed/chunks.jsonl --apply-schema` (áp migration + nạp embedding, idempotent)
+- `PYTHONPATH=src uv run python -m rag.migrate up|status` (schema) và `PYTHONPATH=src uv run python -m rag.db_check` (smoke sau ingest/restore, chỉ đọc)
 - `uv run python scripts/verify_dataset.py dataset_processed`
 - `uv run pytest -q` (độ phủ: `--cov=rag.retrieval --cov=eval`)
 - `PYTHONPATH=src uv run python -m rag.retrieval.cli "câu hỏi"` (thử truy xuất)

@@ -46,5 +46,8 @@ docs/golden_set_v2_review.md
 eval/results_retrieval.json
 eval/results_retrieval_v2.json
 
+# Bản sao lưu DB (chứa nội dung chat và băm mật khẩu)
+backups/
+
 # Log khi chạy cục bộ (scripts/start_all.sh)
 logs/

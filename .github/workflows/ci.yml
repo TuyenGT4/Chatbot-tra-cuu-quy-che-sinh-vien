@@ -68,13 +68,16 @@ jobs:
       - name: Sinh chunks.jsonl (file sinh ra, không nằm trong Git)
         run: uv run python scripts/chunk.py dataset_processed
 
-      - name: Nạp schema + 531 chunk vào PostgreSQL (vector GIẢ deterministic, chỉ cho CI)
+      - name: Áp migration + nạp 531 chunk vào PostgreSQL (vector GIẢ deterministic, chỉ cho CI)
         run: uv run python scripts/ci_seed_db.py
+
+      - name: Smoke sau ingest (migration, COLUMNS, embedding NULL, khớp documents)
+        run: uv run python -m rag.db_check --chunks dataset_processed/chunks.jsonl
 
       - name: Test không cần DB
         run: uv run pytest -m "not db" -q -rs
 
-      - name: Test cần DB (phải đúng 15 test, 0 skipped, 0 failed)
+      - name: Test cần DB (phải đúng 28 test, 0 skipped, 0 failed)
         run: |
           uv run pytest -m db -q -rs --junitxml=db-tests.xml
           python3 - <<'PY'
@@ -86,8 +89,8 @@ jobs:
           total, skipped = int(suite.get("tests")), int(suite.get("skipped"))
           bad = int(suite.get("failures")) + int(suite.get("errors"))
           print(f"DB tests: total={total} skipped={skipped} failed/errors={bad}")
-          if total != 15 or skipped != 0 or bad != 0:
-              sys.exit("Kỳ vọng đúng 15 test DB, 0 skipped, 0 lỗi.")
+          if total != 28 or skipped != 0 or bad != 0:
+              sys.exit("Kỳ vọng đúng 28 test DB, 0 skipped, 0 lỗi.")
           PY
 
   docker-build:

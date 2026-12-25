@@ -62,7 +62,7 @@ src/rag/api/          FastAPI: chat SSE, session, documents, health, auth + admi
 src/rag/ui/           lõi giao diện (API client, xử lý lượt chat)
 ui/                   chat_app.py, admin_app.py (Streamlit)
 prompts/              system_prompt.md, query_rewrite.md
-db/schema.sql         schema PostgreSQL + pgvector
+db/migrations/        schema PostgreSQL + pgvector, SQL đánh số (áp bằng rag.migrate)
 dataset_processed/    OCR, văn bản sạch, bảng chép tay, metadata (chunks.jsonl được sinh ra, không track)
 eval/                 golden set, đo truy xuất, đánh giá toàn trình
 docs/                 tiến độ, báo cáo đo đạc
@@ -143,7 +143,7 @@ Các lệnh dưới đây chạy ở thư mục gốc repo; mỗi lệnh dài (A
 docker compose up -d db
 ```
 
-2. Nạp schema và embedding 531 chunk (idempotent; lần đầu tải bge-m3 khoảng 2 GB). Cần có `dataset_processed/chunks.jsonl`: file này
+2. Áp migration và nạp embedding 531 chunk (idempotent; lần đầu tải bge-m3 khoảng 2 GB). Cần có `dataset_processed/chunks.jsonl`: file này
    được sinh ra, không nằm trong Git, tạo bằng bước 1 của [mục 4.1](#41-reproducibility--pipeline-chạy-từ-đầu):
 
 ```bash
@@ -248,8 +248,8 @@ mà được tải lần đầu vào volume `hf_cache`.
 
 ```bash
 cp .env.example .env                              # điền POSTGRES_*, JWT_SECRET, GEMINI_API_KEY (không commit .env)
-docker compose up -d --build                      # db + api + ui
-docker compose --profile tools run --rm ingest    # chạy MỘT lần: nạp schema + embedding bge-m3 thật (cần dataset_processed/chunks.jsonl)
+docker compose up -d --build                      # db + migrate (chạy một lần rồi thoát) + api + ui
+docker compose --profile tools run --rm ingest    # chạy MỘT lần: nạp embedding bge-m3 thật (cần dataset_processed/chunks.jsonl)
 docker compose --profile admin up -d admin-ui     # (tùy chọn) trang quản trị
 ```
 
@@ -265,7 +265,7 @@ Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy khi push 
 
 | Job | Nội dung |
 |---|---|
-| `lint-and-test` | Cài `uv` (có cache), `ruff check .`, sinh `chunks.jsonl`, nạp DB `pgvector/pgvector:pg17` (service container), `pytest -m "not db"`, rồi `pytest -m db` và **fail nếu số test DB khác 15 hoặc có test bị skip** |
+| `lint-and-test` | Cài `uv` (có cache), `ruff check .`, sinh `chunks.jsonl`, nạp DB `pgvector/pgvector:pg17` (service container), smoke `rag.db_check`, `pytest -m "not db"`, rồi `pytest -m db` và **fail nếu số test DB khác 28 hoặc có test bị skip** |
 | `docker-build` | `docker build` (không push) với cache `gha` để chắc chắn image luôn build được |
 
 **Đánh đổi về embedding trong CI.** Các test DB cần bảng `chunks` đã có dữ liệu. Thay vì tải bge-m3 (~2,3 GB) và embed bằng CPU ở mỗi lần chạy,
@@ -303,4 +303,5 @@ Chạy lint ở local: `uv run ruff check .` (cấu hình trong `pyproject.toml`
 ## 7. Tài liệu liên quan
 
 [docs/tien-do-du-an.md](docs/tien-do-du-an.md) (tiến độ từng giai đoạn) · [docs/embedding.md](docs/embedding.md) ·
+[docs/db_operations.md](docs/db_operations.md) (migration, sao lưu, kiểm tra sau ingest) ·
 [docs/gd3_trial_results.md](docs/gd3_trial_results.md) · [RULES.md](RULES.md)

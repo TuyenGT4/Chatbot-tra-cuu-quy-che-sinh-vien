@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 
 from .config import get_settings
 from .embedder import Embedder
 
-# Thứ tự cột phải khớp SQL bên dưới. 'content' <= trường 'text' của chunk.
+# Thứ tự cột phải khớp SQL bên dưới; tập cột phải khớp bảng `chunks` (xem column_mismatch). 'content' <= trường 'text' của chunk.
 COLUMNS = [
     "chunk_id", "doc_id", "so_hieu", "doc_title", "nam", "chu_de", "doi_tuong",
     "hieu_luc", "bi_sua_doi_boi", "ngay_ban_hanh", "effective_date", "ap_dung", "phan",
@@ -28,6 +29,58 @@ INSERT_SQL = (
     f"INSERT INTO chunks ({', '.join(COLUMNS)}) VALUES ({', '.join(['%s'] * len(COLUMNS))}) "
     f"ON CONFLICT (chunk_id) DO UPDATE SET {_UPDATE}, updated_at = now()"
 )
+DB_ONLY_COLUMNS = frozenset({"updated_at"})  # cột do DB tự quản, không lấy từ chunks.jsonl
+REQUIRED_KEYS = ("chunk_id", "doc_id", "citation", "text")  # ứng với các cột NOT NULL không có mặc định
+
+# Tạo dòng `documents` cho văn bản mới; dòng đã có (kể cả admin đã sửa) giữ nguyên.
+SYNC_DOCUMENTS_SQL = """
+INSERT INTO documents (doc_id, so_hieu, doc_title, chu_de, ap_dung, effective_date, is_active)
+SELECT doc_id, max(so_hieu), max(doc_title), max(chu_de), max(ap_dung), max(effective_date),
+       bool_or(tim_kiem_mac_dinh)
+FROM chunks
+GROUP BY doc_id
+ON CONFLICT (doc_id) DO NOTHING
+"""
+# Upsert ghi lại cờ gốc từ file, nên phải ẩn lại chunk của văn bản admin đã tắt (cùng nguyên tắc với admin_service).
+KEEP_INACTIVE_SQL = """
+UPDATE chunks c SET tim_kiem_mac_dinh = FALSE
+FROM documents d WHERE d.doc_id = c.doc_id AND NOT d.is_active AND c.tim_kiem_mac_dinh
+"""
+
+
+class ChunkDataError(ValueError):
+    """Dữ liệu trong chunks.jsonl thiếu hoặc trùng khóa bắt buộc."""
+
+
+def require_keys(chunk: dict) -> None:
+    if missing := [k for k in REQUIRED_KEYS if not chunk.get(k)]:
+        raise ChunkDataError(f"Chunk {chunk.get('chunk_id') or '(không có chunk_id)'} thiếu hoặc rỗng khóa bắt buộc: "
+                             f"{', '.join(missing)}")
+
+
+def validate_chunks(chunks: Sequence[dict]) -> None:
+    """Kiểm tra cả file trước khi nạp model, để không tốn vài phút embedding rồi mới lỗi."""
+    if not chunks:
+        raise ChunkDataError("File chunks không có dòng nào")
+    seen: set[str] = set()
+    for c in chunks:
+        require_keys(c)
+        if c["chunk_id"] in seen:
+            raise ChunkDataError(f"Trùng chunk_id: {c['chunk_id']}")
+        seen.add(c["chunk_id"])
+
+
+def column_mismatch(conn) -> str | None:
+    """Mô tả chênh lệch giữa COLUMNS và bảng `chunks` trong DB; None nếu khớp."""
+    rows = conn.execute("SELECT column_name FROM information_schema.columns "
+                        "WHERE table_schema = current_schema() AND table_name = 'chunks'").fetchall()
+    in_db = {r[0] for r in rows}
+    if not in_db:
+        return "chưa có bảng chunks (chạy: python -m rag.migrate up)"
+    missing, extra = set(COLUMNS) - in_db, in_db - set(COLUMNS) - DB_ONLY_COLUMNS
+    if not missing and not extra:
+        return None
+    return f"COLUMNS lệch với bảng chunks: thiếu trong DB {sorted(missing)}, thiếu trong COLUMNS {sorted(extra)}"
 
 
 def iter_chunks(path: str | Path) -> Iterator[dict]:
@@ -40,6 +93,8 @@ def iter_chunks(path: str | Path) -> Iterator[dict]:
 
 def chunk_to_row(chunk: dict, embedding: Sequence[float]) -> tuple:
     """Ánh xạ 1 chunk + vector của nó thành tuple tham số theo đúng thứ tự COLUMNS."""
+    require_keys(chunk)
+
     def g(key):
         return chunk.get(key)
 
@@ -95,6 +150,8 @@ def _batched(items: Iterable[dict], size: int) -> Iterator[list[dict]]:
 
 def build_records(chunks: Sequence[dict], embedder: Embedder) -> list[tuple]:
     """Sinh vector cho 1 lô chunk rồi trả list tuple sẵn sàng insert (không chạm DB)."""
+    for c in chunks:
+        require_keys(c)
     vecs = embedder.encode([c["text"] for c in chunks])
     if len(vecs) != len(chunks):
         raise ValueError(f"Số vector ({len(vecs)}) khác số chunk ({len(chunks)})")
@@ -102,13 +159,15 @@ def build_records(chunks: Sequence[dict], embedder: Embedder) -> list[tuple]:
 
 
 def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 16) -> int:
-    """Nạp toàn bộ chunk vào DB theo lô; trả tổng số dòng đã upsert."""
+    """Nạp toàn bộ chunk theo lô rồi đồng bộ `documents`, tất cả trong một giao dịch; trả tổng số dòng đã upsert."""
     total = 0
     with conn.cursor() as cur:
         for batch in _batched(chunks, batch_size):
             rows = build_records(batch, embedder)
             cur.executemany(INSERT_SQL, rows)
             total += len(rows)
+        cur.execute(SYNC_DOCUMENTS_SQL)
+        cur.execute(KEEP_INACTIVE_SQL)
     conn.commit()
     return total
 
@@ -116,24 +175,38 @@ def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 1
 def main() -> None:
     ap = argparse.ArgumentParser(description="Nạp chunks.jsonl vào PostgreSQL/pgvector")
     ap.add_argument("--chunks", default="dataset_processed/chunks.jsonl")
-    ap.add_argument("--apply-schema", action="store_true", help="Chạy db/schema.sql trước khi nạp")
-    ap.add_argument("--schema", default="db/schema.sql")
+    ap.add_argument("--apply-schema", action="store_true", help="Áp các migration còn thiếu trước khi nạp")
     args = ap.parse_args()
 
     import psycopg
     from pgvector.psycopg import register_vector
 
+    from .db_check import check_db, print_report
     from .embedder import BgeM3Embedder
+    from .migrate import MigrationError, apply_migrations
 
     s = get_settings()
+    try:
+        chunks = list(iter_chunks(args.chunks))
+        validate_chunks(chunks)
+        with psycopg.connect(s.dsn) as conn:
+            if args.apply_schema:
+                apply_migrations(conn)
+            if mismatch := column_mismatch(conn):
+                sys.exit(f"Dừng, chưa nạp gì: {mismatch}")
+    except (ValueError, OSError, MigrationError, psycopg.Error) as exc:
+        sys.exit(f"Dừng, chưa nạp gì: {exc}")
+
     embedder = BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size)
     with psycopg.connect(s.dsn) as conn:
-        if args.apply_schema:
-            conn.execute(Path(args.schema).read_text(encoding="utf-8"))
-            conn.commit()
         register_vector(conn)
-        n = ingest(conn, iter_chunks(args.chunks), embedder, s.embedding_batch_size)
+        n = ingest(conn, chunks, embedder, s.embedding_batch_size)
+        report = check_db(conn, {c["chunk_id"] for c in chunks})
     print(f"Đã nạp/cập nhật {n} chunk vào '{s.postgres_db}'.")
+    print_report(report)
+    if report.errors:
+        sys.exit(1)
+    print("API đang chạy vẫn giữ chỉ mục BM25 cũ: bấm re-index ở trang quản trị hoặc khởi động lại API.")
 
 
 if __name__ == "__main__":

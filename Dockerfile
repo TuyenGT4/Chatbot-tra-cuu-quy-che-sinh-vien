@@ -37,8 +37,8 @@ COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app src ./src
 COPY --chown=app:app ui ./ui
 COPY --chown=app:app prompts ./prompts
-# Chỉ chép đúng file schema (không chép cả thư mục db/, tránh kéo theo thư mục rỗng db/init.sql/).
-COPY --chown=app:app db/schema.sql ./db/schema.sql
+# Chỉ chép thư mục migration (rag.migrate đọc từ /app/db/migrations).
+COPY --chown=app:app db/migrations ./db/migrations
 
 USER app
 EXPOSE 8000 8501 8502

@@ -13,9 +13,9 @@ docker compose up -d
 
 ## 3. Tạo schema
 ```bash
-psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" -f db/schema.sql
+PYTHONPATH=src uv run python -m rag.migrate up
 ```
-(Hoặc thêm cờ `--apply-schema` ở bước 4 để tự chạy `db/schema.sql`.)
+(Hoặc thêm cờ `--apply-schema` ở bước 4 để tự áp các migration còn thiếu.) Chi tiết: `docs/db_operations.md`.
 
 ## 4. Nạp dữ liệu
 Lần đầu sẽ tự tải model `bge-m3` từ HuggingFace (~2 GB). Cần `PYTHONPATH=src`:
@@ -25,7 +25,7 @@ PYTHONPATH=src uv run python -m rag.ingest --chunks dataset_processed/chunks.jso
 Lệnh idempotent: chạy lại sẽ upsert theo `chunk_id` (không nhân bản). In ra số chunk đã nạp (hiện tại 531, trong đó 336 chunk `tim_kiem_mac_dinh = true`).
 
 ## 5. Tạo index vector
-`db/schema.sql` đã tạo HNSW cosine. Nếu muốn build lại sau khi nạp đủ dữ liệu cho nhanh, chạy lại phần `CREATE INDEX ... hnsw`.
+Migration `0001_baseline.sql` đã tạo HNSW cosine. Nếu muốn build lại sau khi nạp đủ dữ liệu: `REINDEX INDEX chunks_embedding_hnsw`.
 
 ## Ghi chú thiết kế
 - Giữ nguyên tên trường metadata theo `chunks.jsonl` (RULES.md §2); trường `text` của chunk lưu ở cột `content` (vì `text` là từ khóa SQL).
