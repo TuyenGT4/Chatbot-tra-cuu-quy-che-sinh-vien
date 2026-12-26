@@ -14,7 +14,7 @@ Cấu hình:
 
 Chấm điểm độc lập chunk_id: xem `evidence_coverage` (độ phủ tập 5-gram token của phần thân chunk kỳ vọng).
 
-Chạy: PYTHONPATH=src:. uv run python -m eval.run_chunking_experiment [--out docs/exp_chunking.md]
+Chạy: PYTHONPATH=src:. uv run python -m eval.run_chunking_experiment [--out docs/eval/exp_chunking.md]
 """
 from __future__ import annotations
 
@@ -469,7 +469,7 @@ def sanity_section(c2: dict[str, Any]) -> list[str]:
     diff = [r["id"] for r in rows if any(abs(r["raw"][m] - r["ev"][TAU_MAIN][m]) > 1e-9 for m in ("r1", "r3", "r5",
                                                                                                     "mrr5"))]
     lines = ["| Nguồn | n | Recall@1 | Recall@3 | Recall@5 | Hit@5 | MRR@5 |", "|---|---|---|---|---|---|---|",
-             "| docs/eval_retrieval_v2.md (pgvector, chính thức) | 40 | 0.549 | 0.844 | 0.917 | 1.000 | 0.896 |",
+             "| docs/eval/eval_retrieval_v2.md (pgvector, chính thức) | 40 | 0.549 | 0.844 | 0.917 | 1.000 | 0.896 |",
              f"| C2 in-memory, chấm chunk_id thô | {raw['n']} | {raw['r1']:.3f} | {raw['r3']:.3f} | {raw['r5']:.3f} "
              f"| {raw['hit5']:.3f} | {raw['mrr5']:.3f} |",
              f"| C2 in-memory, chấm theo nội dung (τ=0,5) | {ev['n']} | {ev['r1']:.3f} | {ev['r3']:.3f} | "
@@ -567,7 +567,7 @@ def run_all(only: Sequence[str]) -> tuple[dict[str, dict], int]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Thí nghiệm chunking in-memory (không LLM, không DB)")
-    ap.add_argument("--out", default=str(ROOT / "docs" / "exp_chunking.md"))
+    ap.add_argument("--out", default=str(ROOT / "docs" / "eval" / "exp_chunking.md"))
     ap.add_argument("--details", default=str(CACHE / "details.json"), help="bản ghi từng câu (để audit)")
     ap.add_argument("--configs", nargs="*", default=list(CONFIG_ORDER))
     args = ap.parse_args()

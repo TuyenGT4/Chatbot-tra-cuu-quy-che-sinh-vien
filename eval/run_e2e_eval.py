@@ -7,7 +7,7 @@ Chạy theo lô để vừa hạn mức 20 request/ngày/model của Gemini mi�
 
 --strict-primary: chỉ gọi model chính (không sang dự phòng); gặp 429 thì dừng gọn, giữ nguyên các câu đã chạy,
 câu đang chạy không được ghi (lần --resume sau sẽ chạy lại). Câu bị Lớp 1 chặn không tốn request LLM.
-Báo cáo: docs/eval_e2e_v2.md (6 nhóm chỉ số); dữ liệu thô: eval/results_e2e_v2.jsonl.
+Báo cáo: docs/eval/eval_e2e_v2.md (6 nhóm chỉ số); dữ liệu thô: eval/results_e2e_v2.jsonl.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from eval import e2e_metrics as em
 
 GOLDEN = "eval/golden_set_v2.json"
 CHECKPOINT = "eval/results_e2e_v2.jsonl"
-REPORT = "docs/eval_e2e_v2.md"
+REPORT = "docs/eval/eval_e2e_v2.md"
 CHUNKS = "dataset_processed/chunks.jsonl"
 EXIT_QUOTA = 3
 QUOTA_MARKER = "429"

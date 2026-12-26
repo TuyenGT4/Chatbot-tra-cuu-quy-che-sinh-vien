@@ -2,7 +2,7 @@
 
 Vì sao: các test DB (`pytest -m db`) kiểm tra schema, truy vấn SQL/pgvector, lọc hiệu lực, BM25 từ DB và API;
 không test nào đo chất lượng ngữ nghĩa. Nạp bge-m3 thật trong CI tốn ~2,3 GB tải về và nhiều phút CPU. Chất lượng
-truy xuất thật của bge-m3 được đo riêng bằng bộ eval (`eval/run_eval.py`, `docs/eval_retrieval*.md`).
+truy xuất thật của bge-m3 được đo riêng bằng bộ eval (`eval/run_eval.py`, `docs/eval/eval_retrieval*.md`).
 
 KHÔNG dùng cho dữ liệu thật: vector ở đây không mang ngữ nghĩa. Script tái sử dụng `rag.ingest.ingest`, nên không
 sửa `src/rag/ingest.py`.

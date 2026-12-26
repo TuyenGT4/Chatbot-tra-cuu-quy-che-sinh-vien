@@ -1,7 +1,7 @@
 """Lớp chặn 1 (RULES.md §4): nếu dense_score cao nhất trong top-k < ngưỡng thì KHÔNG gọi LLM.
 
 Dùng dense_score (cosine bge-m3) vì retriever luôn điền giá trị thật cho cả chunk chỉ lên từ BM25.
-Mặc định 0,50: thấp hơn min 0,535 của câu trong phạm vi trên golden set v1 (docs/eval_retrieval.md)
+Mặc định 0,50: thấp hơn min 0,535 của câu trong phạm vi trên golden set v1 (docs/eval/eval_retrieval.md)
 để không từ chối nhầm; câu ngoài phạm vi lọt qua ngưỡng sẽ do Lớp 2 (system prompt) từ chối.
 """
 from __future__ import annotations

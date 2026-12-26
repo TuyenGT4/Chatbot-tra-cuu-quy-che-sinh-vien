@@ -2,7 +2,7 @@
 
 Mặc định: 10 câu ngoài phạm vi (q049–q058) + 5 câu tra bảng/số liệu (q001, q008, q021, q031, q037).
     PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids q001 q050] [--pause 2]
-Ghi eval/results_generation_trial.json (đủ câu trả lời để đọc lại) và docs/gd3_trial_results.md (bảng tổng hợp).
+Ghi eval/results_generation_trial.json (đủ câu trả lời để đọc lại) và docs/eval/gd3_trial_results.md (bảng tổng hợp).
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pathlib import Path
 DEFAULT_IDS = [f"q{n:03d}" for n in range(49, 59)] + ["q001", "q008", "q021", "q031", "q037"]
 GOLDEN = Path("eval/golden_set.json")
 OUT_JSON = Path("eval/results_generation_trial.json")
-OUT_MD = Path("docs/gd3_trial_results.md")
+OUT_MD = Path("docs/eval/gd3_trial_results.md")
 
 
 def judge(item: dict, res: dict) -> str:

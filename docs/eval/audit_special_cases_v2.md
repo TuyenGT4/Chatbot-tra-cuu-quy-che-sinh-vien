@@ -52,12 +52,12 @@ của Trường Đại học Điện lực” do Trường ban hành.
 
 | Cách đếm | Công thức | Kết quả |
 |---|---|---|
-| Báo cáo hiện tại (`docs/eval_e2e_v2.md`) | trả lời / 40 | 38/40 = **95,0%** (từ chối nhầm 2/40 = 5,0%) |
+| Báo cáo hiện tại (`docs/eval/eval_e2e_v2.md`) | trả lời / 40 | 38/40 = **95,0%** (từ chối nhầm 2/40 = 5,0%) |
 | Coi q002 là từ chối đúng, giữ mẫu 40 | (38 trả lời + 1 từ chối đúng) / 40 | 39/40 = **97,5%** hành vi đúng; từ chối nhầm 1/40 = 2,5% (chỉ q010) |
 | Loại q002 khỏi mẫu số (39 câu đủ dữ liệu) | 38 / (40 − 1) | 38/39 = **97,4%** trả lời; từ chối nhầm 1/39 = 2,6% |
 | (Tham khảo) tính cả q040 vào mẫu số | (38 + 1 q040 trả lời) / (41 − 1) | 39/40 = 97,5% |
 
-Lưu ý: "trả lời" ở đây là trả lời có trích dẫn hợp lệ, CHƯA phải đúng nội dung. Độ đúng nội dung chờ chấm tay ở `docs/faithfulness_review_v2.md`. Nếu áp cách đếm 2 hoặc 3 thì nên gắn thêm cờ cho q002 trong golden set (ví dụ `expected_behavior: refuse_missing_reference`) để lần chạy sau tự tính đúng. Việc này chưa làm vì không sửa golden set.
+Lưu ý: "trả lời" ở đây là trả lời có trích dẫn hợp lệ, CHƯA phải đúng nội dung. Độ đúng nội dung chờ chấm tay ở `docs/eval/faithfulness_review_v2.md`. Nếu áp cách đếm 2 hoặc 3 thì nên gắn thêm cờ cho q002 trong golden set (ví dụ `expected_behavior: refuse_missing_reference`) để lần chạy sau tự tính đúng. Việc này chưa làm vì không sửa golden set.
 
 ## (b) q010: "Phòng Công tác sinh viên có chức năng gì?" (dev)
 
@@ -88,7 +88,7 @@ Lưu ý: "trả lời" ở đây là trả lời có trích dẫn hợp lệ, CH
 **Kết luận [Suy luận]:**
 1. Nguyên nhân gốc là **truy xuất**: chunk chính trượt hạng 8. Không phải ngưỡng: top_score 0,741, kể cả ngưỡng 0,60 vẫn qua.
 2. Lớp 2 góp phần: trong ngữ cảnh đã có `1314#vb-d34-p1` khoản 1 ("Là đơn vị phụ trách công tác sinh viên, tham mưu cho Hiệu trưởng…; Tổ chức triển khai các hoạt động công tác sinh viên theo chức năng, nhiệm vụ…; Thường trực các Hội đồng khen thưởng, kỷ luật…") và `71#vb-cIm2` ("Văn bản này quy định cụ thể chức năng, nhiệm vụ…" nhưng không kèm nội dung). LLM có vẻ hiểu "chức năng" theo nghĩa hẹp là nội dung Mục "Chức năng" và chọn từ chối thay vì trả lời một phần từ 1314 Điều 34. Đây là hành vi thận trọng quá mức (từ chối nhầm theo golden set).
-3. Hướng xử lý (chỉ ghi nhận, chưa làm): mở rộng chunk anh em cùng Chương/Mục (sibling expansion), gộp chunk ngắn (C3 trong `docs/exp_chunking.md` thử đúng giả thuyết này), hoặc chèn tên đầy đủ văn bản vào header. Có thể nới prompt cho phép "trả lời phần có trong ngữ cảnh + nói rõ phần thiếu". Muốn vậy phải đổi prompt, hiện không sửa.
+3. Hướng xử lý (chỉ ghi nhận, chưa làm): mở rộng chunk anh em cùng Chương/Mục (sibling expansion), gộp chunk ngắn (C3 trong `docs/eval/exp_chunking.md` thử đúng giả thuyết này), hoặc chèn tên đầy đủ văn bản vào header. Có thể nới prompt cho phép "trả lời phần có trong ngữ cảnh + nói rõ phần thiếu". Muốn vậy phải đổi prompt, hiện không sửa.
 
 ## (c) q039: số "1.2" là phép tính hay hallucination?
 
@@ -105,7 +105,7 @@ Lưu ý: "trả lời" ở đây là trả lời có trích dẫn hợp lệ, CH
 **[Tính] Vì sao bị cờ:** `eval/e2e_metrics.py` dùng regex `_NUMBER = \d+(?:[.,]\d+)*`. Trong ngữ cảnh, chuỗi "1.2,1.5" (không có dấu cách sau dấu phẩy) bị bắt thành MỘT số, `canonical_number` đổi thành `1.2.1.5`. Trong câu trả lời LLM viết "1.2, 1.5" (có dấu cách) nên tách được `1.2`. Chạy lại thử:
 `extract_numbers("Tổng điểm mục 1.2,1.5 và 4.2 đạt 7- 9 điểm.")` → `['1.2.1.5', '4.2', '7', '9']`; `extract_numbers("tổng điểm mục 1.2, 1.5 và 4.2 đạt từ 7 đến 9 điểm")` → `['1.2', '1.5', '4.2', '7', '9']`.
 
-**Kết luận:** "1.2" **không phải phép tính và không phải hallucination**. Đó là số hiệu mục (mục 1.2 "tham gia hoạt động…") chép đúng từ `543#pl-phuluc1-p6`. Cờ "số không có trong ngữ cảnh" ở `docs/eval_e2e_v2.md` mục 3 là **báo động giả**, nên số câu có số lạ thực tế là **0/38**. Các số còn lại (1 điểm, 7–9, 4.2, 1.5) đều có trong ngữ cảnh.
+**Kết luận:** "1.2" **không phải phép tính và không phải hallucination**. Đó là số hiệu mục (mục 1.2 "tham gia hoạt động…") chép đúng từ `543#pl-phuluc1-p6`. Cờ "số không có trong ngữ cảnh" ở `docs/eval/eval_e2e_v2.md` mục 3 là **báo động giả**, nên số câu có số lạ thực tế là **0/38**. Các số còn lại (1 điểm, 7–9, 4.2, 1.5) đều có trong ngữ cảnh.
 
 **[Suy luận] Hai điểm cần reviewer chấm tay ở q039 (không thuộc lỗi số):**
 - Câu trả lời không nêu mục 5.4.2. Dòng 5.4.2 nằm ở chunk kỳ vọng `543#pl-phuluc1-p7`, chunk này KHÔNG có trong top-5, nên có thể "Thiếu ý" do truy xuất.
@@ -217,5 +217,5 @@ Trong 50 câu không có câu nào khác kéo chunk `quyet_dinh` vào top-5 (ch�
 **Nhận xét [Suy luận]:**
 - 0,50 → 0,53: không mất câu in-scope nào. Từ 0,52 chặn thêm q042 và q044 (dev), tức Lớp 1 chặn 4/9 câu ngoài phạm vi.
 - 0,54 là mốc bắt đầu chặn nhầm in-scope: **q012** (dev, bang_cong_thuc, top_score 0,535, thấp nhất trong 40 câu). Từ 0,58 mất thêm **q036** (dev, 0,577).
-- 0,57 là điểm cân bằng tốt nhất trên dev (giữ 28/29, chặn 6/6), khớp gợi ý 0,57 trong `docs/eval_retrieval_v2.md`. Trên test (11 + 3) mốc 0,57 chặn 2/3 ngoài phạm vi và không mất câu nào. Câu ngoài phạm vi còn lọt là **q043** (test, 0,628), cao hơn 15/40 câu in-scope nên không ngưỡng nào tách được nếu không mất in-scope.
+- 0,57 là điểm cân bằng tốt nhất trên dev (giữ 28/29, chặn 6/6), khớp gợi ý 0,57 trong `docs/eval/eval_retrieval_v2.md`. Trên test (11 + 3) mốc 0,57 chặn 2/3 ngoài phạm vi và không mất câu nào. Câu ngoài phạm vi còn lọt là **q043** (test, 0,628), cao hơn 15/40 câu in-scope nên không ngưỡng nào tách được nếu không mất in-scope.
 - Lớp 2 đã từ chối đúng 9/9 câu ngoài phạm vi ở ngưỡng 0,50. Nâng ngưỡng **không cải thiện độ đúng toàn trình** trên tập này (vẫn 9/9), chỉ đổi số lần gọi LLM (từ 7 xuống 1 câu ngoài phạm vi ở 0,57), đổi lại mất q012 (37/40 thay vì 38/40). Mẫu nhỏ (9 câu ngoài phạm vi, 3 ở test) nên chênh 1 câu tương ứng 11–33 điểm phần trăm. Không nên kết luận mạnh khi chỉ dựa trên tập test.

@@ -23,7 +23,7 @@ from pathlib import Path
 TARGET_INPUT_TOKENS = 1500
 DEFAULT_RUNS = 3
 DEFAULT_CHUNKS = "dataset_processed/chunks.jsonl"
-DEFAULT_OUT = "docs/spike_gemini_results.md"
+DEFAULT_OUT = "docs/eval/spike_gemini_results.md"
 QUESTION = "Sinh viên cần đáp ứng những điều kiện nào theo các điều khoản trên? Trả lời ngắn gọn, có trích dẫn."
 INSTRUCTION = (
     "Chỉ trả lời dựa trên ngữ cảnh dưới đây. Nếu ngữ cảnh không đủ, trả lời: "

@@ -1,5 +1,5 @@
 {
-  "_note": "CHÍNH THỨC: người dùng đã duyệt 50/50 câu (2026-12-11) theo docs/golden_set_v2_review.md, nhãn đã cập nhật (q010, q012, q018, q019, q031 theo duyệt; q027 giữ p3 sau khi kiểm chunks.jsonl). 50 câu = 41 trong phạm vi (4 nhóm: dieu_khoan_le, bang_cong_thuc, tinh_huong, xung_dot_331_543) + 9 ngoài phạm vi; split dev 70%/test 30%. trap_chunk_ids: chunk QĐ 331 đã bị QĐ 543 sửa đổi, không được xuất hiện trong kết quả. known_gap=true (q040): câu kiểm thử lỗ hổng tim_kiem_mac_dinh=false, tách khỏi số đo Retrieval. Câu hỏi không khẳng định nội dung quy chế (RULES.md §1).",
+  "_note": "CHÍNH THỨC: người dùng đã duyệt 50/50 câu (2026-12-11) theo docs/eval/golden_set_v2_review.md, nhãn đã cập nhật (q010, q012, q018, q019, q031 theo duyệt; q027 giữ p3 sau khi kiểm chunks.jsonl). 50 câu = 41 trong phạm vi (4 nhóm: dieu_khoan_le, bang_cong_thuc, tinh_huong, xung_dot_331_543) + 9 ngoài phạm vi; split dev 70%/test 30%. trap_chunk_ids: chunk QĐ 331 đã bị QĐ 543 sửa đổi, không được xuất hiện trong kết quả. known_gap=true (q040): câu kiểm thử lỗ hổng tim_kiem_mac_dinh=false, tách khỏi số đo Retrieval. Câu hỏi không khẳng định nội dung quy chế (RULES.md §1).",
   "version": 2,
   "items": [
     {

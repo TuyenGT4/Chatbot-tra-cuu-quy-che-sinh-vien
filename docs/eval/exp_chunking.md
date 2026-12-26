@@ -8,7 +8,7 @@
 
 | Nguồn | n | Recall@1 | Recall@3 | Recall@5 | Hit@5 | MRR@5 |
 |---|---|---|---|---|---|---|
-| docs/eval_retrieval_v2.md (pgvector, chính thức) | 40 | 0.549 | 0.844 | 0.917 | 1.000 | 0.896 |
+| docs/eval/eval_retrieval_v2.md (pgvector, chính thức) | 40 | 0.549 | 0.844 | 0.917 | 1.000 | 0.896 |
 | C2 in-memory, chấm chunk_id thô | 40 | 0.549 | 0.844 | 0.917 | 1.000 | 0.896 |
 | C2 in-memory, chấm theo nội dung (τ=0,5) | 40 | 0.561 | 0.869 | 0.958 | 1.000 | 0.896 |
 

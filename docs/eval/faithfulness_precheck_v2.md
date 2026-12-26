@@ -1,6 +1,6 @@
 # Tiền kiểm Faithfulness toàn văn — 38 câu đã trả lời (E2E v2)
 
-> Bản **đề xuất của Claude** để người duyệt chốt. Không thay thế `docs/faithfulness_review_v2.md` (bảng chấm tay, giữ nguyên).
+> Bản **đề xuất của Claude** để người duyệt chốt. Không thay thế `docs/eval/faithfulness_review_v2.md` (bảng chấm tay, giữ nguyên).
 > Ngày lập: 2026-12-19. Không gọi Gemini API, không sửa `src/`, không sửa dữ liệu gốc.
 
 ## 1. Phương pháp
@@ -87,7 +87,7 @@
 ### 3.6. q039: (a) thiếu 5.4.2, (b) "5.3" bị đổi thành "5.4"
 - (a) Dòng 5.4.2 nằm ở `543#pl-phuluc1-p7` và `543#pl-phuluc2-p10`, **cả hai đều không có trong top-5** (top-5: pl1-p6, pl2-p8, pl2-p9, pl2-p7, pl2-p2). **Thiếu ý (do Retrieval).**
 - (b) Ô "Hướng dẫn chấm" của dòng 5.4 trong PL2 ghi nguyên văn "Mục 5.3 dành cho tất cả sinh viên nếu sinh viên đạt yêu cầu. Chỉ chọn mục 5.4.1 hoặc 5.4.2". Bản chép tay từ ảnh PDF cũng ghi "5.3", tức đây là **lỗi in của văn bản gốc** (chép lặp ô của dòng 5.3). LLM tự đổi thành "Mục 5.4" mà không báo. Về nghĩa, LLM đoán đúng ý người soạn; về faithfulness, đó là một mệnh đề **không được ngữ cảnh xác nhận**, viết ra như thể là nguyên văn. Đề xuất **Sai lệch (nhẹ)**. Câu trả lời an toàn hơn phải chép nguyên văn và ghi chú "nguyên văn ghi mục 5.3, có thể là lỗi in".
-- Bổ sung: theo `docs/audit_special_cases_v2.md`, con số "1.2" bị bộ kiểm tra số liệu tự động bắt là dương tính giả. Tôi kiểm tra lại toàn văn thì q039 không có số liệu nào bị bịa.
+- Bổ sung: theo `docs/eval/audit_special_cases_v2.md`, con số "1.2" bị bộ kiểm tra số liệu tự động bắt là dương tính giả. Tôi kiểm tra lại toàn văn thì q039 không có số liệu nào bị bịa.
 
 ## 4. Tổng hợp
 
@@ -138,6 +138,6 @@ Ghi chú số trang: "tr. N PDF" là số thứ tự trang trong file PDF, khác
 Lưu ý cho việc sửa OCR sau bảo vệ (q023): RULES.md §1 quy định `ocr_fixes.json` chỉ dùng để sửa dấu tiếng Việt và "tuyệt đối không thay đổi chữ số, mốc định lượng hoặc ký hiệu điều kiện". `a,b,e → a,b,c` là sửa ký hiệu điểm, nên nếu sửa thì nên làm qua `manual_tables/` kèm ảnh tr. 23 PDF (đúng quy trình "chỉ sửa khi có ảnh/PDF gốc"), hoặc nới RULES một cách có ghi chú, chứ không đưa vào `ocr_fixes.json`.
 
 ### 4.5. Ghi chú về giới hạn
-- Kết quả là **tiền kiểm một người chấm (Claude)**. Nhãn cuối cùng do người duyệt chốt trong `docs/faithfulness_review_v2.md`.
+- Kết quả là **tiền kiểm một người chấm (Claude)**. Nhãn cuối cùng do người duyệt chốt trong `docs/eval/faithfulness_review_v2.md`.
 - Phần chấm chỉ dựa trên **top-5 đã lưu** trong `results_e2e_v2.jsonl`. Tôi không chạy lại retrieval hay LLM.
 - Tôi tách hai loại lỗi để phân biệt khi viết báo cáo: lỗi bám ngữ cảnh của LLM (q027, q029, q039b) và giới hạn của retrieval (q013, q039a).

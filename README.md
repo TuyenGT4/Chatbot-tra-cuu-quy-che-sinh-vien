@@ -22,7 +22,7 @@ trong mã nguồn hay test (test chỉ dùng dữ liệu đánh dấu `[MOCK]`).
 
 ```mermaid
 flowchart LR
-    SV[Sinh viên] --> UI[Streamlit chat_app.py :8501]
+    SV[Sinh viên] --> UI["React Chat Widget (frontend/)<br/>dự phòng: Streamlit chat_app.py :8501"]
     AD[Quản trị viên] --> AUI[Streamlit admin_app.py :8502]
     UI -- "POST /api/chat (SSE)" --> API
     AUI -- "JWT /api/admin/*" --> API
@@ -60,17 +60,33 @@ src/rag/retrieval/    truy xuất (vector, BM25, RRF, bộ lọc hiệu lực)
 src/rag/generation/   prompt, ngưỡng, LLM client (fallback), hậu kiểm trích dẫn, pipeline
 src/rag/api/          FastAPI: chat SSE, session, documents, health, auth + admin
 src/rag/ui/           lõi giao diện (API client, xử lý lượt chat)
-ui/                   chat_app.py, admin_app.py (Streamlit)
+frontend/             React Chat Widget nhúng (giao diện chính cho sinh viên)
+ui/                   Streamlit: chat_app.py (chat dự phòng), admin_app.py (trang quản trị)
 prompts/              system_prompt.md, query_rewrite.md
 db/migrations/        schema PostgreSQL + pgvector, SQL đánh số (áp bằng rag.migrate)
 dataset_processed/    OCR, văn bản sạch, bảng chép tay, metadata (chunks.jsonl được sinh ra, không track)
 eval/                 golden set, đo truy xuất, đánh giá toàn trình
-docs/                 tiến độ, báo cáo đo đạc
+docs/                 tài liệu kỹ thuật, vận hành, tiến độ (mục lục: docs/README.md)
+docs/eval/            báo cáo đo đạc, kiểm định, thực nghiệm
 ```
+
+**Hai giao diện, cùng gọi một API:**
+
+| Thư mục | Vai trò |
+|---|---|
+| `frontend/` | React Chat Widget nhúng vào trang web qua `embed.js`: **giao diện chính cho sinh viên** |
+| `ui/` | Streamlit: `ui/chat_app.py` là giao diện chat **dự phòng**, `ui/admin_app.py` là **trang quản trị** |
+
+**Hai bộ câu hỏi đánh giá, không thay thế nhau:**
+
+| File | Vai trò |
+|---|---|
+| `eval/golden_set_v2.json` | v2, 50 câu: **bộ chính thức**, có bẫy xung đột QĐ 331/543 và nhóm bảng/công thức; dùng cho cả truy xuất và toàn trình |
+| `eval/golden_set.json` | v1, 58 câu: **đối chứng độ phủ** cho phần truy xuất (và lượt chạy thử GĐ3) |
 
 ## 3. Kết quả thực nghiệm
 
-### 3.1 Chọn model LLM ([docs/spike_gemini_results.md](docs/spike_gemini_results.md))
+### 3.1 Chọn model LLM ([docs/eval/spike_gemini_results.md](docs/eval/spike_gemini_results.md))
 
 Prompt 6 chunk thật (2016 token), mỗi cấu hình chạy 3 lần ở chế độ streaming, số liệu là trung vị.
 
@@ -81,7 +97,7 @@ Prompt 6 chunk thật (2016 token), mỗi cấu hình chạy 3 lần ở chế �
 | **gemini-3.5-flash** | **minimal** | **0,87 s** | **3,34 s** | **Chọn làm model chính** |
 | gemini-3.6-flash | minimal | 0,92 s | 2,68 s | Dự phòng (đã gặp 429) |
 
-### 3.2 Truy xuất ([docs/eval_retrieval.md](docs/eval_retrieval.md), [docs/eval_retrieval_v2.md](docs/eval_retrieval_v2.md))
+### 3.2 Truy xuất ([docs/eval/eval_retrieval.md](docs/eval/eval_retrieval.md), [docs/eval/eval_retrieval_v2.md](docs/eval/eval_retrieval_v2.md))
 
 top-k = 5, chỉ tính câu trong phạm vi. Golden set v1: 58 câu (48 trong phạm vi). Golden set v2: 50 câu
 (40 câu trong phạm vi được tính, `q040` là câu `known_gap` tách riêng), có nhóm bẫy xung đột QĐ 331/543 và
@@ -98,7 +114,7 @@ nhóm bảng/công thức.
 
 Hybrid tốt hơn từng nhánh riêng lẻ ở cả hai bộ; chunk bẫy QĐ 331 không lọt vào top-k (0/9 chunk bẫy).
 
-### 3.3 Toàn trình ([docs/eval_e2e_v2.md](docs/eval_e2e_v2.md))
+### 3.3 Toàn trình ([docs/eval/eval_e2e_v2.md](docs/eval/eval_e2e_v2.md))
 
 Chạy đủ 50/50 câu của golden set v2 bằng `gemini-3.5-flash` thuần (thinking `minimal`, không dùng model dự phòng),
 ngưỡng Lớp 1 = 0,50, top-k = 5. `q040` (known_gap) tách riêng, không tính vào các số đo chính.
@@ -162,7 +178,14 @@ PYTHONPATH=src uv run python -m rag.create_admin --username admin
 PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000
 ```
 
-5. Chạy giao diện chat sinh viên (cổng 8501, biến `API_BASE_URL` mặc định `http://127.0.0.1:8000`):
+5. Chạy giao diện chat. Widget React cho sinh viên (cần Node.js; trang demo: `http://localhost:5173/demo.html`):
+
+```bash
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+   Giao diện Streamlit dự phòng (cổng 8501, biến `API_BASE_URL` mặc định `http://127.0.0.1:8000`):
 
 ```bash
 PYTHONPATH=src uv run streamlit run ui/chat_app.py
@@ -189,7 +212,7 @@ câu trên dòng lệnh: `PYTHONPATH=src uv run python -m rag.cli "câu hỏi"`.
 
 Repo chỉ track mã nguồn, dữ liệu gốc đã xử lý/chép tay và báo cáo tổng kết. Các file sau **được sinh ra** và nằm trong
 `.gitignore`: `dataset_processed/chunks.jsonl`, `chunks_stats.json`, `chunks_preview.md`, `chunks_warnings.txt`,
-`ocr_cleanup_report.json`, `docs/golden_set_review.md`, `docs/golden_set_v2_review.md`, `eval/results_retrieval*.json`.
+`ocr_cleanup_report.json`, `docs/eval/golden_set_review.md`, `docs/eval/golden_set_v2_review.md`, `eval/results_retrieval*.json`.
 Tái tạo từ clone mới (các bước 1 và 2 không cần DB hay khóa API; bước 3 trở đi cần PostgreSQL đã nạp dữ liệu):
 
 1. **Sinh `chunks.jsonl`** từ `ocr_text/` + `manual_tables/` + `metadata.json` (ghi lại cả `clean_text/`; khoảng 10 giây;
@@ -208,18 +231,18 @@ uv run pytest -q
 ```
 
 3. **Nạp DB** (`docker compose up -d db`, rồi lệnh ở bước 2 của mục 4): schema + embedding 531 chunk.
-4. **Đo truy xuất** (cần DB). Ghi `docs/eval_retrieval*.md` và `eval/results_retrieval*.json`:
+4. **Đo truy xuất** (cần DB). Ghi `docs/eval/eval_retrieval*.md` và `eval/results_retrieval*.json`:
 
 ```bash
 PYTHONPATH=src:. uv run python -m eval.run_eval
-PYTHONPATH=src:. uv run python -m eval.run_eval --golden eval/golden_set_v2.json --out docs/eval_retrieval_v2.md --raw eval/results_retrieval_v2.json --notes none
+PYTHONPATH=src:. uv run python -m eval.run_eval --golden eval/golden_set_v2.json --out docs/eval/eval_retrieval_v2.md --raw eval/results_retrieval_v2.json --notes none
 ```
 
 5. **Sinh review sheet** để duyệt nhãn golden set (đọc `eval/results_retrieval*.json` từ bước 4):
 
 ```bash
 PYTHONPATH=src:. uv run python -m eval.build_review_sheet
-PYTHONPATH=src:. uv run python -m eval.build_review_sheet --golden eval/golden_set_v2.json --results eval/results_retrieval_v2.json --out docs/golden_set_v2_review.md
+PYTHONPATH=src:. uv run python -m eval.build_review_sheet --golden eval/golden_set_v2.json --results eval/results_retrieval_v2.json --out docs/eval/golden_set_v2_review.md
 ```
 
 6. **Đánh giá toàn trình** (cần DB và `GEMINI_API_KEY`; tốn hạn mức, xem lệnh ở mục 4 bước 7). Số liệu chính thức đã được chạy
@@ -271,7 +294,7 @@ Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) chạy khi push 
 **Đánh đổi về embedding trong CI.** Các test DB cần bảng `chunks` đã có dữ liệu. Thay vì tải bge-m3 (~2,3 GB) và embed bằng CPU ở mỗi lần chạy,
 CI nạp 531 chunk bằng **vector giả deterministic** (unit vector sinh từ hash của nội dung, đúng 1024 chiều) qua `scripts/ci_seed_db.py`.
 Vì vậy CI kiểm tra schema, cơ chế SQL/pgvector (truy vấn cosine, HNSW, lọc hiệu lực), chỉ mục BM25 dựng từ DB và API; **không** kiểm tra chất lượng ngữ nghĩa.
-Chất lượng truy xuất thật của bge-m3 được đo riêng bằng bộ eval (`eval/run_eval.py`, [docs/eval_retrieval_v2.md](docs/eval_retrieval_v2.md), [docs/eval_e2e_v2.md](docs/eval_e2e_v2.md)).
+Chất lượng truy xuất thật của bge-m3 được đo riêng bằng bộ eval (`eval/run_eval.py`, [docs/eval/eval_retrieval_v2.md](docs/eval/eval_retrieval_v2.md), [docs/eval/eval_e2e_v2.md](docs/eval/eval_e2e_v2.md)).
 Không dùng `ci_seed_db.py` cho dữ liệu thật; dữ liệu thật nạp bằng `python -m rag.ingest`.
 
 Chạy lint ở local: `uv run ruff check .` (cấu hình trong `pyproject.toml`).
@@ -302,6 +325,6 @@ Chạy lint ở local: `uv run ruff check .` (cấu hình trong `pyproject.toml`
 
 ## 7. Tài liệu liên quan
 
-[docs/tien-do-du-an.md](docs/tien-do-du-an.md) (tiến độ từng giai đoạn) · [docs/embedding.md](docs/embedding.md) ·
+[docs/README.md](docs/README.md) (mục lục tài liệu) · [docs/tien-do-du-an.md](docs/tien-do-du-an.md) (tiến độ từng giai đoạn) · [docs/embedding.md](docs/embedding.md) ·
 [docs/db_operations.md](docs/db_operations.md) (migration, sao lưu, kiểm tra sau ingest) ·
-[docs/gd3_trial_results.md](docs/gd3_trial_results.md) · [RULES.md](RULES.md)
+[docs/eval/gd3_trial_results.md](docs/eval/gd3_trial_results.md) · [RULES.md](RULES.md)

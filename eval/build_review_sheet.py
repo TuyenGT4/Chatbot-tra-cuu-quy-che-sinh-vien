@@ -95,7 +95,7 @@ def main() -> None:
     ap.add_argument("--golden", default="eval/golden_set.json")
     ap.add_argument("--chunks", default="dataset_processed/chunks.jsonl")
     ap.add_argument("--results", default="eval/results_retrieval.json")
-    ap.add_argument("--out", default="docs/golden_set_review.md")
+    ap.add_argument("--out", default="docs/eval/golden_set_review.md")
     args = ap.parse_args()
     items, chunks, hybrid = load_inputs(Path(args.golden), Path(args.chunks), Path(args.results))
     Path(args.out).write_text(build_sheet(items, chunks, hybrid), encoding="utf-8")

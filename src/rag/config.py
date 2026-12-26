@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # LLM sinh câu trả lời
     gemini_api_key: str = Field("", alias="GEMINI_API_KEY")
-    # Chốt 2026-12-10 theo spike (docs/spike_gemini_results.md): gemini-2.5-flash đã trả 404.
+    # Chốt 2026-12-10 theo spike (docs/eval/spike_gemini_results.md): gemini-2.5-flash đã trả 404.
     gemini_model: str = Field("gemini-3.5-flash", alias="GEMINI_MODEL")
     # Mức thinking của Gemini 3+; "minimal" cho TTFT ~0,9 s, mặc định của model ~7,5 s.
     gemini_thinking_level: Literal["minimal", "low", "medium", "high"] = Field(
@@ -50,7 +50,7 @@ class Settings(BaseSettings):
 
     # Ngưỡng truy xuất (fallback khi không đủ liên quan -> không gọi LLM) — RULES.md §4
     retrieval_top_k: int = Field(5, alias="RETRIEVAL_TOP_K")
-    # Lớp chặn 1 (GĐ3): 0,50 < min 0,535 của câu trong phạm vi (docs/eval_retrieval.md); tinh chỉnh ở GĐ6.
+    # Lớp chặn 1 (GĐ3): 0,50 < min 0,535 của câu trong phạm vi (docs/eval/eval_retrieval.md); tinh chỉnh ở GĐ6.
     similarity_threshold: float = Field(0.50, ge=0, le=1, alias="SIMILARITY_THRESHOLD")
 
     # API (GĐ4)

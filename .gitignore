@@ -41,8 +41,7 @@ dataset_processed/chunks_preview.md
 dataset_processed/chunks_stats.json
 dataset_processed/chunks_warnings.txt
 dataset_processed/ocr_cleanup_report.json
-docs/golden_set_review.md
-docs/golden_set_v2_review.md
+docs/**/golden_set*_review.md
 eval/results_retrieval.json
 eval/results_retrieval_v2.json
 

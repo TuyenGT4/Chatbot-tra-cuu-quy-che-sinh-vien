@@ -1,11 +1,11 @@
 # Bảng chấm tay Faithfulness: 38 câu đã trả lời, golden set v2 (GĐ6)
 
 - Nguồn: `eval/results_e2e_v2.jsonl` (lần chạy chính thức 50/50, `gemini-3.5-flash`, thinking `minimal`, ngưỡng Lớp 1 = 0,50, top-5). Nội dung chunk lấy từ `dataset_processed/chunks.jsonl`, đúng trường `text` mà prompt đưa cho LLM (`prompt.format_chunk` → "Nội dung:").
-- **Cách đếm ra 38:** 50 câu = 41 trong phạm vi + 9 ngoài phạm vi. Trong 41 câu: 39 `answered` (gồm `q040`), 2 `refused_llm` (q002, q010). Bỏ `q040` (`known_gap`, báo riêng ở `docs/eval_e2e_v2.md` mục 4 và `docs/audit_special_cases_v2.md` mục d) thì còn **38 câu** = cùng tập 38 câu mà `docs/eval_e2e_v2.md` mục 3 dùng để tính trích dẫn hợp lệ 60/60. Câu ngoài phạm vi đều bị từ chối nên không có ở đây.
+- **Cách đếm ra 38:** 50 câu = 41 trong phạm vi + 9 ngoài phạm vi. Trong 41 câu: 39 `answered` (gồm `q040`), 2 `refused_llm` (q002, q010). Bỏ `q040` (`known_gap`, báo riêng ở `docs/eval/eval_e2e_v2.md` mục 4 và `docs/eval/audit_special_cases_v2.md` mục d) thì còn **38 câu** = cùng tập 38 câu mà `docs/eval/eval_e2e_v2.md` mục 3 dùng để tính trích dẫn hợp lệ 60/60. Câu ngoài phạm vi đều bị từ chối nên không có ở đây.
 - Cột "Chunk trích dẫn (hợp lệ)": mọi chunk mà trích dẫn `[Số QĐ - Điều/Khoản]` trong câu trả lời khớp được vào ngữ cảnh (`citations[].valid = true`). Một trích dẫn cấp Phụ lục có thể khớp nhiều chunk -pN.
 - Cột "Bằng chứng chính": **tự trích bằng máy** (tối đa 2 dòng của mỗi chunk trích dẫn có nhiều từ trùng với câu trả lời nhất, cắt 300 ký tự). Đây chỉ là gợi ý vị trí, KHÔNG phải kết luận đúng/sai. Khi chấm cần mở toàn văn chunk (`dataset_processed/chunks.jsonl`, tìm theo `chunk_id`) hoặc bản PDF gốc. Văn bản giữ nguyên lỗi OCR.
 - Cột "Đánh giá" và "Ghi chú" để trống cho người chấm. Thang gợi ý: **Đúng hoàn toàn** (mọi khẳng định có căn cứ trong ngữ cảnh, đủ ý chính), **Thiếu ý** (không sai nhưng bỏ sót ý quan trọng có trong văn bản), **Sai lệch** (có khẳng định không có căn cứ, suy diễn sai, nhầm số liệu hoặc nhầm văn bản cũ/mới). Người audit KHÔNG tự chấm.
-- Gợi ý xem kỹ (từ `docs/audit_special_cases_v2.md` mục c): q039 không nêu mục 5.4.2 (chunk chứa dòng này không có trong top-5) và diễn giải lại câu "Mục 5.3 dành cho tất cả sinh viên…" ở dòng 5.4. Cờ số "1.2" của q039 là báo động giả.
+- Gợi ý xem kỹ (từ `docs/eval/audit_special_cases_v2.md` mục c): q039 không nêu mục 5.4.2 (chunk chứa dòng này không có trong top-5) và diễn giải lại câu "Mục 5.3 dành cho tất cả sinh viên…" ở dòng 5.4. Cờ số "1.2" của q039 là báo động giả.
 
 | # | id | Câu hỏi | Câu trả lời (nguyên văn, gộp dòng) | Chunk trích dẫn (hợp lệ) | Bằng chứng chính trong ngữ cảnh (tự trích, cần đối chiếu) | [ ] Đánh giá (Đúng hoàn toàn / Thiếu ý / Sai lệch) | Ghi chú |
 |---|---|---|---|---|---|---|---|
@@ -56,4 +56,4 @@
 | Thiếu ý | 3 | 7,9% (q013 do Retrieval; q027, q029 do LLM) |
 | Sai lệch | 1 | 2,6% (q039, nhẹ) |
 
-Faithfulness thuần túy trên ngữ cảnh (không lỗi/thiếu do LLM): 35/38 = 92,1%. Không bịa/mâu thuẫn ngữ cảnh: 37/38 = 97,4%. Độ đầy đủ toàn trình: 34/38 = 89,5%. Chi tiết và trích dẫn đối chứng: `docs/faithfulness_precheck_v2.md`.
+Faithfulness thuần túy trên ngữ cảnh (không lỗi/thiếu do LLM): 35/38 = 92,1%. Không bịa/mâu thuẫn ngữ cảnh: 37/38 = 97,4%. Độ đầy đủ toàn trình: 34/38 = 89,5%. Chi tiết và trích dẫn đối chứng: `docs/eval/faithfulness_precheck_v2.md`.

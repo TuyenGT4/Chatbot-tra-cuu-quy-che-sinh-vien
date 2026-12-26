@@ -1,6 +1,6 @@
 """Đánh giá truy xuất trên eval/golden_set.json: so sánh dense / BM25 / hybrid và gợi ý ngưỡng.
 
-Chạy: PYTHONPATH=src uv run python -m eval.run_eval [--top-k 5] [--out docs/eval_retrieval.md]
+Chạy: PYTHONPATH=src uv run python -m eval.run_eval [--top-k 5] [--out docs/eval/eval_retrieval.md]
 """
 from __future__ import annotations
 
@@ -198,7 +198,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Đánh giá truy xuất GĐ2")
     ap.add_argument("--golden", default="eval/golden_set.json")
     ap.add_argument("--top-k", type=int, default=5)
-    ap.add_argument("--out", default="docs/eval_retrieval.md")
+    ap.add_argument("--out", default="docs/eval/eval_retrieval.md")
     ap.add_argument("--raw", default="eval/results_retrieval.json")
     ap.add_argument("--notes", default="eval/notes_retrieval.md", help="Nhận xét viết tay, nối vào cuối báo cáo nếu có")
     args = ap.parse_args()

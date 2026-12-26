@@ -14,20 +14,20 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] Nạp 531 chunk kèm vector bge-m3 1024 chiều (DB: 531 dòng, 336 dòng `tim_kiem_mac_dinh = true`)
 - [x] Pool kết nối `src/rag/db.py` (psycopg_pool + register_vector, `get_pool`/`close_pool`/`healthcheck`, dùng cho FastAPI lifespan) + `tests/test_db.py`
 - [x] `scripts/spike_gemini.py` (đo TTFT/tổng thời gian streaming) + `tests/test_spike_gemini.py`
-- [x] Chạy spike Gemini (`docs/spike_gemini_results.md`) và **chốt model: `gemini-3.5-flash` + `thinking_level=minimal`** (TTFT trung vị 0,87 s, tổng 3,34 s); `GEMINI_MODEL`/`GEMINI_THINKING_LEVEL` trong `config.py`, `.env.example`
+- [x] Chạy spike Gemini (`docs/eval/spike_gemini_results.md`) và **chốt model: `gemini-3.5-flash` + `thinking_level=minimal`** (TTFT trung vị 0,87 s, tổng 3,34 s); `GEMINI_MODEL`/`GEMINI_THINKING_LEVEL` trong `config.py`, `.env.example`
 
-## GĐ2 — Truy xuất hybrid ✅ (xong 2026-12-10, số đo chính thức trên golden set đã duyệt)
+## GĐ2 — Truy xuất hybrid ✅ (xong 2026-12-10, số đo trên golden set v1 đã duyệt, nay là bộ đối chứng độ phủ)
 - [x] `src/rag/embedder.py` (bge-m3)
 - [x] `src/rag/ingest.py` (upsert theo `chunk_id`, idempotent)
 - [x] `src/rag/retrieval/validity_filter.py` — pre-filter `tim_kiem_mac_dinh = TRUE`; doc_id/chu_de/ap_dung tùy chọn (mặc định không lọc)
 - [x] `vector_search.py` — cosine, quét chính xác trên tập đã lọc (CTE MATERIALIZED), luôn đủ top-20
 - [x] `tokenizer.py` + `bm25_search.py` — underthesea, giữ B+/C+/D+ và số hiệu QĐ; chỉ mục trong bộ nhớ, dựng lại được
 - [x] `rrf.py` + `retriever.py` — RRF k=60, giữ dense_score gốc, tính bù cosine thật cho chunk chỉ lên từ BM25; metadata luôn có ap_dung; CLI `python -m rag.retrieval.cli`
-- [x] `eval/golden_set.json` (v1) — 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), **người dùng đã duyệt 58/58**, chỉnh nhãn 12 câu; phiếu `docs/golden_set_review.md`
-- [ ] `eval/golden_set_v2.json` — 50 câu theo đặc tả Bước 2 (4 nhóm, `expected_citations`, bẫy 331–543), `verified=false`, **chờ duyệt riêng**; phiếu `docs/golden_set_v2_review.md`
+- [x] `eval/golden_set.json` (v1, **đối chứng độ phủ**) — 58 câu (48 trong phạm vi / 12 văn bản + 10 ngoài phạm vi, dev/test), **người dùng đã duyệt 58/58**, chỉnh nhãn 12 câu; phiếu `docs/eval/golden_set_review.md`
+- [x] `eval/golden_set_v2.json` (v2, **bộ chính thức**) — 50 câu theo đặc tả Bước 2 (4 nhóm, `expected_citations`, bẫy 331–543), `verified=true`, **người dùng đã duyệt 50/50** (2026-12-11); phiếu `docs/eval/golden_set_v2_review.md`
 - [x] Người dùng đối chiếu văn bản gốc, duyệt golden set v1 58/58 (2026-12-10)
 - [ ] (Tùy chọn) Bổ sung câu hỏi thật của SV EPU và câu ngoài phạm vi gần chủ đề để chốt ngưỡng chắc hơn
-- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval_retrieval.md` (**CHÍNH THỨC** trên v1: Recall@5 hybrid 0,944 > dense 0,878 > BM25 0,817; Hit@5 hybrid 1,000; MRR@5 0,922; nDCG@5 0,898)
+- [x] `eval/metrics.py` + `eval/run_eval.py` → `docs/eval/eval_retrieval.md` (đối chứng trên v1: Recall@5 hybrid 0,944 > dense 0,878 > BM25 0,817; Hit@5 hybrid 1,000; MRR@5 0,922; nDCG@5 0,898)
 
 ## GĐ3 — Sinh câu trả lời + trích dẫn ✅ (code xong 2026-12-10; còn chạy lại trọn bằng gemini-3.5-flash khi hạn mức reset)
 - [x] `prompts/system_prompt.md` (ràng buộc RULES.md §3; placeholder `{{REFUSAL_MESSAGE}}`) + `src/rag/generation/prompt.py` (đóng gói top-k kèm citation, doc_title, so_hieu, ap_dung, hiệu lực, trang, cờ nhiễu OCR)
@@ -37,7 +37,7 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] `generation/pipeline.py` (`RAGPipeline.answer` / `.stream` sự kiện meta→delta→done cho SSE GĐ4) + cảnh báo `ocr_noisy_table`
 - [x] CLI `PYTHONPATH=src uv run python -m rag.cli` (tương tác hoặc 1 câu; `--json`, `--no-stream`, `--threshold`)
 - [x] Unit test `tests/test_generation_*.py` (129 test; GĐ3 phủ ~97%; câu trả lời không có trích dẫn hợp lệ trả trạng thái `unverified`); toàn bộ 276/276 PASS
-- [x] Chạy thử thật `eval/run_generation_trial.py` → `docs/gd3_trial_results.md`: ngoài phạm vi từ chối **10/10** (Lớp 1: 4, Lớp 2: 6), trong phạm vi **5/5** trả lời có trích dẫn hợp lệ (6/6) và đúng chunk kỳ vọng, số liệu khớp nguồn
+- [x] Chạy thử thật `eval/run_generation_trial.py` → `docs/eval/gd3_trial_results.md`: ngoài phạm vi từ chối **10/10** (Lớp 1: 4, Lớp 2: 6), trong phạm vi **5/5** trả lời có trích dẫn hợp lệ (6/6) và đúng chunk kỳ vọng, số liệu khớp nguồn
 - [ ] Chạy lại 15 câu chỉ bằng `gemini-3.5-flash` khi hạn mức miễn phí reset (20 request/ngày/model; lần này 8 câu phải chạy bằng `gemini-3.5-flash-lite`)
 
 ## GĐ4 — API FastAPI
@@ -58,7 +58,7 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] Quản trị: `api/auth.py` (đăng nhập argon2 → JWT HS256 có exp/iss/aud, giới hạn 5 lần/phút), `api/admin.py` (`/api/admin/documents`, `PATCH /documents/{doc_id}`, `/reindex`, `/logs`), `ui/admin_app.py`, CLI `python -m rag.create_admin` (không hardcode mật khẩu). Cờ `tim_kiem_mac_dinh` = cờ gốc trong chunks.jsonl VÀ văn bản đang bật, nên bật lại không làm lộ chunk vốn bị loại. Re-index không tính lại embedding. Đã thử trên DB thật: tắt 1 văn bản BM25 336→307, bật lại 336. Test: `tests/test_admin.py` (33), `tests/test_admin_ui.py` (12).
 
 ## GĐ6 — Đánh giá + đóng gói ✅ (2026-12-15; chưa merge `main`/tag)
-- [x] Chạy eval toàn trình trên golden set v2 đủ 50/50, báo cáo `docs/eval_e2e_v2.md`, đóng gói `README.md`
+- [x] Chạy eval toàn trình trên golden set v2 đủ 50/50, báo cáo `docs/eval/eval_e2e_v2.md`, đóng gói `README.md`
 - [ ] Merge `feat/gd6-eval` vào `main`, tag `v1.0-demo` (người dùng làm)
 
 ## Review GĐ5 (trước khi merge)
@@ -67,18 +67,18 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
 ## GĐ6 — chuẩn bị: golden set v2 chính thức
 - `eval/golden_set_v2.json` đã duyệt 50/50 (`verified=true`, 2026-12-11); nhãn sửa theo phiếu duyệt (q010, q012, q018, q019, q031). q027 giữ nhãn `pl-phulucii-p3` vì mục "II. Giảm 70%" và dòng 6 (DTTS không phải rất ít người) nằm trọn trong p3, p4 bắt đầu từ mục III.
 - q040 đặt `known_gap=true`: đáp án nằm ngoài tìm kiếm mặc định (`tim_kiem_mac_dinh=false`), tách khỏi số đo Retrieval, vẫn dùng cho đánh giá toàn trình.
-- Số đo Retrieval v2 (40 câu trong phạm vi, không tính q040): hybrid Recall@5 0,917, Hit@5 1,000, MRR@5 0,896; dense 0,824/0,900; BM25 0,720/0,900. Chi tiết `docs/eval_retrieval_v2.md`. Số đo CHÍNH THỨC đang dùng vẫn là v1 (`docs/eval_retrieval.md`) cho tới khi người dùng chốt thay thế.
+- Số đo Retrieval v2 (40 câu trong phạm vi, không tính q040): hybrid Recall@5 0,917, Hit@5 1,000, MRR@5 0,896; dense 0,824/0,900; BM25 0,720/0,900. Chi tiết `docs/eval/eval_retrieval_v2.md`. Đây là số đo CHÍNH THỨC; v1 (`docs/eval/eval_retrieval.md`) giữ làm đối chứng độ phủ.
 
 ## GĐ6 — đánh giá toàn trình (XONG 50/50, 2026-12-15)
 - Ngưỡng Lớp 1 chốt `SIMILARITY_THRESHOLD = 0.50` (người dùng duyệt 2026-12-11).
-- `eval/run_e2e_eval.py` + `eval/e2e_metrics.py`: chạy golden v2 qua `RAGPipeline` (warm-up bge-m3/BM25, đo TTFT bằng streaming); checkpoint JSONL `eval/results_e2e_v2.jsonl` ghi và fsync sau MỖI câu; `--resume` chạy tiếp, `--fresh` làm lại, `--split test|dev|all`, `--limit N`, `--report-only`; `--strict-primary` chỉ gọi `gemini-3.5-flash`, gặp 429 thì dừng gọn (thoát mã 3), không ghi câu đang chạy, không trộn `openrouter/free`. Báo cáo `docs/eval_e2e_v2.md` đủ 6 nhóm: (1) trả lời/từ chối nhầm theo nhóm, (2) từ chối đúng ngoài phạm vi tách Lớp 1/Lớp 2, (3) trích dẫn hợp lệ + khớp chunk/chuỗi kỳ vọng + đối chiếu số liệu, (4) rò rỉ bẫy QĐ 331 và q040 riêng, (5) độ trễ p50/p95 chỉ model chính, (6) độ nhạy ngưỡng 0,50/0,55/0,57 ngoại tuyến. Test: `tests/test_e2e_eval.py` (26).
-- Lô 1 (`--split test --strict-primary`, 2026-12-11): lần thử đầu 14:57 +07 bị Gemini 429 ngay câu đầu (dừng gọn, 0 bản ghi); lần chạy lại sau đó hạn mức đã mở và xong 15/15 câu bằng `gemini-3.5-flash` thuần. Kết quả SƠ BỘ (`docs/eval_e2e_v2.md`): trong phạm vi 10/11 trả lời với trích dẫn hợp lệ (q002 bị Lớp 2 từ chối nhầm dù chunk kỳ vọng ở hạng 1); ngoài phạm vi 3/3 từ chối đúng (Lớp 1: 1, Lớp 2: 2); 16/16 trích dẫn hợp lệ, 10/10 câu trúng chunk kỳ vọng; bẫy QĐ 331 lọt 0/3; TTFT p50 1,65 s, p95 6,00 s; tổng p50 3,45 s, p95 7,41 s. q040 trả "HK2 năm học 2025-2026" nhờ `ap_dung` (cần người đọc xác nhận). Heuristic số liệu ban đầu báo thừa 7/10 câu vì số năm nằm ở dòng `Áp dụng:` mà prompt đưa cho LLM; đã sửa để đối chiếu cả metadata (0/10 sau sửa). Tập dev 35 câu đã chạy tiếp bằng `--resume`.
+- `eval/run_e2e_eval.py` + `eval/e2e_metrics.py`: chạy golden v2 qua `RAGPipeline` (warm-up bge-m3/BM25, đo TTFT bằng streaming); checkpoint JSONL `eval/results_e2e_v2.jsonl` ghi và fsync sau MỖI câu; `--resume` chạy tiếp, `--fresh` làm lại, `--split test|dev|all`, `--limit N`, `--report-only`; `--strict-primary` chỉ gọi `gemini-3.5-flash`, gặp 429 thì dừng gọn (thoát mã 3), không ghi câu đang chạy, không trộn `openrouter/free`. Báo cáo `docs/eval/eval_e2e_v2.md` đủ 6 nhóm: (1) trả lời/từ chối nhầm theo nhóm, (2) từ chối đúng ngoài phạm vi tách Lớp 1/Lớp 2, (3) trích dẫn hợp lệ + khớp chunk/chuỗi kỳ vọng + đối chiếu số liệu, (4) rò rỉ bẫy QĐ 331 và q040 riêng, (5) độ trễ p50/p95 chỉ model chính, (6) độ nhạy ngưỡng 0,50/0,55/0,57 ngoại tuyến. Test: `tests/test_e2e_eval.py` (26).
+- Lô 1 (`--split test --strict-primary`, 2026-12-11): lần thử đầu 14:57 +07 bị Gemini 429 ngay câu đầu (dừng gọn, 0 bản ghi); lần chạy lại sau đó hạn mức đã mở và xong 15/15 câu bằng `gemini-3.5-flash` thuần. Kết quả SƠ BỘ (`docs/eval/eval_e2e_v2.md`): trong phạm vi 10/11 trả lời với trích dẫn hợp lệ (q002 bị Lớp 2 từ chối nhầm dù chunk kỳ vọng ở hạng 1); ngoài phạm vi 3/3 từ chối đúng (Lớp 1: 1, Lớp 2: 2); 16/16 trích dẫn hợp lệ, 10/10 câu trúng chunk kỳ vọng; bẫy QĐ 331 lọt 0/3; TTFT p50 1,65 s, p95 6,00 s; tổng p50 3,45 s, p95 7,41 s. q040 trả "HK2 năm học 2025-2026" nhờ `ap_dung` (cần người đọc xác nhận). Heuristic số liệu ban đầu báo thừa 7/10 câu vì số năm nằm ở dòng `Áp dụng:` mà prompt đưa cho LLM; đã sửa để đối chiếu cả metadata (0/10 sau sửa). Tập dev 35 câu đã chạy tiếp bằng `--resume`.
 - Sửa kèm: `tests/test_api.py::test_llm_error_details_not_exposed_via_session_history` từng hỏng ngẫu nhiên vì UUID phiên có thể chứa "429"; nay kiểm "HTTP 429".
 - Giới hạn đã chốt cho quy mô đồ án: thêm giới hạn 200 tin nhắn mỗi phiên (`count_messages`, `/api/chat` trả 409 khi đầy; test fake + PostgreSQL thật). Không làm (ghi ở README mục 6): timeout cho khóa nhúng bge-m3, giới hạn số chat đồng thời, TTL dọn phiên, Redis cho rate limit/khóa admin khi nhiều worker.
 - `README.md` đã viết (bài toán, kiến trúc, số liệu thực nghiệm, cài đặt, demo 4 bước, giới hạn). Mục 3.3 đã cập nhật số chính thức 50/50.
 
 ## GĐ6 — kết quả đánh giá toàn trình ĐẦY ĐỦ (2026-12-15)
-- Đã chạy đủ 50/50 (`eval/results_e2e_v2.jsonl`, `docs/eval_e2e_v2.md`) bằng `gemini-3.5-flash` thuần, ngưỡng Lớp 1 = 0,50. Không tính q040 (known_gap): trong phạm vi 38/40 trả lời (q002, q010 bị Lớp 2 từ chối nhầm, 0 câu bị Lớp 1), ngoài phạm vi 9/9 từ chối đúng (Lớp 1: 2, Lớp 2: 7), trích dẫn hợp lệ 60/60, trúng chunk kỳ vọng 38/38 câu (khớp đúng chuỗi 37/38, lệch ở q013), bẫy QĐ 331 lọt 0/9. Độ trễ: truy xuất p50 0,38 s; TTFT p50 1,79 s / p95 14,49 s; tổng p50 3,81 s / p95 15,56 s.
+- Đã chạy đủ 50/50 (`eval/results_e2e_v2.jsonl`, `docs/eval/eval_e2e_v2.md`) bằng `gemini-3.5-flash` thuần, ngưỡng Lớp 1 = 0,50. Không tính q040 (known_gap): trong phạm vi 38/40 trả lời (q002, q010 bị Lớp 2 từ chối nhầm, 0 câu bị Lớp 1), ngoài phạm vi 9/9 từ chối đúng (Lớp 1: 2, Lớp 2: 7), trích dẫn hợp lệ 60/60, trúng chunk kỳ vọng 38/38 câu (khớp đúng chuỗi 37/38, lệch ở q013), bẫy QĐ 331 lọt 0/9. Độ trễ: truy xuất p50 0,38 s; TTFT p50 1,79 s / p95 14,49 s; tổng p50 3,81 s / p95 15,56 s.
 - Kiểm tra chi tiết (chỉ đọc kết quả, không gọi lại LLM): q039 cờ số `1.2` là báo thừa (nguồn viết liền `1.2,1.5`, bộ tách số coi là một số; câu trả lời đúng nguồn nhưng thiếu mục 5.4.2 vì chunk `pl-phuluc1-p7`, `pl-phuluc2-p10` không vào top-5); q010 chunk `71…#vb-cIIm1` không vào top-5 và LLM vẫn từ chối dù chunk thay thế `1314…#vb-d34-p1` ở hạng 1; q013 là câu lệch chuỗi trích dẫn (LLM trích "Khoản 3, 1, 4, 7, 2" thay vì nhãn "Khoản 1-3", "Khoản 4-7"); q040 trả đúng "HK2 2025-2026" nhờ `ap_dung`.
 - Đuôi p95 độ trễ: 5 câu TTFT 11-20 s (q048; q036, q041, q042, q044) trong khi truy xuất vẫn 0,3-0,4 s, nên nghẽn ở phía gọi API/mạng.
 - Còn mở: q002, q010 từ chối nhầm (cần đổi prompt hoặc cải thiện truy xuất, chưa làm theo yêu cầu không sửa prompt).
