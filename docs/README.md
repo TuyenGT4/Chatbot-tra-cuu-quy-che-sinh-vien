@@ -7,6 +7,7 @@ Tài liệu kỹ thuật nằm ngay trong `docs/`, mọi báo cáo đo đạc n�
 | File | Nội dung |
 |---|---|
 | [embedding.md](embedding.md) | Nạp chunk và vector bge-m3 vào PostgreSQL + pgvector |
+| [development.md](development.md) | Chạy từng dịch vụ, Docker Compose, tái tạo dữ liệu và số đo, CI, kịch bản demo |
 | [db_operations.md](db_operations.md) | Migration, sao lưu, kiểm tra DB |
 | [tien-do-du-an.md](tien-do-du-an.md) | Tiến độ theo từng giai đoạn |
 | [P2_REVIEW_CHECKLIST.md](P2_REVIEW_CHECKLIST.md) | Phiếu đối chiếu bảng chép tay với ảnh gốc |

@@ -7,7 +7,7 @@ Nguồn: https://epu.edu.vn/page/van-ban-noi-bo — mục "Văn bản về sinh 
 - `ocr_text/` — 13 file OCR theo trang (`===== PAGE N =====`).
 - `manual_tables/` — bảng OCR hỏng được **chép tay từ ảnh scan** + `manifest.json` (cấu hình chunker). Gồm: 1018 Điều 6 (mức học bổng), 543 Phụ lục 1 (phiếu đánh giá rèn luyện), 2022 Mục 5–7 (lưu đồ, diễn giải, hồ sơ lưu trữ, phụ lục).
 - `clean_text/` — văn bản sạch sau bước dọn; `char_start`/`char_end` của chunk trỏ vào các file này.
-- `chunks.jsonl` — 531 chunk; `chunks_stats.json`, `chunks_preview.md`, `chunks_warnings.txt`. **Các file này được sinh ra, không track trong Git**: tạo lại bằng `uv run python scripts/chunk.py dataset_processed` (xem README gốc, mục 4.1).
+- `chunks.jsonl` — 531 chunk; `chunks_stats.json`, `chunks_preview.md`, `chunks_warnings.txt`. **Các file này được sinh ra, không track trong Git**: tạo lại bằng `uv run python scripts/chunk.py dataset_processed` (xem [docs/development.md](../docs/development.md), mục 3).
 - `metadata.json/.csv` — metadata hiệu lực (có `effective_date`, `effective_date_note`).
 - Script: `scripts/chunk.py` (chạy: `uv run python scripts/chunk.py dataset_processed`; cần tokenizer `BAAI/bge-m3`, tải lần đầu từ HuggingFace). Hàm làm sạch ở `scripts/text_cleanup.py`, test ở `tests/`.
 - `manual_tables/ocr_fixes.json` — danh sách sửa lỗi dấu OCR đã duyệt tay; `ocr_cleanup_report.json` — thống kê đã sửa / dòng rác đã bỏ.
