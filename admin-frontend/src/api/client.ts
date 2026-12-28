@@ -1,14 +1,16 @@
 import { justBelow } from '../lib/drilldown'
 import type {
   AdminDocument, AuditList, AuditQuery, ChunkDetail, ChunkList, ChunkPatch, ChunkPatchResult, ChunkQuery, CleanupResult, Days,
-  EvalReports, GoldenRequest, GoldenResult, Health, LogQuery, LogRow, Overview, PlaygroundRequest, PlaygroundResult, ReindexReport,
-  SessionStats, Trace,
+  DryRunResult, EvalReports, GoldenRequest, GoldenResult, Health, IngestionSource, Job, JobList, LogQuery, LogRow, Me, Overview,
+  PlaygroundRequest, PlaygroundResult, Preview, PromptKey, Prompts, ReindexReport, Role, SessionStats, SystemHealth, Trace, User,
 } from './types'
 
 const TOKEN_KEY = 'epu-rag-ops-token'
 const READ_TIMEOUT_MS = 15_000
 const SLOW_TIMEOUT_MS = 90_000 // dựng lại BM25 hoặc nhúng câu hỏi trên CPU có thể mất nhiều giây
+const LLM_TIMEOUT_MS = 120_000 // LLM chính lỗi thì còn chờ thêm model dự phòng
 export const PAGE_SIZE = 50
+export const JOB_PAGE_SIZE = 20
 
 const CONNECT_ERROR = 'Không kết nối được API. Kiểm tra máy chủ và ADMIN_API_TARGET rồi thử lại.'
 const TIMEOUT_ERROR = 'API phản hồi quá lâu, vui lòng thử lại.'
@@ -40,6 +42,7 @@ export function setUnauthorizedHandler(handler: () => void): void {
 
 interface Options {
   method?: 'GET' | 'POST' | 'PATCH'
+  /** FormData gửi dạng multipart, còn lại gửi JSON. */
   body?: unknown
   signal?: AbortSignal
   timeoutMs?: number
@@ -68,13 +71,14 @@ async function request(path: string, options: Options = {}): Promise<Response> {
   const headers: Record<string, string> = {}
   const token = auth ? getToken() : null
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const form = body instanceof FormData // trình duyệt tự đặt Content-Type kèm boundary
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json'
   const timeout = AbortSignal.timeout(timeoutMs)
   let resp: Response
   try {
     resp = await fetch(path, {
       method, headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
   } catch (err) {
@@ -173,6 +177,51 @@ export const previewCleanup = (days: number) => cleanup({ older_than_days: days,
 /** `expected`: số phiên đã thấy khi chạy thử; máy chủ từ chối nếu con số đã đổi. */
 export const runCleanup = (days: number, expected: number) =>
   cleanup({ older_than_days: days, dry_run: false, expected_sessions: expected })
+
+export const getMe = (signal?: AbortSignal) => json<Me>('/api/admin/me', { signal })
+export const getUsers = (signal?: AbortSignal) => json<User[]>('/api/admin/users', { signal })
+export const createUser = (body: { username: string; password: string; role: Role }) =>
+  json<User>('/api/admin/users', { method: 'POST', body })
+export const updateUser = (username: string, body: { role?: Role; is_active?: boolean }) =>
+  json<User>(`/api/admin/users/${encodeURIComponent(username)}`, { method: 'PATCH', body })
+export const getSystemHealth = (signal?: AbortSignal) => json<SystemHealth>('/api/admin/system/health', { signal })
+
+function ingestionForm({ meta, file }: IngestionSource, extra: Record<string, string> = {}): FormData {
+  const form = new FormData()
+  form.set('metadata', JSON.stringify(meta))
+  for (const [key, value] of Object.entries(extra)) form.set(key, value)
+  form.set('file', file)
+  return form
+}
+export const previewIngestion = (source: IngestionSource, signal?: AbortSignal) =>
+  json<Preview>('/api/admin/ingestion/preview', { method: 'POST', body: ingestionForm(source), signal, timeoutMs: SLOW_TIMEOUT_MS })
+/** `overwrite`: số chunk sửa tay admin đồng ý ghi đè; null = giữ nguyên mọi bản sửa tay. */
+export const createJob = (source: IngestionSource, digest: string, overwrite: number | null) =>
+  json<Job>('/api/admin/ingestion/jobs', {
+    method: 'POST', timeoutMs: SLOW_TIMEOUT_MS,
+    body: ingestionForm(source, {
+      digest, ...(overwrite !== null && { overwrite_manual_overrides: 'true', confirmed_manual_count: String(overwrite) }),
+    }),
+  })
+export const getJobs = (offset: number, signal?: AbortSignal) =>
+  json<JobList>(`/api/admin/ingestion/jobs?limit=${JOB_PAGE_SIZE}&offset=${offset}`, { signal })
+export const getJob = (id: string, signal?: AbortSignal) => json<Job>(`/api/admin/ingestion/jobs/${encodeURIComponent(id)}`, { signal })
+export const cancelJob = (id: string) => json<Job>(`/api/admin/ingestion/jobs/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+
+export const getPrompts = (signal?: AbortSignal) => json<Prompts>('/api/admin/prompts', { signal })
+/** `expected`: phiên bản đang bật mà admin nhìn thấy; máy chủ trả 409 nếu người khác vừa đổi. */
+export const savePrompt = (key: PromptKey, content: string, note: string, expected: number) =>
+  json<{ active_version: number }>(`/api/admin/prompts/${key}`, {
+    method: 'POST', body: { content, change_note: note, expected_active_version: expected },
+  })
+export const rollbackPrompt = (key: PromptKey, version: number, expected: number) =>
+  json<{ active_version: number }>(`/api/admin/prompts/${key}/rollback/${version}`, {
+    method: 'POST', body: { expected_active_version: expected },
+  })
+export const dryRunChat = (query: string, draft: string | null, signal?: AbortSignal) =>
+  json<DryRunResult>('/api/admin/playground/chat', {
+    method: 'POST', body: { query, ...(draft !== null && { prompt_override: draft }) }, signal, timeoutMs: LLM_TIMEOUT_MS,
+  })
 
 /** `null` khi không gọi được API. API trả 503 kèm thân JSON khi mất kết nối DB. */
 export async function getHealth(signal?: AbortSignal): Promise<Health | null> {

@@ -48,13 +48,6 @@ details > summary { cursor: pointer; }
 .ttftStage { background: var(--stage-ttft); }
 .generateStage { background: var(--stage-generate); }
 .restStage { background: var(--stage-rest); }
-.answer { overflow-wrap: anywhere; }
-.answer > * { margin: 0 0 8px; }
-.answer > *:last-child { margin-bottom: 0; }
-.answer ul, .answer ol { padding-left: 20px; }
-.answer table { border-collapse: collapse; display: block; overflow-x: auto; }
-.answer th, .answer td { padding: 4px 8px; border: 1px solid var(--border); text-align: left; }
-.cite { padding: 1px 5px; border-radius: 4px; background: var(--navy-soft); color: var(--navy); font: 500 11.5px var(--mono); }
 .json { margin: 8px 0 0; padding: 12px; max-height: 360px; overflow: auto; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius); font: 11.5px/1.5 var(--mono); }
 .goldenField { display: grid; gap: 4px; font-weight: 500; }
 .goldenField input, .goldenField select { font-weight: 400; }

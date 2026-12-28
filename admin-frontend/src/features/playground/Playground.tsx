@@ -6,6 +6,8 @@ import { Notice, Segmented, Tag } from '../../components/ui'
 import ui from '../../components/ui.module.css'
 import { useQuery } from '../../hooks/useQuery'
 import { fmtMs, fmtScore } from '../../lib/format'
+import { GuardedButton, useCan } from '../../lib/role'
+import { DryRun } from './DryRun'
 import css from './Playground.module.css'
 
 const MAX_TOP_K = 20
@@ -24,8 +26,37 @@ function ChunkTags({ chunk: c }: { chunk: PlaygroundChunk }) {
   )
 }
 
-export function Playground({ seed }: { seed: string }) {
+type Mode = 'retrieve' | 'generate'
+
+interface Props {
+  seed: string
+  /** Bản nháp system_prompt dùng chung với Prompt Ops. */
+  draft?: string
+  onDraft?: (draft: string) => void
+  /** Mở thẳng chế độ sinh câu trả lời (từ Prompt Ops). */
+  generate?: boolean
+}
+
+/** Mặc định chỉ truy xuất. Chế độ sinh câu trả lời tốn lượt LLM nên phải chủ động chọn và cần quyền Editor. */
+export function Playground({ seed, draft = '', onDraft = () => {}, generate = false }: Props) {
+  const canGenerate = useCan('editor')
+  const [mode, setMode] = useState<Mode>(generate && canGenerate ? 'generate' : 'retrieve')
   const [query, setQuery] = useState(seed)
+  return (
+    <>
+      <div className={ui.pageHead}><h1>Retrieval Playground</h1><span className="muted">{mode === 'retrieve' ? 'Chỉ truy xuất, không gọi LLM, không lưu nhật ký' : 'Tốn 1 lượt LLM mỗi lần thử, không lưu nhật ký'}</span></div>
+      <div className={css.modes}>
+        <div className={ui.segmented} role="group" aria-label="Chế độ">
+          <button type="button" aria-pressed={mode === 'retrieve'} onClick={() => setMode('retrieve')}>Chỉ truy xuất</button>
+          <GuardedButton need="editor" aria-pressed={mode === 'generate'} onClick={() => setMode('generate')}>Thử sinh câu trả lời (tốn 1 lượt LLM, không lưu log)</GuardedButton>
+        </div>
+      </div>
+      {mode === 'retrieve' ? <Retrieval seed={seed} query={query} onQuery={setQuery} /> : <DryRun query={query} onQuery={setQuery} draft={draft} onDraft={onDraft} />}
+    </>
+  )
+}
+
+function Retrieval({ seed, query, onQuery: setQuery }: { seed: string; query: string; onQuery: (q: string) => void }) {
   const [threshold, setThreshold] = useState(0.5)
   const [topK, setTopK] = useState(5)
   const [docId, setDocId] = useState('')
@@ -68,7 +99,6 @@ export function Playground({ seed }: { seed: string }) {
 
   return (
     <>
-      <div className={ui.pageHead}><h1>Retrieval Playground</h1><span className="muted">Chỉ truy xuất, không gọi LLM, không lưu nhật ký</span></div>
       <form className={`${ui.panel} ${css.form}`} onSubmit={submit}>
         <div className={css.ask}>
           <input className={ui.input} placeholder="Nhập câu hỏi cần kiểm tra" aria-label="Câu hỏi" value={query} maxLength={1000}

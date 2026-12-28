@@ -5,7 +5,7 @@ import type { ChunkGroup, ChunkQuery } from '../../api/types'
 import { Notice } from '../../components/ui'
 import ui from '../../components/ui.module.css'
 import { useQuery } from '../../hooks/useQuery'
-import { CONTENT_LABELS, fmtInt } from '../../lib/format'
+import { CONTENT_LABELS, NONE, fmtInt } from '../../lib/format'
 import { navigate } from '../../lib/route'
 import { ChunkDrawer, ChunkTags } from './ChunkEditor'
 import css from './Chunks.module.css'
@@ -76,7 +76,7 @@ export function Chunks({ docId, onSynced }: { docId: string | null; onSynced: (s
                       <button type="button" className={ui.linkButton}><strong>{c.citation}</strong><span className={`mono ${css.id}`}>{c.chunk_id}</span></button>
                     </td>
                     <td>{CONTENT_LABELS[c.loai_noi_dung ?? ''] ?? c.loai_noi_dung}</td>
-                    <td className={ui.num}>{c.page}</td>
+                    <td className={ui.num}>{c.page || NONE}</td>
                     <td className={ui.num}>{fmtInt(c.n_tokens)}</td>
                     <td><ChunkTags chunk={c} /></td>
                   </tr>

@@ -7,6 +7,7 @@ import ui from '../../components/ui.module.css'
 import { WordDiff } from '../../components/WordDiff'
 import { useQuery } from '../../hooks/useQuery'
 import { CONTENT_LABELS, HIEU_LUC_LABELS, NONE, fmtDate, fmtDateTime, fmtInt } from '../../lib/format'
+import { GuardedButton, useCan } from '../../lib/role'
 import css from './Chunks.module.css'
 import { buildPatch, changedFields, draftProblem, estimateTokens, rebase, searchLocked, setHieuLuc, splitText, toDraft, type Draft } from './draft'
 
@@ -57,6 +58,7 @@ export function ChunkEditor({ initial, onClose, onSaved }: { initial: ChunkDetai
   const [failure, setFailure] = useState<ApiError | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
+  const canEdit = useCan('editor')
   const changed = changedFields(chunk, draft)
   const textChanged = changed.includes('body')
   const problem = draftProblem(draft)
@@ -107,13 +109,13 @@ export function ChunkEditor({ initial, onClose, onSaved }: { initial: ChunkDetai
   return (
     <>
       <Drawer title={chunk.citation} wide onClose={close}
-        actions={<Segmented label="Chế độ" value={tab} options={TABS} onChange={setTab} />}
+        actions={canEdit && <Segmented label="Chế độ" value={tab} options={TABS} onChange={setTab} />}
         footer={(
           <>
             <span className={`muted ${css.status}`}>{problem ?? (changed.length ? `Đang sửa: ${changed.map((k) => FIELD_LABELS[k]).join(', ')}` : 'Chưa có thay đổi')}</span>
             <button type="button" className={ui.button} disabled={!changed.length} onClick={() => edit(toDraft(chunk))}>Hoàn tác</button>
-            <button type="button" className={`${ui.button} ${ui.primary}`} disabled={!changed.length || problem !== null || conflict}
-              onClick={() => { setVerified(false); setFailure(null); setModal('save') }}>Xem lại và lưu</button>
+            <GuardedButton need="editor" className={`${ui.button} ${ui.primary}`} disabled={!changed.length || problem !== null || conflict}
+              onClick={() => { setVerified(false); setFailure(null); setModal('save') }}>Xem lại và lưu</GuardedButton>
           </>
         )}>
         <div className={css.head}><span className="mono">{chunk.chunk_id}</span><ChunkTags chunk={chunk} /></div>
@@ -151,6 +153,7 @@ interface TabProps { chunk: ChunkDetail; draft: Draft; onEdit: (d: Draft) => voi
 
 function MetaTab({ chunk: c, draft: d, onEdit }: TabProps) {
   const locked = searchLocked(c, d)
+  const canEdit = useCan('editor')
   const facts: [string, ReactNode][] = [
     ['Văn bản', c.doc_title], ['Loại nội dung', CONTENT_LABELS[c.loai_noi_dung ?? ''] ?? c.loai_noi_dung], ['Trang', c.page],
     ['Ngày ban hành', fmtDate(c.ngay_ban_hanh)], ['Ngày hiệu lực', fmtDate(c.effective_date)],
@@ -163,7 +166,7 @@ function MetaTab({ chunk: c, draft: d, onEdit }: TabProps) {
         {c.ocr_noisy_table && <Notice tone="warn">Bảng trong chunk này bị nhiễu OCR, cần đối chiếu số liệu với bản PDF gốc.</Notice>}
         <SafeMarkdown text={c.text} keepBreaks />
       </div>
-      <div className={css.side}>
+      <fieldset className={css.side} disabled={!canEdit}>
         <label className={css.check}><input type="checkbox" checked={d.searchable === true} disabled={locked}
           ref={(el) => { if (el) el.indeterminate = d.searchable === null }} onChange={(e) => onEdit({ ...d, searchable: e.target.checked })} />
           Cho phép tìm kiếm</label>
@@ -184,7 +187,7 @@ function MetaTab({ chunk: c, draft: d, onEdit }: TabProps) {
           <input className={ui.input} maxLength={300} value={d.apDung} onChange={(e) => onEdit({ ...d, apDung: e.target.value })} />
         </label>
         <dl className={css.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || NONE}</dd></div>)}</dl>
-      </div>
+      </fieldset>
     </div>
   )
 }

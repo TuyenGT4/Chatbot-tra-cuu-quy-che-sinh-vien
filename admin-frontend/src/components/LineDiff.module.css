@@ -1,0 +1,12 @@
+.diff { max-height: 300px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font: 12px/1.6 var(--mono); }
+.row { display: grid; grid-template-columns: 36px 36px 20px minmax(0, 1fr); }
+.no { padding-right: 8px; text-align: right; color: var(--ink-muted); font-variant-numeric: tabular-nums; user-select: none; }
+.sign { text-align: center; font-weight: 500; user-select: none; }
+.text { padding-right: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.text ins, .text del { text-decoration: none; }
+.add { background: var(--answered-bg); color: var(--answered-ink); }
+.del { background: var(--error-bg); color: var(--error-ink); }
+.add .no, .del .no { color: inherit; }
+.fold { display: block; width: 100%; padding: 3px 12px; border: 0; background: var(--navy-soft); color: var(--navy); font: 12px/1.6 var(--sans); text-align: center; }
+.fold:hover { text-decoration: underline; }
+.fold:focus-visible { outline-offset: -2px; }

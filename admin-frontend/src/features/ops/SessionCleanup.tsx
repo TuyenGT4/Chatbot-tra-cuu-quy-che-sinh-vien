@@ -5,6 +5,7 @@ import { ConfirmModal, Notice, Panel } from '../../components/ui'
 import ui from '../../components/ui.module.css'
 import { useQuery } from '../../hooks/useQuery'
 import { fmtDateTime, fmtInt } from '../../lib/format'
+import { GuardedButton } from '../../lib/role'
 import css from './Ops.module.css'
 
 const MIN_DAYS = 7
@@ -71,8 +72,8 @@ export function SessionCleanup() {
               <input className={`${ui.input} mono`} type="number" min={MIN_DAYS} max={MAX_DAYS} value={days} disabled={busy} aria-label="Số ngày"
                 onChange={(e) => { setDays(e.target.value); setPreview(null); setDone(null) }} />ngày</label>
             <button type="button" className={ui.button} disabled={!valid || busy} onClick={dryRun}>Chạy thử</button>
-            <button type="button" className={`${ui.button} ${ui.danger}`} disabled={!preview || preview.sessions === 0 || busy} onClick={() => setConfirming(true)}>
-              {preview?.sessions ? `Xóa ${fmtInt(preview.sessions)} phiên` : 'Xóa phiên'}</button>
+            <GuardedButton need="super_admin" className={`${ui.button} ${ui.danger}`} disabled={!preview || preview.sessions === 0 || busy} onClick={() => setConfirming(true)}>
+              {preview?.sessions ? `Xóa ${fmtInt(preview.sessions)} phiên` : 'Xóa phiên'}</GuardedButton>
           </div>
           {!valid && <p className="muted">Số ngày từ {MIN_DAYS} đến {MAX_DAYS}.</p>}
           {preview && (

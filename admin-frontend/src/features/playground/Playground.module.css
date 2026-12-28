@@ -18,3 +18,7 @@
 .block { background: var(--refused-threshold-bg); color: var(--refused-threshold-ink); border-color: var(--refused-threshold-line) !important; }
 .results { display: grid; gap: 10px; }
 .stale { opacity: 0.6; }
+.modes { margin-bottom: 14px; }
+.draft { width: 100%; height: 30vh; min-height: 160px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius); resize: vertical; color: inherit; background: var(--surface); font: 12px/1.6 var(--mono); }
+.sources { display: grid; gap: 8px; margin: 0; padding-left: 18px; }
+.sources span:last-child { display: block; font-size: 12px; }

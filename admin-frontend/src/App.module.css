@@ -10,6 +10,8 @@
 .foot { display: grid; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; }
 .foot div { display: flex; justify-content: space-between; }
 .foot .synced { justify-content: flex-end; margin-top: -5px; font-size: 11px; color: var(--ink-muted); }
+.foot .account { align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.account > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .ok { color: var(--answered-ink); }
 .down { color: var(--error-ink); }
 .logout { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 5px 0; border: 0; background: none; color: var(--ink-muted); }

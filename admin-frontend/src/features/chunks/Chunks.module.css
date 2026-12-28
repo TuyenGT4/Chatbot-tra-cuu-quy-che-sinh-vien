@@ -10,7 +10,7 @@
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; font-size: 12px; overflow-wrap: anywhere; }
 .meta { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
 .meta > div:first-child { display: grid; align-content: start; gap: 12px; }
-.side { display: grid; align-content: start; gap: 12px; }
+.side { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; align-content: start; gap: 12px; }
 .check { display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; }
 .field { display: grid; gap: 4px; font-weight: 500; }
 .field input, .field select { font-weight: 400; }

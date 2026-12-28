@@ -17,3 +17,8 @@
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pair span { font-size: 11.5px; color: var(--ink-muted); }
 .pair pre { margin: 2px 0 0; padding: 8px 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius); font: 11.5px/1.5 var(--mono); }
+.stats dd { overflow-wrap: anywhere; }
+.create { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.create label { display: grid; gap: 4px; font-weight: 500; }
+.create input, .create select { font-weight: 400; }
+@media (max-width: 800px) { .create { grid-template-columns: minmax(0, 1fr); } }

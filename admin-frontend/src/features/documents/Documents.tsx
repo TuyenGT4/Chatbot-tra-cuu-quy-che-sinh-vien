@@ -2,10 +2,11 @@ import { RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getDocuments, reindex, setDocumentActive } from '../../api/client'
 import type { AdminDocument, ReindexReport } from '../../api/types'
-import { ConfirmModal, Notice } from '../../components/ui'
+import { ConfirmModal, Notice, Tag } from '../../components/ui'
 import ui from '../../components/ui.module.css'
 import { useQuery } from '../../hooks/useQuery'
 import { fmtDate, fmtDateTime, fmtInt, fmtSyncTime } from '../../lib/format'
+import { GuardedButton } from '../../lib/role'
 import css from './Documents.module.css'
 
 type Action = { kind: 'reindex' } | { kind: 'toggle'; doc: AdminDocument }
@@ -71,7 +72,7 @@ export function Documents({ syncedAt, highlight, onSynced }: Props) {
         <h1>Kho văn bản</h1>
         <div className={css.actions}>
           {syncedAt && <span className={css.sync} title={fmtDateTime(syncedAt)}>Đồng bộ lúc <span className="mono">{fmtSyncTime(syncedAt)}</span></span>}
-          <button type="button" className={ui.button} onClick={() => open({ kind: 'reindex' })}><RefreshCw size={15} aria-hidden />Đồng bộ lại BM25 (Reindex)</button>
+          <GuardedButton need="editor" className={ui.button} onClick={() => open({ kind: 'reindex' })}><RefreshCw size={15} aria-hidden />Đồng bộ lại BM25 (Reindex)</GuardedButton>
         </div>
       </div>
       {done && (
@@ -99,12 +100,12 @@ export function Documents({ syncedAt, highlight, onSynced }: Props) {
               {data.map((d) => (
                 <tr key={d.doc_id} ref={d.doc_id === highlight ? highlighted : undefined} aria-current={d.doc_id === highlight || undefined}
                   className={`${d.is_active ? '' : css.off} ${d.doc_id === highlight ? css.highlight : ''}`}>
-                  <td><span className="mono">{nameOf(d)}</span><span className={css.title}>{d.doc_title}</span></td>
+                  <td><span className="mono">{nameOf(d)}</span>{d.managed_by === 'console' && <>{' '}<Tag tone="info" title="rag.ingest bỏ qua văn bản này, trừ khi thêm --force-override">Nạp qua trang quản trị</Tag></>}<span className={css.title}>{d.doc_title}</span></td>
                   <td><span className="mono">{fmtDate(d.effective_date)}</span><span className={css.apply}>{d.ap_dung}</span></td>
                   <td className={ui.num}>{d.active_chunks} / {d.total_chunks}</td>
                   <td className={ui.num}>{d.noisy_table_chunks}</td>
                   <td>
-                    <button type="button" role="switch" aria-checked={d.is_active} aria-label={`Bật ${nameOf(d)}`} className={css.switch}
+                    <GuardedButton need="editor" role="switch" aria-checked={d.is_active} aria-label={`Bật ${nameOf(d)}`} className={css.switch}
                       onClick={() => open({ kind: 'toggle', doc: d })} />
                   </td>
                   <td><a className={ui.button} href={`#/chunks/${d.doc_id}`} aria-label={`Xem chunks của ${nameOf(d)}`}>Xem chunks</a></td>

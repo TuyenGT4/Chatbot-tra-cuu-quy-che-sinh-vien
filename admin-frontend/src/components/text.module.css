@@ -11,6 +11,8 @@
 .markdown pre { padding: 10px; overflow-x: auto; background: var(--surface-subtle); }
 .breaks p, .breaks li { white-space: pre-line; }
 
+.cite { padding: 1px 5px; border-radius: 4px; background: var(--navy-soft); color: var(--navy); font: 500 11.5px var(--mono); }
+
 .diff { max-height: 300px; padding: 10px 12px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
 .diff ins { background: var(--answered-bg); color: var(--answered-ink); text-decoration: underline; }
 .diff del { background: var(--error-bg); color: var(--error-ink); text-decoration: line-through; }

@@ -1,25 +1,18 @@
 import { ClipboardList, Copy, FlaskConical } from 'lucide-react'
 import { useState } from 'react'
-import Markdown, { type Components } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { getTrace } from '../../api/client'
 import type { Trace } from '../../api/types'
+import { AnswerMarkdown } from '../../components/AnswerMarkdown'
 import { ChunkCard } from '../../components/ChunkCard'
 import { Drawer, Notice, StatusPill, Tag } from '../../components/ui'
 import ui from '../../components/ui.module.css'
 import { useQuery } from '../../hooks/useQuery'
-import { rehypeCitations } from '../../lib/citations'
 import { STAGE_LABELS, fmtDateTime, fmtMs, fmtPct, latencyStages, rewriteNote } from '../../lib/format'
+import { GuardedButton } from '../../lib/role'
 import { GoldenExport } from './GoldenExport'
 import css from './Traces.module.css'
 
 const DEFAULT_THRESHOLD = 0.5 // chỉ dùng cho lượt cũ, khi ngưỡng chưa được lưu
-const REMARK = [remarkGfm]
-const REHYPE = [rehypeCitations]
-const COMPONENTS: Components = {
-  mark: ({ node: _node, ...props }) => <span className={css.cite} {...props} />,
-  a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
-}
 
 export function TraceDrawer({ id, onClose, onPlayground }: {
   id: number; onClose: () => void; onPlayground: (question: string) => void
@@ -31,7 +24,7 @@ export function TraceDrawer({ id, onClose, onPlayground }: {
     <>
       <Drawer title={`Lượt hỏi ${id}`} onClose={onClose} actions={data && asked && (
         <>
-          <button type="button" className={ui.button} onClick={() => setExporting(true)}><ClipboardList size={15} aria-hidden />Xuất mẫu Golden Set</button>
+          <GuardedButton need="editor" className={ui.button} onClick={() => setExporting(true)}><ClipboardList size={15} aria-hidden />Xuất mẫu Golden Set</GuardedButton>
           <button type="button" className={ui.button} onClick={() => onPlayground(asked)}><FlaskConical size={15} aria-hidden />Mở trong Playground</button>
         </>
       )}>
@@ -53,6 +46,7 @@ export function TraceView({ trace: t }: { trace: Trace }) {
         <StatusPill status={t.status} />
         {t.provider && <span className="mono">{t.provider}</span>}
         {t.is_fallback && <Tag tone="fallback">Dự phòng</Tag>}
+        {t.prompt_versions?.system_prompt && <span className="mono muted">prompt v{t.prompt_versions.system_prompt}</span>}
         <span className="mono muted">{fmtDateTime(t.created_at)}</span>
       </div>
       <section className={css.step}>
@@ -84,10 +78,7 @@ export function TraceView({ trace: t }: { trace: Trace }) {
         <h3>4. Câu trả lời</h3>
         {t.status === 'unverified' && <Notice tone="warn">Không trích dẫn nào khớp với ngữ cảnh đã truy xuất.</Notice>}
         {noisy && <Notice tone="warn">Nguồn có bảng nhiễu OCR, cần đối chiếu số liệu với bản PDF gốc.</Notice>}
-        <div className={css.answer}>
-          {/* Không bật HTML thô và bỏ ảnh: nội dung do LLM sinh không được chèn mã hay tải tài nguyên ngoài */}
-          <Markdown remarkPlugins={REMARK} rehypePlugins={REHYPE} components={COMPONENTS} disallowedElements={['img']}>{t.answer}</Markdown>
-        </div>
+        <AnswerMarkdown text={t.answer} />
         {t.warnings.map((w) => <Notice key={w} tone="warn">{w}</Notice>)}
       </section>
       <RawJson value={t} />

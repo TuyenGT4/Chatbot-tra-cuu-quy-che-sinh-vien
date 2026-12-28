@@ -14,6 +14,8 @@
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-weight: 500; white-space: nowrap;
 }
 .button:hover:not(:disabled) { background: var(--navy-soft); }
+/* Link có dáng nút: bỏ màu và gạch chân mặc định của trình duyệt */
+a.button { color: var(--ink); text-decoration: none; }
 .primary { background: var(--navy); border-color: var(--navy); color: #fff; }
 .primary:hover:not(:disabled) { background: #1b3c66; }
 .danger { background: var(--error-ink); border-color: var(--error-ink); color: #fff; }
@@ -22,6 +24,7 @@
 .input {
   height: 30px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: var(--radius); background: var(--surface); min-width: 0;
 }
+.input:disabled { background: var(--bg); color: var(--ink-muted); cursor: not-allowed; }
 
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
 .panel > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
@@ -43,6 +46,7 @@
 .notice.bad { border-color: var(--error-line); border-left-color: var(--error-ink); background: var(--error-bg); color: var(--error-ink); }
 .notice.warn { border-color: var(--unverified-line); border-left-color: var(--unverified-ink); background: var(--unverified-bg); color: var(--unverified-ink); }
 .notice button { margin-left: 10px; text-decoration: underline; background: none; border: 0; padding: 0; color: inherit; }
+.notice a { margin-left: 10px; }
 .empty { padding: 28px 14px; text-align: center; color: var(--ink-muted); }
 
 .segmented { display: inline-flex; border: 1px solid #cbd5e1; border-radius: var(--radius); overflow: hidden; background: var(--surface); }

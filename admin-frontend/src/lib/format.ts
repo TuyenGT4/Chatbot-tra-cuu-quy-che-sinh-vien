@@ -1,4 +1,4 @@
-import type { HieuLuc, Status } from '../api/types'
+import type { HieuLuc, JobStatus, Role, Status } from '../api/types'
 
 const TZ = 'Asia/Ho_Chi_Minh'
 export const NONE = '–'
@@ -24,7 +24,14 @@ export const CONTENT_LABELS: Record<string, string> = {
 }
 export const ACTION_LABELS: Record<string, string> = {
   'chunk.update': 'Sửa chunk', 'chunk.force_override': 'Ghi đè bản sửa tay', 'document.set_active': 'Bật/tắt văn bản',
-  'index.reindex': 'Đồng bộ BM25', 'sessions.cleanup': 'Dọn phiên chat',
+  'index.reindex': 'Đồng bộ BM25', 'sessions.cleanup': 'Dọn phiên chat', 'ingestion.create': 'Tạo job nạp', 'ingestion.cancel': 'Hủy job nạp',
+  'document.ingest': 'Nạp văn bản', 'document.force_override': 'Nạp lại từ file', 'chunk.ingest_override': 'Nạp đè bản sửa tay',
+  'chunk.ingest_search_off': 'Tắt chunk sửa tay đã bị bỏ', 'prompt.seed': 'Tạo prompt v1 từ file', 'prompt.activate': 'Lưu và bật prompt',
+  'prompt.rollback': 'Quay lại prompt cũ', 'user.create': 'Tạo tài khoản', 'user.update': 'Sửa tài khoản',
+}
+export const ROLE_LABELS: Record<Role, string> = { viewer: 'Viewer', editor: 'Editor', super_admin: 'Super Admin' }
+export const JOB_LABELS: Record<JobStatus, string> = {
+  queued: 'Đang chờ', running: 'Đang chạy', succeeded: 'Thành công', failed: 'Lỗi', cancelled: 'Đã hủy',
 }
 
 const REWRITE_REASONS: Record<string, string> = {

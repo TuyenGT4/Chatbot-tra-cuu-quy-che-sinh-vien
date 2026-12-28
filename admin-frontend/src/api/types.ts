@@ -95,6 +95,7 @@ export interface Trace {
   answer: string
   warnings: string[]
   timings_ms: Record<string, number>
+  prompt_versions?: Record<string, number> | null
 }
 
 export interface AdminDocument {
@@ -108,6 +109,8 @@ export interface AdminDocument {
   active_chunks: number
   noisy_table_chunks: number
   eligible_chunks: number | null
+  /** `console`: văn bản nạp qua trang quản trị, rag.ingest bỏ qua. */
+  managed_by?: 'file' | 'console'
 }
 
 export interface ReindexReport {
@@ -247,3 +250,139 @@ export interface SessionStats {
   oldest_active_at: string | null
 }
 export interface CleanupResult { dry_run: boolean; older_than_days: number; sessions: number; messages: number }
+
+/** Kiểu dữ liệu khớp src/rag/api/schemas_console.py. */
+export type Role = 'viewer' | 'editor' | 'super_admin'
+export interface Me { username: string; role: Role }
+export interface User { username: string; role: Role; is_active: boolean; created_at: string; last_login_at: string | null }
+
+export type StartPart = 'auto' | 'decision' | 'body'
+export interface IngestionMeta {
+  doc_id: string
+  so_hieu: string
+  doc_title: string
+  chu_de?: string
+  doi_tuong?: string
+  ap_dung?: string
+  effective_date?: string
+  ngay_ban_hanh?: string
+  hieu_luc: HieuLuc
+  bi_sua_doi_boi?: string
+  start_part: StartPart
+}
+/** Đầu vào của bước xem trước; tạo job phải gửi lại đúng như vậy. */
+export interface IngestionSource { meta: IngestionMeta; file: File }
+
+export type ChunkChange = 'added' | 'changed' | 'unchanged' | 'kept_manual'
+export interface PreviewChunk {
+  chunk_id: string
+  change: ChunkChange
+  citation: string
+  article: string | null
+  article_title: string | null
+  khoan: string | null
+  loai_noi_dung: string
+  hieu_luc: HieuLuc
+  bi_sua_doi_boi: string | null
+  tim_kiem_mac_dinh: boolean
+  ocr_noisy_table: boolean
+  page: string | null
+  n_tokens: number
+  text: string
+  old_text: string | null
+  manual_override: boolean
+}
+export interface RemovedChunk { chunk_id: string; citation: string; text: string; manual_override: boolean }
+export interface DiffCounts {
+  added: number
+  changed: number
+  unchanged: number
+  kept_manual: number
+  removed: number
+  manual_removed: number
+  /** Tổng số chunk đã sửa tay bị ảnh hưởng: kept_manual + manual_removed. */
+  manual_override: number
+}
+export interface Preview {
+  digest: string
+  doc_id: string
+  document_exists: boolean
+  document_active: boolean | null
+  start_part: 'decision' | 'body'
+  stats: { total: number; searchable: number; over_limit: number; max_tokens: number; tokens: { min: number; p50: number; p95: number; max: number } }
+  diff: DiffCounts
+  warnings: string[]
+  unplaced_lines: string[]
+  unplaced_count: number
+  chunks: PreviewChunk[]
+  removed: RemovedChunk[]
+}
+
+export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
+export interface Job {
+  job_id: string
+  doc_id: string
+  status: JobStatus
+  progress_current: number
+  progress_total: number
+  cancel_requested: boolean
+  summary: Record<string, unknown>
+  result: Record<string, unknown> | null
+  error_message: string | null
+  created_by: string
+  created_at: string
+  started_at: string | null
+  finished_at: string | null
+}
+export interface JobList { rows: Job[]; total: number }
+
+export type PromptKey = 'system_prompt' | 'query_rewrite'
+export interface PromptVersion {
+  version: number
+  content: string
+  change_note: string
+  is_active: boolean
+  created_by: string
+  created_at: string
+}
+export interface PromptInfo {
+  prompt_key: PromptKey
+  active_version: number | null
+  matches_file: boolean
+  rules: { code: string; label: string }[]
+  versions: PromptVersion[]
+}
+export interface Prompts {
+  prompts: PromptInfo[]
+  refusal_message: string
+  refusal_placeholder: string
+  citation_marker: string
+  max_chars: number
+}
+
+export interface SystemHealth {
+  rate_limit_backend: 'memory' | 'redis' | 'memory_fallback'
+  bm25_index_version: number | null
+  bm25_loaded_version: number | null
+  bm25_chunk_count: number | null
+  embed_timeout_s: number
+  max_concurrent_chats: number
+  active_chats: number
+  prompt_versions: Partial<Record<PromptKey, number>>
+  active_ingestion_job: Job | null
+}
+
+export interface DryRunSource { chunk_id: string; citation: string; doc_title: string | null; page: string | null; ocr_noisy_table: boolean; excerpt: string | null }
+export interface DryRunResult {
+  status: Status
+  answer: string
+  sources: DryRunSource[]
+  warnings: string[]
+  provider: string | null
+  top_score: number | null
+  threshold: number
+  retrieved_ids: string[]
+  timings_ms: Record<string, number>
+  /** null = dùng bản nháp gửi kèm. */
+  prompt_version: number | null
+}

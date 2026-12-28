@@ -45,6 +45,7 @@ describe('Từ Tổng quan', () => {
     const fetch = mockFetch((path, init) => {
       if (path === '/health') return { body: { status: 'ok', db: true, bm25_chunks: 3 } }
       if (path.startsWith('/api/admin/overview')) return { body: mockOverview(synced) }
+      if (path === '/api/admin/me') return { body: { username: 'mock', role: 'super_admin' } }
       if (path.startsWith('/api/admin/logs')) return { body: [], headers: { 'X-Total-Count': '0' } }
       if (init.method === 'POST') {
         synced = '2026-01-02T16:41:13Z'
