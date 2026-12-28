@@ -15,8 +15,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 
 from ..config import get_settings
-from .rate_limit import limiter
-from .schemas_admin import LoginRequest, TokenOut
+from .rate_limit import default_limit, limiter
+from .repository_admin import AdminUser
+from .schemas_admin import LoginRequest, MeOut, Role, TokenOut
 from .services import Services, get_services
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,9 @@ MIN_SECRET_CHARS = 32
 NOT_CONFIGURED = "Trang quản trị chưa được cấu hình."
 BAD_CREDENTIALS = "Sai tên đăng nhập hoặc mật khẩu."
 UNAUTHORIZED = "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+
+ROLES: tuple[Role, ...] = ("viewer", "editor", "super_admin")  # quyền sau gồm mọi quyền trước
+ROLE_LABELS = {"viewer": "Viewer", "editor": "Editor", "super_admin": "Super Admin"}
 
 password_hasher = PasswordHash.recommended()
 _DUMMY_HASH = password_hasher.hash("không-phải-mật-khẩu-thật")
@@ -80,9 +84,12 @@ def login(request: Request, body: LoginRequest, svc: Services = Depends(get_serv
     return TokenOut(access_token=token, expires_in=expires_in, username=user.username)
 
 
-def require_admin(creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
-                  svc: Services = Depends(get_services)) -> str:
-    """Dependency: trả tên admin hợp lệ; 401 nếu thiếu/sai/hết hạn token hoặc tài khoản đã bị khóa."""
+def current_admin(creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+                  svc: Services = Depends(get_services)) -> AdminUser:
+    """Dependency: tài khoản đang đăng nhập; 401 nếu thiếu/sai/hết hạn token hoặc tài khoản đã bị khóa.
+
+    Quyền đọc từ DB ở mỗi request, không nằm trong token, nên hạ quyền hay khóa tài khoản có hiệu lực ngay.
+    """
     if svc.admin is None:
         raise HTTPException(status_code=503, detail=NOT_CONFIGURED)
     if creds is None:
@@ -94,4 +101,28 @@ def require_admin(creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
     user = svc.admin.get_user(username)
     if user is None or not user.is_active:
         raise HTTPException(status_code=401, detail=UNAUTHORIZED, headers={"WWW-Authenticate": "Bearer"})
-    return username
+    return user
+
+
+def ensure_role(user: AdminUser, minimum: Role) -> None:
+    if ROLES.index(user.role) < ROLES.index(minimum):
+        raise HTTPException(status_code=403, detail=f"Thao tác này cần quyền {ROLE_LABELS[minimum]} trở lên.")
+
+
+def _require(minimum: Role):
+    def dependency(user: AdminUser = Depends(current_admin)) -> str:
+        ensure_role(user, minimum)
+        return user.username
+    return dependency
+
+
+# Dependency trả tên đăng nhập. `require_admin` = đã đăng nhập, quyền nào cũng được (gắn cho cả router).
+require_admin = _require("viewer")
+require_editor = _require("editor")
+require_super_admin = _require("super_admin")
+
+
+@router.get("/me", response_model=MeOut)
+@limiter.limit(default_limit)
+def me(request: Request, user: AdminUser = Depends(current_admin)) -> MeOut:
+    return MeOut(username=user.username, role=user.role)

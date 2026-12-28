@@ -62,6 +62,8 @@ def search_choice(row: Mapping[str, Any], chunks_path: str | Path) -> bool | Non
     """
     if row["manual_search_flag"] is not None:
         return row["manual_search_flag"]
+    if row.get("source_search_flag") is not None:  # văn bản nạp qua trang quản trị
+        return row["source_search_flag"]
     if row["document_active"]:
         return row["tim_kiem_mac_dinh"]
     return _file_flag(chunks_path, row["chunk_id"])

@@ -6,7 +6,9 @@ Chuỗi sự kiện (mỗi sự kiện: `event: <tên>` + `data: <JSON>`):
   sources  {status, answer, sources, citations, warnings}: câu trả lời CUỐI (thay cho phần đã stream nếu khác),
            nguồn đã qua hậu kiểm trích dẫn, danh sách trích dẫn hợp lệ/không hợp lệ và cảnh báo
   done     {session_id, message_id, status, provider, timings_ms}
-  error    {code, message}: thay cho sources/done khi LLM lỗi hoặc có lỗi nội bộ (không lộ chi tiết kỹ thuật)
+  error    {code, message}: thay cho sources/done khi LLM lỗi, chờ bge-m3 quá hạn hoặc có lỗi nội bộ (không lộ chi tiết)
+
+Đã đủ MAX_CONCURRENT_CHATS lượt đang chạy thì trả 503 ngay, chưa tạo phiên và chưa mở luồng SSE.
 
 Endpoint và generator là hàm ĐỒNG BỘ: Starlette chạy chúng trên threadpool nên truy vấn psycopg_pool, nhúng
 bge-m3 và gọi LLM không chặn event loop. Câu hỏi của user được lưu trước khi gọi pipeline; câu trả lời
@@ -25,7 +27,9 @@ from fastapi.responses import StreamingResponse
 
 from ..generation.pipeline import AnswerResult, AnswerStatus, StreamEvent, sources_as_dicts
 from ..generation.query_rewrite import RewriteResult
-from .rate_limit import chat_limit, limiter
+from .chat_gate import LeasedStreamingResponse, busy_error
+from .model_worker import EmbedTimeout
+from .rate_limit import chat_rate_limit
 from .repository import ASSISTANT_ERROR, MAX_SESSION_MESSAGES, pair_turns
 from .schemas import ChatRequest
 from .services import Services, get_services
@@ -37,6 +41,7 @@ router = APIRouter(prefix="/api")
 
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 INTERNAL_ERROR_MESSAGE = "Hệ thống gặp lỗi, vui lòng thử lại sau."
+EMBED_TIMEOUT_MESSAGE = "Hệ thống đang bận xử lý, vui lòng hỏi lại sau ít giây."
 SESSION_FULL = "Cuộc trò chuyện đã đạt giới hạn số tin nhắn, vui lòng bắt đầu cuộc trò chuyện mới."
 HISTORY_FETCH_FACTOR = 4  # lấy dư tin nhắn để bù các lượt lỗi/thiếu câu trả lời khi ghép lượt
 
@@ -63,7 +68,7 @@ def _meta_payload(session_id: str, rw: RewriteResult, ev: StreamEvent) -> dict[s
     }
 
 
-def _citation_payload(result: AnswerResult) -> list[dict[str, Any]]:
+def citation_payload(result: AnswerResult) -> list[dict[str, Any]]:
     return [{"raw": c.raw, "valid": c.valid, "exact": c.exact, "chunk_ids": list(c.chunk_ids)}
             for c in result.citation_checks]
 
@@ -75,6 +80,7 @@ def _retrieval_trace(svc: Services, rw: RewriteResult, ev: StreamEvent) -> dict[
         "threshold": p.decision.threshold,
         "rewrite_reason": rw.reason,
         "primary_provider": svc.primary_provider,
+        "prompt_versions": svc.prompts.versions() if svc.prompts else None,
         "chunks": [{"chunk_id": c.chunk_id, "dense_score": c.dense_score, "dense_rank": c.dense_rank,
                     "dense_backfilled": c.dense_backfilled, "bm25_score": c.bm25_score, "bm25_rank": c.bm25_rank,
                     "rrf_score": c.rrf_score} for c in p.chunks],
@@ -110,7 +116,7 @@ def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: fl
     if result.status is AnswerStatus.REFUSED_THRESHOLD:  # không có delta nào từ LLM: phát câu từ chối để UI hiển thị
         yield sse("delta", {"text": result.answer})
     yield sse("sources", {"status": result.status.value, "answer": result.answer, "sources": sources,
-                          "citations": _citation_payload(result), "warnings": list(result.warnings)})
+                          "citations": citation_payload(result), "warnings": list(result.warnings)})
     yield sse("done", {"session_id": session_id, "message_id": message_id, "status": result.status.value,
                        "provider": result.provider, "timings_ms": timings})
 
@@ -144,6 +150,8 @@ def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
                 yield sse("delta", {"text": ev.text})
             else:
                 yield from _finish(svc, session_id, ev.result, rewrite_ms, started, turn)
+    except EmbedTimeout:
+        yield sse("error", {"code": "embed_timeout", "message": EMBED_TIMEOUT_MESSAGE})
     except Exception:  # noqa: BLE001 — mọi lỗi nội bộ thành sự kiện `error`, chi tiết chỉ ghi log
         logger.exception("Lỗi khi xử lý /api/chat")
         yield sse("error", {"code": "internal_error", "message": INTERNAL_ERROR_MESSAGE})
@@ -152,16 +160,27 @@ def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
             _record_incomplete_turn(svc, session_id, turn)
 
 
-@router.post("/chat")
-@limiter.limit(chat_limit)
-def chat(request: Request, body: ChatRequest, svc: Services = Depends(get_services)) -> StreamingResponse:
+def _open_session(svc: Services, body: ChatRequest) -> str:
     if body.session_id is None:
-        session_id = svc.repo.create_session().id
-    else:
-        session_id = str(body.session_id)
-        if svc.repo.get_session(session_id) is None:
-            raise HTTPException(status_code=404, detail=SESSION_NOT_FOUND)
-        if svc.repo.count_messages(session_id) >= MAX_SESSION_MESSAGES:
-            raise HTTPException(status_code=409, detail=SESSION_FULL)
-    return StreamingResponse(chat_events(svc, session_id, body.message), media_type="text/event-stream",
-                             headers=SSE_HEADERS)
+        return svc.repo.create_session().id
+    session_id = str(body.session_id)
+    if svc.repo.get_session(session_id) is None:
+        raise HTTPException(status_code=404, detail=SESSION_NOT_FOUND)
+    if svc.repo.count_messages(session_id) >= MAX_SESSION_MESSAGES:
+        raise HTTPException(status_code=409, detail=SESSION_FULL)
+    return session_id
+
+
+@router.post("/chat")
+@chat_rate_limit
+def chat(request: Request, body: ChatRequest, svc: Services = Depends(get_services)) -> StreamingResponse:
+    lease = svc.chat_gate.enter()
+    if lease is None:
+        raise busy_error()
+    try:
+        session_id = _open_session(svc, body)
+    except BaseException:
+        lease.release()
+        raise
+    return LeasedStreamingResponse(chat_events(svc, session_id, body.message), lease, media_type="text/event-stream",
+                                   headers=SSE_HEADERS)

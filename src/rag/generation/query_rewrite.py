@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -94,12 +94,13 @@ def introduces_new_numbers(text: str, allowed_sources: Sequence[str]) -> bool:
 
 
 class QueryRewriter:
-    def __init__(self, llm: FallbackLLMClient, max_turns: int = 3, prompt_path: Path = DEFAULT_REWRITE_PROMPT_PATH) -> None:
+    def __init__(self, llm: FallbackLLMClient, max_turns: int = 3, prompt_path: Path = DEFAULT_REWRITE_PROMPT_PATH,
+                 prompt: Callable[[], str] | None = None) -> None:
         if max_turns < 1:
             raise ValueError("max_turns phải >= 1")
         self.llm = llm
         self.max_turns = max_turns
-        self.prompt_path = prompt_path
+        self._prompt = prompt or (lambda: load_rewrite_prompt(prompt_path))
 
     def rewrite(self, question: str, history: Sequence[Turn]) -> RewriteResult:
         question = (question or "").strip()
@@ -107,7 +108,7 @@ class QueryRewriter:
             return RewriteResult(question, False, REASON_FIRST_TURN)
         turns = list(history)[-self.max_turns:]
         try:
-            res = self.llm.generate(load_rewrite_prompt(self.prompt_path), build_rewrite_message(question, turns))
+            res = self.llm.generate(self._prompt(), build_rewrite_message(question, turns))
         except Exception as exc:  # noqa: BLE001 — viết lại là tối ưu phụ: mọi lỗi (LLM, đọc prompt...) đều rơi về câu gốc
             logger.warning("Viết lại câu hỏi thất bại, dùng câu gốc: %s", exc)
             return RewriteResult(question, False, REASON_LLM_ERROR)

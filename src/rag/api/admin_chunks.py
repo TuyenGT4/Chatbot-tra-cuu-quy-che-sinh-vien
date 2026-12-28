@@ -11,7 +11,7 @@ from psycopg.errors import LockNotAvailable
 from ..config import get_settings
 from . import admin_service
 from .admin import DB_BUSY, MAX_BIGINT, actor_of, enabled
-from .auth import require_admin
+from .auth import require_admin, require_editor
 from .chunk_service import ChunkChange, ChunkError, patch_chunk, search_choice
 from .rate_limit import default_limit, limiter
 from .reembed import MAX_TOKENS
@@ -47,7 +47,7 @@ def _detail(row: Mapping[str, Any], svc: Services) -> ChunkDetailOut:
     except admin_service.ChunksFileError:  # vẫn xem được chunk; khi lưu admin phải chọn rõ
         choice = None
     max_tokens = svc.reembedder.max_tokens if svc.reembedder else MAX_TOKENS
-    return ChunkDetailOut(**{k: v for k, v in row.items() if k not in ("content", "manual_search_flag")},
+    return ChunkDetailOut(**{k: v for k, v in row.items() if k not in ("content", "manual_search_flag", "source_search_flag")},
                           text=row["content"], search_choice=choice, max_tokens=max_tokens)
 
 
@@ -84,7 +84,7 @@ def get_chunk(request: Request, chunk_id: str, svc: Services = Depends(get_servi
 
 @router.patch("/chunks/{chunk_id}", response_model=ChunkPatchOut)
 @limiter.limit(default_limit)
-def update_chunk(request: Request, chunk_id: str, body: ChunkPatchIn, admin: str = Depends(require_admin),
+def update_chunk(request: Request, chunk_id: str, body: ChunkPatchIn, admin: str = Depends(require_editor),
                  svc: Services = Depends(get_services)) -> ChunkPatchOut:
     repo = enabled(svc.chunks)
     change = ChunkChange(body.updated_at, body.values(), body.verified_against_source, body.allow_over_limit)

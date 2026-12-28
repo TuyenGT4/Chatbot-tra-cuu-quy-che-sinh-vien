@@ -18,6 +18,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
     "rank-bm25>=0.2.2",
+    "redis>=5,<8",
     "sentence-transformers>=6.3.0",
     "slowapi>=0.1.10",
     "sqlalchemy>=2.1.10",
@@ -72,6 +73,7 @@ ignore = [
 # chuẩn của pytest nên F811 là false positive. Chỉ áp cho đúng file này, không ignore toàn bộ tests/.
 "tests/test_admin_ui.py" = ["F811"]
 "tests/test_admin_ops.py" = ["F811"]  # cùng lý do: dùng lại fixture `env` của test_admin
+"tests/test_console_unit.py" = ["F811"]  # như trên
 "tests/test_ops_db.py" = ["F811"]  # dùng lại fixture `conn`, `migrated` của test_migrations_db
 
 [tool.ruff.lint.flake8-bugbear]

@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Role = Literal["viewer", "editor", "super_admin"]
 
 
 class LoginRequest(BaseModel):
@@ -16,6 +19,43 @@ class TokenOut(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     username: str
+
+
+class MeOut(BaseModel):
+    username: str
+    role: Role
+
+
+class UserOut(BaseModel):
+    username: str
+    role: Role
+    is_active: bool
+    created_at: datetime
+    last_login_at: datetime | None
+
+
+class UserCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(max_length=64)
+    password: str = Field(max_length=256)
+    role: Role
+
+
+class UserPatchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: Role | None = None
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def _something_to_change(self) -> UserPatchIn:
+        if not self.changes():
+            raise ValueError("Gửi role hoặc is_active cần đổi")
+        return self
+
+    def changes(self) -> dict[str, str | bool]:
+        return self.model_dump(exclude_none=True)
 
 
 class AdminDocumentOut(BaseModel):
@@ -31,6 +71,7 @@ class AdminDocumentOut(BaseModel):
     active_chunks: int
     noisy_table_chunks: int
     eligible_chunks: int | None  # số chunk tìm được nếu bật văn bản; None khi không đọc được chunks.jsonl
+    managed_by: Literal["file", "console"] = "file"
 
 
 class DocumentActiveIn(BaseModel):

@@ -21,6 +21,7 @@ class AdminUser:
     username: str
     password_hash: str
     is_active: bool
+    role: str = "super_admin"
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,7 @@ class AdminDocument:
     n_chunks: int
     n_searchable: int
     n_noisy: int = 0
+    managed_by: str = "file"
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,8 @@ class AdminTx(Protocol):
 
     def manual_flags(self) -> dict[str, tuple[str, bool]]: ...
 
+    def source_flags(self) -> dict[str, tuple[str, bool]]: ...
+
     def search_flags(self) -> dict[str, bool]: ...
 
     def apply_search_flags(self, flags: Mapping[str, bool]) -> None: ...
@@ -74,13 +78,15 @@ class AdminRepository(Protocol):
 
     def touch_login(self, user_id: int) -> None: ...
 
-    def create_user(self, username: str, password_hash: str) -> None: ...
+    def create_user(self, username: str, password_hash: str, role: str) -> None: ...
 
     def set_password(self, username: str, password_hash: str) -> bool: ...
 
     def list_documents(self) -> list[AdminDocument]: ...
 
     def manual_flags(self) -> dict[str, tuple[str, bool]]: ...
+
+    def source_flags(self) -> dict[str, tuple[str, bool]]: ...
 
     def transaction(self) -> AbstractContextManager[AdminTx]: ...
 
@@ -89,7 +95,7 @@ _DOCUMENTS_SQL = """
 SELECT d.doc_id, d.so_hieu, d.doc_title, d.ap_dung, d.effective_date, d.is_active,
        count(c.chunk_id) AS n_chunks,
        count(c.chunk_id) FILTER (WHERE c.tim_kiem_mac_dinh) AS n_searchable,
-       count(c.chunk_id) FILTER (WHERE c.ocr_noisy_table) AS n_noisy
+       count(c.chunk_id) FILTER (WHERE c.ocr_noisy_table) AS n_noisy, d.managed_by
 FROM documents d LEFT JOIN chunks c ON c.doc_id = d.doc_id
 GROUP BY d.doc_id
 ORDER BY d.so_hieu, d.doc_id
@@ -99,6 +105,13 @@ ORDER BY d.so_hieu, d.doc_id
 def _manual_flags(conn) -> dict[str, tuple[str, bool]]:
     """chunk_id -> (doc_id, lựa chọn của admin) của các chunk đã sửa tay."""
     rows = conn.execute("SELECT chunk_id, doc_id, manual_search_flag FROM chunks WHERE manual_override").fetchall()
+    return {cid: (doc_id, flag) for cid, doc_id, flag in rows}
+
+
+def _source_flags(conn) -> dict[str, tuple[str, bool]]:
+    """chunk_id -> (doc_id, cờ gốc) của các chunk nạp qua trang quản trị, không có trong chunks.jsonl."""
+    rows = conn.execute("SELECT chunk_id, doc_id, source_search_flag FROM chunks "
+                        "WHERE source_search_flag IS NOT NULL").fetchall()
     return {cid: (doc_id, flag) for cid, doc_id, flag in rows}
 
 
@@ -121,6 +134,9 @@ class PgAdminTx:
     def manual_flags(self) -> dict[str, tuple[str, bool]]:
         return _manual_flags(self.conn)
 
+    def source_flags(self) -> dict[str, tuple[str, bool]]:
+        return _source_flags(self.conn)
+
     def search_flags(self) -> dict[str, bool]:
         """Cờ `tim_kiem_mac_dinh` hiện tại của mọi chunk trong DB."""
         return dict(self.conn.execute("SELECT chunk_id, tim_kiem_mac_dinh FROM chunks").fetchall())
@@ -139,7 +155,7 @@ class PgAdminRepository:
         self.pool = pool
 
     def get_user(self, username: str) -> AdminUser | None:
-        sql = "SELECT id, username, password_hash, is_active FROM admin_users WHERE username = %s"
+        sql = "SELECT id, username, password_hash, is_active, role FROM admin_users WHERE username = %s"
         with self.pool.connection() as conn:
             row = conn.execute(sql, [username]).fetchone()
         return AdminUser(*row) if row else None
@@ -148,10 +164,10 @@ class PgAdminRepository:
         with self.pool.connection() as conn:
             conn.execute("UPDATE admin_users SET last_login_at = now() WHERE id = %s", [user_id])
 
-    def create_user(self, username: str, password_hash: str) -> None:
+    def create_user(self, username: str, password_hash: str, role: str) -> None:
         with self.pool.connection() as conn:
-            conn.execute("INSERT INTO admin_users (username, password_hash) VALUES (%s, %s)",
-                         [username, password_hash])
+            conn.execute("INSERT INTO admin_users (username, password_hash, role) VALUES (%s, %s, %s)",
+                         [username, password_hash, role])
 
     def set_password(self, username: str, password_hash: str) -> bool:
         with self.pool.connection() as conn:
@@ -166,6 +182,10 @@ class PgAdminRepository:
     def manual_flags(self) -> dict[str, tuple[str, bool]]:
         with self.pool.connection() as conn:
             return _manual_flags(conn)
+
+    def source_flags(self) -> dict[str, tuple[str, bool]]:
+        with self.pool.connection() as conn:
+            return _source_flags(conn)
 
     @contextmanager
     def transaction(self):

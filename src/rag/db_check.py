@@ -11,7 +11,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 
 from .config import get_settings
-from .ingest import column_mismatch, iter_chunks
+from .ingest import column_mismatch, console_docs, iter_chunks
 
 _COUNTS_SQL = """
 SELECT count(*), count(*) FILTER (WHERE tim_kiem_mac_dinh), count(*) FILTER (WHERE embedding IS NULL),
@@ -76,9 +76,13 @@ def check_db(conn, expected_ids: Collection[str] | None = None) -> CheckReport:
     missing: tuple[str, ...] = ()
     stale: tuple[str, ...] = ()
     if expected_ids is not None:
-        in_db = {r[0] for r in conn.execute("SELECT chunk_id FROM chunks").fetchall()}
-        missing = tuple(sorted(set(expected_ids) - in_db))
-        stale = tuple(sorted(in_db - set(expected_ids)))
+        console = console_docs(conn)  # nguồn của các văn bản này là trang quản trị, không phải file
+
+        def from_file(ids) -> set[str]:
+            return {i for i in ids if i.partition("#")[0] not in console}
+        in_db = from_file(r[0] for r in conn.execute("SELECT chunk_id FROM chunks").fetchall())
+        expected = from_file(expected_ids)
+        missing, stale = tuple(sorted(expected - in_db)), tuple(sorted(in_db - expected))
     return CheckReport(
         chunks=chunks, searchable=searchable, null_embeddings=null_embeddings, documents=documents,
         orphan_doc_ids=tuple(r[0] for r in conn.execute(_ORPHAN_SQL).fetchall()),

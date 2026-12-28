@@ -6,17 +6,21 @@ Test truyền `Services` giả vào `create_app(services=...)` nên không cần
 from __future__ import annotations
 
 import logging
-import threading
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from fastapi import Request
 
 from ..generation.pipeline import RAGPipeline
 from ..generation.query_rewrite import QueryRewriter
+from ..migrate import applied_versions, load_migrations
+from .chat_gate import ChatGate
+from .ingestion_service import IngestionService
+from .model_worker import ModelWorker, Priority
 from .playground import Playground
+from .prompt_store import PromptStore
 from .reembed import Reembedder
 from .repository import ChatRepository
 from .repository_admin import AdminRepository
@@ -24,9 +28,19 @@ from .repository_chunks import ChunkRepository
 from .repository_governance import GovernanceRepository
 from .repository_ops import OpsRepository
 
+if TYPE_CHECKING:
+    from .repository_users import PgUserRepository
+
 logger = logging.getLogger(__name__)
 
 WARMUP_TEXT = "khởi động"
+DEFAULT_MAX_CHATS = 8
+
+
+class BackgroundTask(Protocol):
+    def start(self) -> None: ...
+
+    def stop(self) -> None: ...
 
 
 @dataclass
@@ -46,6 +60,13 @@ class Services:
     chunks: ChunkRepository | None = None
     reembedder: Reembedder | None = None
     governance: GovernanceRepository | None = None
+    users: PgUserRepository | None = None
+    prompts: PromptStore | None = None
+    ingestion: IngestionService | None = None
+    chat_gate: ChatGate = field(default_factory=lambda: ChatGate(DEFAULT_MAX_CHATS))
+    index_version: Callable[[], int | None] = lambda: None         # phiên bản BM25 ghi trong DB
+    index_loaded_version: Callable[[], int | None] = lambda: None  # phiên bản tiến trình này đang dùng
+    background: Sequence[BackgroundTask] = ()                      # lifespan khởi động và dừng
 
     @property
     def primary_provider(self) -> str | None:
@@ -53,70 +74,115 @@ class Services:
         return names[0] if names else None
 
 
+INDEX_VERSION_KEY = "bm25_index_version"
+
+
+def read_index_version(conn) -> int | None:
+    row = conn.execute("SELECT value FROM system_metadata WHERE key = %s", [INDEX_VERSION_KEY]).fetchone()
+    return row and row[0]
+
+
+def bump_index_version(conn) -> int:
+    return conn.execute("INSERT INTO system_metadata (key, value) VALUES (%s, 1) ON CONFLICT (key) DO UPDATE "
+                        "SET value = system_metadata.value + 1, updated_at = now() RETURNING value",
+                        [INDEX_VERSION_KEY]).fetchone()[0]
+
+
 class SyncedIndex:
     """Dựng BM25 và ghi nhớ thời điểm lần thay chỉ mục THÀNH CÔNG gần nhất.
 
     Tách hai bước để dựng ngay trong giao dịch của admin rồi chỉ thay chỉ mục sau khi commit; `/api/chat` luôn thấy một
     chỉ mục đầy đủ (cũ hoặc mới). `admin_service.ADMIN_LOCK` xếp hàng các lần dựng. Mốc thời gian chỉ nằm trong RAM.
+    `bump` tăng `bm25_index_version` trong cùng giao dịch, để tiến trình API khác biết mà dựng lại (`refresh`).
     """
 
-    def __init__(self, load: Callable[[Any], Any], install: Callable[[Any], None]) -> None:
+    def __init__(self, load: Callable[[Any], Any], install: Callable[[Any], None],
+                 bump: Callable[[Any], int] | None = None) -> None:
         self._load = load
         self._install = install
+        self._bump = bump
         self.synced_at: datetime | None = None
+        self.version: int | None = None
 
-    def prepare(self, conn) -> Callable[[], None]:
-        index = self._load(conn)
-
+    def _installer(self, index: Any, version: int | None) -> Callable[[], None]:
         def install() -> None:
             self._install(index)
+            self.version = version
             self.synced_at = datetime.now(UTC)
         return install
 
+    def prepare(self, conn) -> Callable[[], None]:
+        index = self._load(conn)
+        return self._installer(index, self._bump(conn) if self._bump else None)
 
-class LockedEmbedder:
-    """Tuần tự hóa việc nhúng: bge-m3 chạy trên CPU, nhiều luồng cùng nhúng chỉ làm chậm và tốn RAM."""
+    def refresh(self, conn) -> bool:
+        """Nạp lại nếu DB có phiên bản khác bản đang dùng. Người gọi giữ ADMIN_LOCK."""
+        version = read_index_version(conn)  # đọc trước khi nạp: lệch thì chỉ dựng thừa một lần, không bỏ sót
+        if self.synced_at is not None and version == self.version:
+            return False
+        self._installer(self._load(conn), version)()
+        return True
 
-    def __init__(self, inner) -> None:
-        self._inner = inner
-        self._lock = threading.Lock()
-        self.dim = inner.dim
 
-    def encode(self, texts: Sequence[str]) -> list[list[float]]:
-        with self._lock:
-            return self._inner.encode(texts)
-
-    def count_tokens(self, text: str) -> int:
-        with self._lock:  # tokenizer dùng chung với encode, không an toàn khi gọi đồng thời
-            return self._inner.count_tokens(text)
+def require_schema(conn) -> None:
+    """Dừng sớm, nói rõ việc cần làm, thay vì lỗi thiếu bảng sau khi đã nạp model."""
+    applied = applied_versions(conn)
+    if missing := [m.name for m in load_migrations() if m.version not in applied]:
+        raise RuntimeError(f"DB còn thiếu migration {', '.join(missing)}. Sao lưu rồi chạy: python -m rag.migrate up")
 
 
 def build_services() -> Services:
+    import psycopg
+
     from ..config import get_settings
     from ..db import get_pool, healthcheck
     from ..embedder import BgeM3Embedder
     from ..generation.llm_client import build_llm_client
     from ..retrieval.bm25_search import load_bm25_index
     from ..retrieval.retriever import HybridRetriever
+    from .admin_service import ADMIN_LOCK
+    from .background import IngestionWorker, PeriodicSync
+    from .prompt_store import PgPromptRepository
     from .repository import PgChatRepository
     from .repository_admin import PgAdminRepository
     from .repository_chunks import PgChunkRepository
     from .repository_governance import PgGovernanceRepository
+    from .repository_ingestion import PgIngestionRepository
     from .repository_ops import PgOpsRepository
+    from .repository_users import PgUserRepository
 
     s = get_settings()
     pool = get_pool()
-    embedder = LockedEmbedder(BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size))
-    embedder.encode([WARMUP_TEXT])  # tải model + chạy thử một lần
-    retriever = HybridRetriever(pool, embedder, top_k=s.retrieval_top_k)
-    index = SyncedIndex(load_bm25_index, retriever.install_bm25_index)
     with pool.connection() as conn:
-        index.prepare(conn)()
+        require_schema(conn)
+    model = ModelWorker(BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size))
+    query_embedder = model.view(Priority.QUERY, s.embed_timeout_s)
+    model.view(Priority.QUERY).encode([WARMUP_TEXT])  # tải model + chạy thử một lần, không tính hạn chờ
+    retriever = HybridRetriever(pool, query_embedder, top_k=s.retrieval_top_k)
+    playground = Playground(retriever)  # chỉ mục toàn bộ chunk chỉ dựng khi dùng tới
+    index = SyncedIndex(load_bm25_index, retriever.install_bm25_index, bump_index_version)
+
+    def sync_index() -> None:
+        with ADMIN_LOCK, pool.connection() as conn:
+            if index.refresh(conn):
+                playground.reset()
+
+    def db_index_version() -> int | None:
+        with pool.connection() as conn:
+            return read_index_version(conn)
+
+    sync_index()
+    prompts = PromptStore(PgPromptRepository(pool))
+    prompts.start()
+    ingestion = IngestionService(
+        PgIngestionRepository(pool), model.view(Priority.EDIT), model.view(Priority.INGESTION), index.prepare,
+        lambda: get_settings().chunks_path, s.ingest_batch_size, playground.reset)
     llm = build_llm_client(s)
     logger.info("API sẵn sàng: %d chunk trong chỉ mục BM25, LLM %s", len(retriever.bm25_index), llm.provider_names)
     return Services(
-        pipeline=RAGPipeline(retriever, llm, threshold=s.similarity_threshold),
-        rewriter=QueryRewriter(llm, max_turns=s.rewrite_history_turns),
+        pipeline=RAGPipeline(retriever, llm, threshold=s.similarity_threshold,
+                             system_prompt=lambda: prompts.text("system_prompt")),
+        rewriter=QueryRewriter(llm, max_turns=s.rewrite_history_turns, prompt=lambda: prompts.text("query_rewrite")),
         repo=PgChatRepository(pool),
         db_ok=healthcheck,
         index_size=lambda: len(retriever.bm25_index),
@@ -125,10 +191,18 @@ def build_services() -> Services:
         prepare_index=index.prepare,
         index_synced_at=lambda: index.synced_at,
         ops=PgOpsRepository(pool),
-        playground=Playground(retriever),  # chỉ mục toàn bộ chunk chỉ dựng khi dùng tới
+        playground=playground,
         chunks=PgChunkRepository(pool),
-        reembedder=Reembedder(embedder, s.reembed_timeout_s),
+        reembedder=Reembedder(model.view(Priority.EDIT), s.reembed_timeout_s),
         governance=PgGovernanceRepository(pool),
+        users=PgUserRepository(pool),
+        prompts=prompts,
+        ingestion=ingestion,
+        chat_gate=ChatGate(s.max_concurrent_chats),
+        index_version=db_index_version,
+        index_loaded_version=lambda: index.version,
+        background=(IngestionWorker(ingestion, lambda: psycopg.connect(s.dsn, autocommit=True)),
+                    PeriodicSync(sync_index, prompts.refresh)),
     )
 
 

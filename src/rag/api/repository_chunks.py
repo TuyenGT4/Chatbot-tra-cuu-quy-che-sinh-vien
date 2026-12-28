@@ -24,7 +24,7 @@ LIST_COLUMNS = (
 DETAIL_COLUMNS = (
     *LIST_COLUMNS, "doc_title", "nam", "chu_de", "doi_tuong", "bi_sua_doi_boi", "ngay_ban_hanh", "effective_date",
     "ap_dung", "phan", "chuong", "muc", "page_start", "page_end", "char_start", "char_end", "ocr_corrected",
-    "ocr_fixes", "manual_search_flag", "content",
+    "ocr_fixes", "manual_search_flag", "source_search_flag", "content",
 )
 EDITABLE_COLUMNS = frozenset({
     "content", "n_chars", "n_tokens", "hieu_luc", "ap_dung", "bi_sua_doi_boi", "ocr_noisy_table",

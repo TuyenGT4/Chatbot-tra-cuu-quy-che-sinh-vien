@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Literal
@@ -92,15 +92,17 @@ class RAGPipeline:
         llm: FallbackLLMClient,
         threshold: float = DEFAULT_SIMILARITY_THRESHOLD,
         top_k: int | None = None,
+        system_prompt: Callable[[], str] | None = None,
     ) -> None:
         self.retriever = retriever
         self.llm = llm
         self.threshold = threshold
         self.top_k = top_k
+        self._system_prompt = system_prompt  # None = đọc prompts/system_prompt.md (CLI, đánh giá)
 
     # ---------- các bước ----------
 
-    def prepare(self, question: str) -> Prepared:
+    def prepare(self, question: str, system: str | None = None) -> Prepared:
         question = (question or "").strip()
         if not question:
             raise ValueError("Câu hỏi rỗng")
@@ -108,7 +110,9 @@ class RAGPipeline:
         chunks = tuple(self.retriever.retrieve(question, self.top_k))
         retrieve_ms = _ms(t0)
         decision = check_threshold(chunks, self.threshold)
-        prompt = build_prompt(question, chunks) if decision.passed else None
+        if system is None and self._system_prompt is not None:
+            system = self._system_prompt()
+        prompt = build_prompt(question, chunks, system=system) if decision.passed else None
         return Prepared(question, chunks, decision, prompt, retrieve_ms)
 
     def _base(self, p: Prepared) -> dict[str, Any]:
@@ -157,8 +161,9 @@ class RAGPipeline:
 
     # ---------- API ----------
 
-    def answer(self, question: str) -> AnswerResult:
-        p = self.prepare(question)
+    def answer(self, question: str, system: str | None = None) -> AnswerResult:
+        """`system`: dùng thử một system prompt khác cho riêng lượt này."""
+        p = self.prepare(question, system)
         if not p.decision.passed:
             return self.threshold_refusal(p)
         t0 = time.perf_counter()

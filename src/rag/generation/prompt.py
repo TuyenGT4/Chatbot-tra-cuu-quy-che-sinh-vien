@@ -29,13 +29,17 @@ class PromptBundle:
     context_citations: tuple[str, ...]
 
 
+def render_system_prompt(content: str) -> str:
+    return content.strip().replace(REFUSAL_PLACEHOLDER, REFUSAL_MESSAGE)
+
+
 @lru_cache(maxsize=8)
 def load_system_prompt(path: Path = DEFAULT_PROMPT_PATH) -> str:
     """Đọc system prompt và thay placeholder câu từ chối. Lỗi rõ ràng nếu thiếu file/placeholder."""
     text = Path(path).read_text(encoding="utf-8").strip()
     if REFUSAL_PLACEHOLDER not in text:
         raise ValueError(f"System prompt {path} thiếu placeholder {REFUSAL_PLACEHOLDER}")
-    return text.replace(REFUSAL_PLACEHOLDER, REFUSAL_MESSAGE)
+    return render_system_prompt(text)
 
 
 def _meta(chunk: Any) -> Mapping[str, Any]:
@@ -73,13 +77,15 @@ def build_user_message(question: str, chunks: Sequence[Any]) -> str:
     )
 
 
-def build_prompt(question: str, chunks: Sequence[Any], prompt_path: Path = DEFAULT_PROMPT_PATH) -> PromptBundle:
+def build_prompt(question: str, chunks: Sequence[Any], prompt_path: Path = DEFAULT_PROMPT_PATH,
+                 system: str | None = None) -> PromptBundle:
+    """`system`: system prompt đã dựng sẵn (phiên bản admin đang bật); None = đọc từ `prompt_path`."""
     if not question or not question.strip():
         raise ValueError("Câu hỏi rỗng")
     if not chunks:
         raise ValueError("Không có đoạn trích nào để dựng ngữ cảnh (đáng lẽ đã bị Lớp chặn 1 loại)")
     return PromptBundle(
-        system=load_system_prompt(prompt_path),
+        system=load_system_prompt(prompt_path) if system is None else system,
         user=build_user_message(question, chunks),
         context_citations=tuple(_meta(c).get("citation", "") for c in chunks),
     )

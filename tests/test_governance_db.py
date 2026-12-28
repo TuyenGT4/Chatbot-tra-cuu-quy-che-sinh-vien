@@ -80,7 +80,7 @@ def api(migrated, tmp_path, monkeypatch):  # noqa: F811
     limiter.reset()
     svc, *_ = make_services()
     svc.admin = PgAdminRepository(pool)
-    svc.admin.create_user("admin", PASSWORD_HASH)
+    svc.admin.create_user("admin", PASSWORD_HASH, "super_admin")
     svc.chunks, svc.governance = PgChunkRepository(pool), PgGovernanceRepository(pool)
     embedder = TokenEmbedder()
     svc.reembedder = Reembedder(embedder, timeout_s=5, max_tokens=12)

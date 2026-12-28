@@ -136,7 +136,7 @@ class CitationReport:
 
     @property
     def ocr_noisy_pages(self) -> tuple[str, ...]:
-        return tuple(f"{s.so_hieu} tr. {s.page}" for s in self.sources if s.ocr_noisy_table)
+        return tuple(f"{s.so_hieu} tr. {s.page}" if s.page else s.citation.strip("[]") for s in self.sources if s.ocr_noisy_table)
 
 
 def _meta(chunk: Any) -> Mapping[str, Any]:

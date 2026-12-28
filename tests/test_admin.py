@@ -40,6 +40,7 @@ class MemoryAdminRepository:
         self.logins = 0
         self.conn = None
         self.manual = {}  # chunk_id -> (doc_id, lựa chọn của admin)
+        self.source = {}  # chunk_id -> (doc_id, cờ gốc) của văn bản nạp qua trang quản trị
         self.audits = []
         self.logs = [LogEntry(2, NOW, "[MOCK] câu hỏi 2", "answered", 0.7, "fake"),
                      LogEntry(1, NOW, "[MOCK] câu hỏi 1", "refused_threshold", 0.3, None)]
@@ -50,14 +51,17 @@ class MemoryAdminRepository:
     def touch_login(self, user_id):
         self.logins += 1
 
-    def create_user(self, username, password_hash):
-        self.users[username] = AdminUser(len(self.users) + 1, username, password_hash, True)
+    def source_flags(self):
+        return dict(self.source)
+
+    def create_user(self, username, password_hash, role="super_admin"):
+        self.users[username] = AdminUser(len(self.users) + 1, username, password_hash, True, role)
 
     def set_password(self, username, password_hash):
         u = self.users.get(username)
         if not u:
             return False
-        self.users[username] = AdminUser(u.id, u.username, password_hash, u.is_active)
+        self.users[username] = AdminUser(u.id, u.username, password_hash, u.is_active, u.role)
         return True
 
     def list_documents(self):
@@ -416,7 +420,7 @@ def test_create_admin_reports_duplicate_race_cleanly():
         pass
 
     class Racy(MemoryAdminRepository):
-        def create_user(self, username, password_hash):
+        def create_user(self, username, password_hash, role):
             raise UniqueViolation()
 
     repo = Racy({}, {})

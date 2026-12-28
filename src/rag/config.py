@@ -75,6 +75,12 @@ class Settings(BaseSettings):
     chunks_path: str = Field("dataset_processed/chunks.jsonl", alias="CHUNKS_PATH")
     # Hạn chờ khi nhúng lại một chunk admin vừa sửa; quá hạn trả 504 và giữ dữ liệu cũ
     reembed_timeout_s: float = Field(30.0, gt=0, le=80, alias="REEMBED_TIMEOUT_S")
+    # Vận hành: hạn chờ bge-m3 của câu hỏi (tính cả xếp hàng), số lượt gọi LLM đồng thời, bộ đếm giới hạn tần suất dùng
+    # chung (trống = RAM của tiến trình), số chunk mỗi lô khi nạp văn bản nền
+    embed_timeout_s: float = Field(30.0, gt=0, le=80, alias="EMBED_TIMEOUT_S")
+    max_concurrent_chats: int = Field(8, ge=1, le=32, alias="MAX_CONCURRENT_CHATS")
+    redis_url: str = Field("", alias="REDIS_URL")
+    ingest_batch_size: int = Field(4, ge=1, le=32, alias="INGEST_BATCH_SIZE")
     eval_reports_dir: str = Field("docs/eval", alias="EVAL_REPORTS_DIR")
 
     @property

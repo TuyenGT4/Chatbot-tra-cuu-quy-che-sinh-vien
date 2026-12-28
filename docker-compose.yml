@@ -1,6 +1,7 @@
 # Dev local chỉ cần DB:   docker compose up -d db
 # Full-stack (DB + API + UI): cp .env.example .env (điền giá trị), rồi  docker compose up -d --build
 # Trang quản trị (tùy chọn):  docker compose --profile admin up -d admin-ui
+# RAG Ops Console (tùy chọn): docker compose --profile admin up -d --build admin-console
 # Nạp dữ liệu (một lần):      docker compose --profile tools run --rm ingest
 
 x-app: &app
@@ -112,6 +113,26 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${ADMIN_UI_PORT:-8502}:8502"
+
+  # RAG Ops Console (React): nginx phục vụ file tĩnh và chuyển tiếp /api, /health tới `api`.
+  admin-console:
+    image: rag-admin-console:local
+    container_name: rag_admin_console
+    profiles: ["admin"]
+    build:
+      context: ./admin-frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ADMIN_CONSOLE_PORT:-8503}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   # Chạy một lần để nạp 531 chunk + embedding bge-m3 thật vào DB (không tự chạy khi `up`).
   ingest:

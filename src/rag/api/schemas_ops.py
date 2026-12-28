@@ -153,6 +153,7 @@ class TraceOut(BaseModel):
     answer: str
     warnings: list[str]
     timings_ms: dict[str, float]
+    prompt_versions: dict[str, int] | None = None  # None = lượt cũ, hoặc prompt lấy từ file
 
 
 # ---------------- playground ----------------

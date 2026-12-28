@@ -1,8 +1,9 @@
 """API quản trị `/api/admin/*` (toàn bộ sau JWT, trừ /login ở auth.py).
 
 Sửa chunk nằm ở `admin_chunks.py`; audit log, golden set, báo cáo eval và dọn phiên ở `admin_governance.py`.
+Nạp văn bản: `admin_ingestion.py`; prompt: `admin_prompts.py`; tài khoản, runtime, thử sinh câu trả lời: `admin_system.py`.
 Phạm vi file này: tổng quan RAG, nhật ký và chi tiết từng lượt hỏi, xem/bật/tắt văn bản, re-index từ chunks.jsonl, playground
-chỉ truy xuất. Không có upload/OCR PDF trên giao diện.
+chỉ truy xuất.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from ..config import get_settings
 from ..generation.threshold import check_threshold
 from . import admin_service
 from .audit import Actor
-from .auth import NOT_CONFIGURED, require_admin
+from .auth import NOT_CONFIGURED, require_admin, require_editor
 from .playground import PlaygroundResult
 from .rate_limit import default_limit, limiter
 from .repository_ops import SCORE_EDGES, STATUSES, LogFilter, Overview, window_start
@@ -78,7 +79,8 @@ def _reindex_out(svc: Services, report: admin_service.ReindexReport) -> ReindexO
 @limiter.limit(default_limit)
 def list_documents(request: Request, svc: Services = Depends(get_services)) -> list[AdminDocumentOut]:
     try:
-        eligible = admin_service.eligible_counts(get_settings().chunks_path, svc.admin.manual_flags())
+        eligible = admin_service.eligible_counts(get_settings().chunks_path, svc.admin.manual_flags(),
+                                                 svc.admin.source_flags())
     except admin_service.ChunksFileError:  # vẫn xem được danh sách; bật/tắt sẽ tự báo lỗi file
         eligible = None
     out = []
@@ -94,7 +96,7 @@ def list_documents(request: Request, svc: Services = Depends(get_services)) -> l
 @router.patch("/documents/{doc_id}", response_model=ReindexOut, response_model_exclude_none=True)
 @limiter.limit(default_limit)
 def set_document_active(request: Request, doc_id: str, body: DocumentActiveIn,
-                        admin: str = Depends(require_admin), svc: Services = Depends(get_services)) -> ReindexOut:
+                        admin: str = Depends(require_editor), svc: Services = Depends(get_services)) -> ReindexOut:
     report = _run(lambda: admin_service.set_document_active(
         svc.admin, svc.prepare_index, get_settings().chunks_path, doc_id, body.is_active, actor_of(request, admin)))
     if report is None:
@@ -105,7 +107,7 @@ def set_document_active(request: Request, doc_id: str, body: DocumentActiveIn,
 
 @router.post("/reindex", response_model=ReindexOut, response_model_exclude_none=True)
 @limiter.limit(default_limit)
-def reindex(request: Request, admin: str = Depends(require_admin),
+def reindex(request: Request, admin: str = Depends(require_editor),
             svc: Services = Depends(get_services)) -> ReindexOut:
     report = _run(lambda: admin_service.reindex(svc.admin, svc.prepare_index, get_settings().chunks_path,
                                                 actor_of(request, admin)))
@@ -203,6 +205,7 @@ def log_detail(request: Request, message_id: int = Path(ge=1, le=MAX_BIGINT),
         "retrieval": {"recorded": bool(trace), "threshold": trace.get("threshold"), "top_score": m["top_score"],
                       "chunks": detail.chunks},
         "sources": m["sources"] or [], "warnings": m["warnings"] or [], "timings_ms": m["timings_ms"] or {},
+        "prompt_versions": trace.get("prompt_versions"),
     })
 
 

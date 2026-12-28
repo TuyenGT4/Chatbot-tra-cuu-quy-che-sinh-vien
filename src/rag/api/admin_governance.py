@@ -10,10 +10,11 @@ from psycopg.errors import LockNotAvailable
 
 from ..config import get_settings
 from .admin import DB_BUSY, MAX_BIGINT, actor_of, enabled
-from .auth import require_admin
+from .auth import current_admin, ensure_role, require_admin, require_editor
 from .eval_reports import read_reports
 from .golden_export import build_golden_item, export_warnings
 from .rate_limit import default_limit, limiter
+from .repository_admin import AdminUser
 from .repository_governance import AuditFilter, CleanupMismatch
 from .schemas_governance import (
     AuditListOut,
@@ -50,7 +51,7 @@ def audit_logs(
     return AuditListOut.model_validate({"rows": rows, "total": total})
 
 
-@router.post("/flywheel/export-golden", response_model=ExportGoldenOut)
+@router.post("/flywheel/export-golden", response_model=ExportGoldenOut, dependencies=[Depends(require_editor)])
 @limiter.limit(default_limit)
 def export_golden(request: Request, body: ExportGoldenIn, svc: Services = Depends(get_services)) -> ExportGoldenOut:
     """Chỉ đọc DB và trả JSON; không ghi vào eval/golden_set_v2.json."""
@@ -81,18 +82,19 @@ def session_stats(request: Request, svc: Services = Depends(get_services)) -> Se
 
 @router.post("/sessions/cleanup", response_model=CleanupOut)
 @limiter.limit(default_limit)
-def cleanup_sessions(request: Request, body: CleanupIn, admin: str = Depends(require_admin),
+def cleanup_sessions(request: Request, body: CleanupIn, user: AdminUser = Depends(current_admin),
                      svc: Services = Depends(get_services)) -> CleanupOut:
     repo, days = enabled(svc.governance), body.older_than_days
     if body.dry_run:
         report = repo.preview_cleanup(days)
     else:
+        ensure_role(user, "super_admin")
         try:
-            report = repo.cleanup(days, body.expected_sessions, actor_of(request, admin))
+            report = repo.cleanup(days, body.expected_sessions, actor_of(request, user.username))
         except CleanupMismatch as exc:
             raise HTTPException(status_code=409, detail=f"Số phiên cần xóa đã đổi thành {exc.actual}. "
                                                         "Hãy chạy thử lại trước khi xóa.") from None
         except LockNotAvailable:
             raise HTTPException(status_code=409, detail=DB_BUSY) from None
-        logger.info("Admin %s xóa %d phiên cũ hơn %d ngày", admin, report.sessions, days)
+        logger.info("Admin %s xóa %d phiên cũ hơn %d ngày", user.username, report.sessions, days)
     return CleanupOut(dry_run=body.dry_run, older_than_days=days, sessions=report.sessions, messages=report.messages)

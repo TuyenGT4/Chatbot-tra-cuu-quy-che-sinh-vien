@@ -33,8 +33,10 @@ KEEP_MANUAL = " WHERE NOT chunks.manual_override"  # bản sửa tay của admin
 INSERT_SQL = _UPSERT + KEEP_MANUAL
 FORCE_INSERT_SQL = _UPSERT + ", manual_override = FALSE, manual_search_flag = NULL, updated_by = NULL"
 # Cột chỉ có trong DB (DB hoặc trang quản trị tự ghi), không lấy từ chunks.jsonl
-DB_ONLY_COLUMNS = frozenset({"updated_at", "manual_override", "manual_search_flag", "updated_by"})
+DB_ONLY_COLUMNS = frozenset({"updated_at", "manual_override", "manual_search_flag", "updated_by", "source_search_flag"})
 MANUAL_IDS_SQL = "SELECT chunk_id FROM chunks WHERE manual_override"
+# Văn bản admin đã nạp lại qua trang quản trị: chunks.jsonl không còn là nguồn của nó
+CONSOLE_DOCS_SQL = "SELECT doc_id FROM documents WHERE managed_by = 'console'"
 # Giữ lại bản sửa tay sắp bị --force-override ghi đè, để còn tra lại được
 AUDIT_FORCE_SQL = """
 INSERT INTO admin_audit_logs (admin_username, action, target_type, target_id, before_json, after_json)
@@ -42,6 +44,21 @@ SELECT 'cli', 'chunk.force_override', 'chunk', chunk_id, to_jsonb(chunks) - 'emb
        '{"manual_override": false, "source": "chunks.jsonl"}'::jsonb
 FROM chunks WHERE manual_override AND chunk_id = ANY(%s)
 """
+# Bản sửa tay của văn bản do trang quản trị quản lý mà file không có: sắp bị --force-override xóa
+AUDIT_RECLAIM_SQL = """
+INSERT INTO admin_audit_logs (admin_username, action, target_type, target_id, before_json, after_json)
+SELECT 'cli', 'document.force_override', 'document', d.doc_id,
+       to_jsonb(d) || jsonb_build_object('deleted_chunks', COALESCE((
+           SELECT jsonb_agg(to_jsonb(c) - 'embedding') FROM chunks c
+           WHERE c.doc_id = d.doc_id AND NOT c.chunk_id = ANY(%s)), '[]'::jsonb)),
+       '{"managed_by": "file", "source": "chunks.jsonl"}'::jsonb
+FROM documents d WHERE d.doc_id = ANY(%s)
+"""
+RECLAIM_DOCUMENT_SQL = """
+UPDATE documents SET managed_by = 'file', source_file = NULL, so_hieu = %s, doc_title = %s, chu_de = %s, ap_dung = %s,
+       effective_date = %s, updated_at = now() WHERE doc_id = %s
+"""
+BUMP_INDEX_SQL = "UPDATE system_metadata SET value = value + 1, updated_at = now() WHERE key = 'bm25_index_version'"
 REQUIRED_KEYS = ("chunk_id", "doc_id", "citation", "text")  # ứng với các cột NOT NULL không có mặc định
 
 # Tạo dòng `documents` cho văn bản mới; dòng đã có (kể cả admin đã sửa) giữ nguyên.
@@ -171,10 +188,11 @@ def build_records(chunks: Sequence[dict], embedder: Embedder) -> list[tuple]:
 
 
 def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 16,
-           force_override: bool = False) -> int:
+           force_override: bool = False, commit: bool = True) -> int:
     """Nạp chunk theo lô rồi đồng bộ `documents`, tất cả trong một giao dịch; trả số dòng đã upsert.
 
     Chunk admin đã sửa tay được bỏ qua (không nhúng lại, không ghi đè), trừ khi `force_override`.
+    `commit=False` khi người gọi còn ghi thêm vào cùng giao dịch.
     """
     total = 0
     upsert = FORCE_INSERT_SQL if force_override else INSERT_SQL
@@ -191,8 +209,29 @@ def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 1
             total += len(rows)
         cur.execute(SYNC_DOCUMENTS_SQL)
         cur.execute(KEEP_INACTIVE_SQL)
-    conn.commit()
+    if commit:
+        conn.commit()
     return total
+
+
+def console_docs(conn) -> set[str]:
+    return {r[0] for r in conn.execute(CONSOLE_DOCS_SQL).fetchall()}
+
+
+def reclaim_documents(conn, chunks: Sequence[dict]) -> list[str]:
+    """--force-override: trả văn bản có trong file về lại cho chunks.jsonl quản lý. Chưa commit, người gọi commit cùng lượt nạp."""
+    first = {c["doc_id"]: c for c in reversed(chunks)}
+    docs = sorted(console_docs(conn) & first.keys())
+    if docs:
+        ids = [c["chunk_id"] for c in chunks]
+        conn.execute(AUDIT_RECLAIM_SQL, [ids, docs])
+        conn.execute("DELETE FROM chunks WHERE doc_id = ANY(%s) AND NOT chunk_id = ANY(%s)", [docs, ids])
+        conn.execute("UPDATE chunks SET source_search_flag = NULL WHERE doc_id = ANY(%s)", [docs])
+        for doc_id in docs:
+            c = first[doc_id]
+            conn.execute(RECLAIM_DOCUMENT_SQL, [*(c.get(k) or None for k in (
+                "so_hieu", "doc_title", "chu_de", "ap_dung", "effective_date")), doc_id])
+    return docs
 
 
 def main() -> None:
@@ -200,7 +239,8 @@ def main() -> None:
     ap.add_argument("--chunks", default="dataset_processed/chunks.jsonl")
     ap.add_argument("--apply-schema", action="store_true", help="Áp các migration còn thiếu trước khi nạp")
     ap.add_argument("--force-override", action="store_true",
-                    help="Ghi đè cả chunk admin đã sửa tay (bản cũ được lưu vào admin_audit_logs)")
+                    help="Ghi đè cả chunk admin đã sửa tay và văn bản nạp qua trang quản trị (bản cũ lưu vào "
+                         "admin_audit_logs)")
     args = ap.parse_args()
 
     import psycopg
@@ -225,15 +265,25 @@ def main() -> None:
     embedder = BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size)
     with psycopg.connect(s.dsn) as conn:
         register_vector(conn)
-        n = ingest(conn, chunks, embedder, s.embedding_batch_size, args.force_override)
+        if args.force_override:
+            skipped: set[str] = set()
+            reclaim_documents(conn, chunks)
+        else:
+            skipped = console_docs(conn)
+        wanted = [c for c in chunks if c["doc_id"] not in skipped]
+        n = ingest(conn, wanted, embedder, s.embedding_batch_size, args.force_override, commit=False)
+        conn.execute(BUMP_INDEX_SQL)
+        conn.commit()
         report = check_db(conn, {c["chunk_id"] for c in chunks})
     print(f"Đã nạp/cập nhật {n} chunk vào '{s.postgres_db}'.")
-    if kept := len(chunks) - n:
+    if in_file := sorted(skipped & {c["doc_id"] for c in chunks}):
+        print(f"Bỏ qua văn bản do trang quản trị quản lý (ghi đè bằng --force-override): {', '.join(in_file)}.")
+    if kept := len(wanted) - n:
         print(f"Giữ nguyên {kept} chunk admin đã sửa tay (ghi đè bằng --force-override).")
     print_report(report)
     if report.errors:
         sys.exit(1)
-    print("API đang chạy vẫn giữ chỉ mục BM25 cũ: bấm re-index ở trang quản trị hoặc khởi động lại API.")
+    print("API đang chạy tự dựng lại chỉ mục BM25 trong khoảng 30 giây.")
 
 
 if __name__ == "__main__":
