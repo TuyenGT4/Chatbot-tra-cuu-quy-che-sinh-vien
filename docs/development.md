@@ -44,6 +44,13 @@ PYTHONPATH=src uv run streamlit run ui/chat_app.py
 PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502
 ```
 
+**RAG Ops Console**, trang quản trị React ở `http://127.0.0.1:5174`. Dùng chung tài khoản với trang quản trị Streamlit. Vite chuyển tiếp `/api` và `/health` tới `ADMIN_API_TARGET`, mặc định là `http://127.0.0.1:8000`; muốn đổi thì sao chép `admin-frontend/.env.example` thành `admin-frontend/.env.local`:
+
+```bash
+npm --prefix admin-frontend install
+npm --prefix admin-frontend run dev
+```
+
 **Hỏi thử trên dòng lệnh**, không cần API đang chạy:
 
 ```bash

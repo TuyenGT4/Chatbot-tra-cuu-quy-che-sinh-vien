@@ -1,0 +1,11 @@
+.title { display: block; color: var(--ink-muted); }
+.off { color: var(--ink-muted); }
+.apply { display: block; max-width: 320px; font-size: 12px; color: var(--ink-muted); }
+.switch { position: relative; width: 34px; height: 20px; padding: 0; border: 1px solid #94a3b8; border-radius: 10px; background: #cbd5e1; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 120ms; }
+.switch[aria-checked='true'] { background: var(--navy); border-color: var(--navy); }
+.switch[aria-checked='true']::after { transform: translateX(14px); }
+.sync { font-size: 12px; color: var(--ink-muted); }
+.actions { display: flex; align-items: center; gap: 12px; }
+.highlight { background: var(--navy-soft); box-shadow: inset 3px 0 0 var(--navy); }
+.message { margin-bottom: 12px; }

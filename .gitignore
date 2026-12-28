@@ -26,6 +26,11 @@ frontend/node_modules/
 frontend/dist/
 frontend/.env.local
 
+# Frontend quản trị (RAG Ops Console)
+admin-frontend/node_modules/
+admin-frontend/dist/
+admin-frontend/.env.local
+
 # Claude Code: cấu hình cá nhân
 .claude/settings.local.json
 .coverage

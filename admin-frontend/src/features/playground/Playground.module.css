@@ -1,0 +1,20 @@
+.form { display: grid; gap: 12px; padding: 14px; margin-bottom: 14px; }
+.ask { display: flex; gap: 8px; }
+.ask input { flex: 1; height: 34px; }
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 22px; }
+.field { display: grid; gap: 4px; }
+.field > span { font-size: 12px; color: var(--ink-muted); }
+.row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.row input[type='range'] { width: 170px; accent-color: var(--navy); }
+.topk { width: 58px; }
+/* Chiếm hết phần còn lại của hàng; ô chọn chunk ẩn xuống hàng riêng */
+.docField { flex: 1 1 260px; min-width: 0; max-width: 680px; }
+.doc { width: 100%; }
+.check { flex-basis: 100%; display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
+.check input { accent-color: var(--navy); }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-bottom: 12px; padding: 10px 14px; }
+.verdict strong { padding: 2px 9px; border: 1px solid; border-radius: 4px; }
+.pass { background: var(--answered-bg); color: var(--answered-ink); border-color: var(--answered-line) !important; }
+.block { background: var(--refused-threshold-bg); color: var(--refused-threshold-ink); border-color: var(--refused-threshold-line) !important; }
+.results { display: grid; gap: 10px; }
+.stale { opacity: 0.6; }

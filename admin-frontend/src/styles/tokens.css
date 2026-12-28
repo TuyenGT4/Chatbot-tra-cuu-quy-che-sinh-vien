@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light;
+
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-subtle: #fcfbf9;
+  --ink: #14181f;
+  --ink-muted: #526071;
+  --border: #e5e7eb;
+  --navy: #0f294a;
+  --navy-soft: #eef3f8;
+
+  /* Trạng thái: nền, chữ, viền */
+  --answered-bg: #ecfdf5;
+  --answered-ink: #065f46;
+  --answered-line: #a7f3d0;
+  --refused-threshold-bg: #f1f5f9;
+  --refused-threshold-ink: #334155;
+  --refused-threshold-line: #cbd5e1;
+  --refused-llm-bg: #fffbeb;
+  --refused-llm-ink: #92400e;
+  --refused-llm-line: #fde68a;
+  --unverified-bg: #fff7ed;
+  --unverified-ink: #9a3412;
+  --unverified-line: #fdba74;
+  --error-bg: #fef2f2;
+  --error-ink: #991b1b;
+  --error-line: #fecaca;
+
+  /* Các chặng độ trễ: bốn màu đã kiểm độ tách biệt cho người mù màu, nền trắng */
+  --stage-rewrite: #b7791f;
+  --stage-retrieve: #2f6fb3;
+  --stage-ttft: #0f8a6b;
+  --stage-generate: #8a5aa8;
+  --stage-rest: #cbd5e1;
+  --below: #94a3b8;
+
+  --radius: 6px;
+  --sidebar: 220px;
+  --sans: 'Be Vietnam Pro', 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+}

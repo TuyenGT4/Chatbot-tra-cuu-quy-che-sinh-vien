@@ -1,0 +1,5 @@
+.page { display: grid; place-items: center; min-height: 100%; padding: 24px; }
+.form { display: grid; gap: 14px; width: 340px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--navy); border-radius: 8px; }
+.form label { display: grid; gap: 4px; font-weight: 500; }
+.form input { height: 34px; }
+.form button { min-height: 34px; }

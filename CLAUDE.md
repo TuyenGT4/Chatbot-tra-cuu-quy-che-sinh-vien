@@ -20,6 +20,8 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ6 XONG (nhánh `feat/gd6-eval`, chưa merge `main`/tag): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`); ĐÃ chạy đủ 50/50 bằng gemini-3.5-flash thuần → `docs/eval/eval_e2e_v2.md` (CHÍNH THỨC: trong phạm vi 38/40 trả lời, từ chối nhầm q002 và q010 ở Lớp 2; ngoài phạm vi 9/9 từ chối đúng; trích dẫn hợp lệ 60/60; bẫy 331 lọt 0/9; TTFT p50 1,79 s, p95 14,49 s do nghẽn API/mạng ở 5 câu). Đã có giới hạn 200 tin nhắn/phiên (API 409) và `README.md` (mục 3.3 số liệu đầy đủ); pytest 445/445 PASS.
 
+- RAG Ops Console Phase 1 code xong (2026-12-27, CHƯA commit): `admin-frontend/` (React + Vite, cổng 5174, thay dần `ui/admin_app.py`, bản Streamlit vẫn giữ) + `/api/admin/overview`, `/logs` (bộ lọc, `X-Total-Count`), `/logs/{id}`, `/playground/retrieve` (chỉ truy xuất, không gọi LLM). Migration `0005` đã áp lên DB thật; `chat_messages.retrieval_trace` chỉ có ở lượt hỏi sau khi API chạy code mới.
+
 Chưa làm (theo thứ tự): merge `feat/gd6-eval` vào `main` và gắn tag `v1.0-demo` (người dùng làm); (tùy chọn) xử lý q002/q010 bị Lớp 2 từ chối nhầm (cần đổi prompt, hiện KHÔNG sửa); chạy lại thử GĐ3 qua `/api/chat` khi hạn mức Gemini reset.
 
 Lệnh chính:
@@ -33,6 +35,7 @@ Lệnh chính:
 - `PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000` (API GĐ4: `/health`, `/api/sessions`, `/api/documents`, `POST /api/chat` SSE; khởi động ~30 s để nạp bge-m3)
 - `PYTHONPATH=src uv run streamlit run ui/chat_app.py` (giao diện chat GĐ5, cổng 8501; cần API đang chạy, `API_BASE_URL` mặc định http://127.0.0.1:8000)
 - `PYTHONPATH=src uv run python -m rag.create_admin --username admin` (tạo admin, hỏi mật khẩu; `--reset` đặt lại) rồi `PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502`
+- `npm --prefix admin-frontend run dev` (RAG Ops Console, cổng 5174; API không ở cổng 8000 thì đặt `ADMIN_API_TARGET` trong `admin-frontend/.env.local`); `npm --prefix admin-frontend test`, `npm --prefix admin-frontend run build`
 - `PYTHONPATH=src uv run python -m rag.cli ["câu hỏi"]` (hỏi đáp GĐ3; bỏ câu hỏi = tương tác; `--json`, `--no-stream`)
 - `PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids ...] [--merge] [--pause 25]` (chạy thử GĐ3 → docs/eval/gd3_trial_results.md; tốn 1 request Gemini/câu qua Lớp 1)
 
