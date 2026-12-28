@@ -26,6 +26,7 @@ PYTHONPATH=src uv run python -m rag.migrate up
 | `0003_chunks_documents_fk` | Bù `documents` còn thiếu, thêm khóa ngoại `chunks.doc_id`, kiểm tra lúc COMMIT |
 | `0004_filter_partial_indexes` | Partial index `doc_id`, `chu_de`, `ap_dung` với `tim_kiem_mac_dinh`; bỏ index boolean cũ |
 | `0005_admin_trace_and_analytics` | Cột `chat_messages.retrieval_trace` (Top-K và điểm từng chunk, NULL với lượt cũ); index theo thời gian cho tin nhắn của chatbot |
+| `0006_chunk_governance_and_audit` | Cột `chunks.manual_override`, `manual_search_flag`, `updated_by` cho chunk admin sửa tay; bảng `admin_audit_logs` chỉ cho thêm dòng (trigger chặn sửa, xóa) |
 
 ## 2. Nâng cấp DB đang có dữ liệu
 
@@ -41,6 +42,8 @@ PYTHONPATH=src uv run python -m rag.migrate up
 PYTHONPATH=src uv run python -m rag.db_check --chunks dataset_processed/chunks.jsonl
 ```
 
+**Migration `0006`:** áp xong phải khởi động lại API ngay bằng mã mới. Mã cũ không biết cột `manual_search_flag`, nên bật/tắt văn bản hoặc Reindex sẽ đè lên cờ tìm kiếm admin đã chọn. Ngược lại, mã mới cần `0006` mới chạy được trang quản trị và `rag.ingest`.
+
 Không cần nạp lại embedding. Nếu API đang giữ khóa bảng quá 10 giây, migration dừng và hoàn tác; dừng API rồi chạy lại.
 
 ## 3. Ingest
@@ -48,12 +51,17 @@ Không cần nạp lại embedding. Nếu API đang giữ khóa bảng quá 10 g
 `rag.ingest` kiểm tra khóa bắt buộc (`chunk_id`, `doc_id`, `citation`, `text`), trùng `chunk_id` và độ khớp `COLUMNS` với bảng **trước** khi nạp model. Sau đó upsert `chunks` và tạo dòng `documents` còn thiếu trong cùng một giao dịch, rồi chạy `db_check`.
 
 - Văn bản admin đã tắt vẫn bị ẩn sau khi nạp lại.
+- Chunk admin đã sửa tay (`manual_override = TRUE`) được bỏ qua: không nhúng lại, không ghi đè. Muốn lấy lại bản trong file thì thêm `--force-override`; bản sửa tay được lưu vào `admin_audit_logs` trước khi bị thay.
+- Cờ `tim_kiem_mac_dinh` = (`manual_search_flag` nếu đã sửa tay, không thì cờ trong `chunks.jsonl`) **và** văn bản đang bật. Vì vậy tắt rồi bật lại văn bản không làm mất lựa chọn của admin.
+- Sửa tay chỉ nằm trong DB, không ghi ngược vào `chunks.jsonl`. Dựng lại DB từ file thì mất, nên cần giữ bản sao lưu.
 - Chunk có trong DB nhưng không còn trong file chỉ bị cảnh báo, không tự xóa.
 - API đang chạy giữ chỉ mục BM25 cũ cho tới khi re-index ở trang quản trị hoặc khởi động lại.
 
 `rag.db_check` chỉ đọc, thoát mã 1 khi: còn migration chưa áp, `COLUMNS` lệch bảng, bảng trống, có embedding NULL, `doc_id` thiếu trong `documents`, chunk của văn bản đã tắt vẫn tìm được, hoặc (khi có `--chunks`) thiếu chunk so với file.
 
 ## 4. Sao lưu và khôi phục
+
+Nên sao lưu trước khi dọn phiên chat ở RAG Ops Console: phiên đã xóa không khôi phục được, kể cả nhật ký và số liệu Tổng quan của nó.
 
 `db_backup.sh` ghi `backups/<db>_<thời gian>.dump`. File chứa cả nội dung chat và băm mật khẩu admin nên nằm trong `.gitignore`, quyền 600.
 

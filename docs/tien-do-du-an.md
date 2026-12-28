@@ -1,6 +1,6 @@
 # Tiến độ dự án — Chatbot RAG tra cứu quy chế sinh viên EPU
 
-Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowledge của project không truy cập được từ máy dev nên được dựng lại ở đây — cần đối chiếu/đồng bộ với bản knowledge.)
+Cập nhật: 2026-12-28. (Bản trong repo; bản gốc trong thư mục knowledge của project không truy cập được từ máy dev nên được dựng lại ở đây — cần đối chiếu/đồng bộ với bản knowledge.)
 
 ## GĐ0 — Dataset
 - [x] OCR + làm sạch + chunk theo cấu trúc pháp lý → `dataset_processed/chunks.jsonl` **531 chunk** (trước đây 485), có trường `ap_dung`
@@ -57,9 +57,9 @@ Cập nhật: 2026-12-10. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] Giao diện chat bổ sung: `API_BASE_URL`, danh sách phiên gần đây (theo tab trình duyệt, vì API không liệt kê phiên của người khác), 4 câu gợi ý mẫu, hiện `ap_dung` trong nguồn.
 - [x] Quản trị: `api/auth.py` (đăng nhập argon2 → JWT HS256 có exp/iss/aud, giới hạn 5 lần/phút), `api/admin.py` (`/api/admin/documents`, `PATCH /documents/{doc_id}`, `/reindex`, `/logs`), `ui/admin_app.py`, CLI `python -m rag.create_admin` (không hardcode mật khẩu). Cờ `tim_kiem_mac_dinh` = cờ gốc trong chunks.jsonl VÀ văn bản đang bật, nên bật lại không làm lộ chunk vốn bị loại. Re-index không tính lại embedding. Đã thử trên DB thật: tắt 1 văn bản BM25 336→307, bật lại 336. Test: `tests/test_admin.py` (33), `tests/test_admin_ui.py` (12).
 
-## GĐ6 — Đánh giá + đóng gói ✅ (2026-12-15; chưa merge `main`/tag)
+## GĐ6 — Đánh giá + đóng gói ✅ (2026-12-15; đã merge `main`, tag `v1.0-demo`)
 - [x] Chạy eval toàn trình trên golden set v2 đủ 50/50, báo cáo `docs/eval/eval_e2e_v2.md`, đóng gói `README.md`
-- [ ] Merge `feat/gd6-eval` vào `main`, tag `v1.0-demo` (người dùng làm)
+- [x] Merge `feat/gd6-eval` vào `main`, tag `v1.0-demo` (2026-12-15)
 
 ## Review GĐ5 (trước khi merge)
 Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh = FALSE` trong DB, vì BM25 trong RAM có thể còn cũ sau khi admin tắt văn bản hoặc khi dựng lại lỗi; (2) chỉ mục BM25 rỗng hợp lệ (tắt hết văn bản không còn lỗi `ValueError`); (3) bật/tắt văn bản chỉ truy vấn `existing_chunk_ids` một lần và hoàn lại `is_active` nếu đồng bộ lỗi; (4) trang admin dùng nút thay `st.toggle` (tránh gọi lại PATCH ở mỗi rerun sau lỗi); (5) CLI báo gọn khi tạo trùng tài khoản. Giới hạn đã biết: khóa `ADMIN_LOCK` và bộ đếm rate limit chỉ trong một tiến trình (cần Redis/khóa DB nếu chạy nhiều worker, để GĐ6).
@@ -81,4 +81,44 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
 - Đã chạy đủ 50/50 (`eval/results_e2e_v2.jsonl`, `docs/eval/eval_e2e_v2.md`) bằng `gemini-3.5-flash` thuần, ngưỡng Lớp 1 = 0,50. Không tính q040 (known_gap): trong phạm vi 38/40 trả lời (q002, q010 bị Lớp 2 từ chối nhầm, 0 câu bị Lớp 1), ngoài phạm vi 9/9 từ chối đúng (Lớp 1: 2, Lớp 2: 7), trích dẫn hợp lệ 60/60, trúng chunk kỳ vọng 38/38 câu (khớp đúng chuỗi 37/38, lệch ở q013), bẫy QĐ 331 lọt 0/9. Độ trễ: truy xuất p50 0,38 s; TTFT p50 1,79 s / p95 14,49 s; tổng p50 3,81 s / p95 15,56 s.
 - Kiểm tra chi tiết (chỉ đọc kết quả, không gọi lại LLM): q039 cờ số `1.2` là báo thừa (nguồn viết liền `1.2,1.5`, bộ tách số coi là một số; câu trả lời đúng nguồn nhưng thiếu mục 5.4.2 vì chunk `pl-phuluc1-p7`, `pl-phuluc2-p10` không vào top-5); q010 chunk `71…#vb-cIIm1` không vào top-5 và LLM vẫn từ chối dù chunk thay thế `1314…#vb-d34-p1` ở hạng 1; q013 là câu lệch chuỗi trích dẫn (LLM trích "Khoản 3, 1, 4, 7, 2" thay vì nhãn "Khoản 1-3", "Khoản 4-7"); q040 trả đúng "HK2 2025-2026" nhờ `ap_dung`.
 - Đuôi p95 độ trễ: 5 câu TTFT 11-20 s (q048; q036, q041, q042, q044) trong khi truy xuất vẫn 0,3-0,4 s, nên nghẽn ở phía gọi API/mạng.
-- Còn mở: q002, q010 từ chối nhầm (cần đổi prompt hoặc cải thiện truy xuất, chưa làm theo yêu cầu không sửa prompt).
+- Rà lại 2026-12-18 (`docs/eval/audit_special_cases_v2.md`): q002 là từ chối **đúng** (kho chỉ có câu dẫn chiếu, thiếu văn bản nguồn); chỉ q010 là từ chối nhầm, chưa xử lý (cần cải thiện truy xuất hoặc đổi prompt). Số chính thức 38/40 giữ nguyên.
+
+## Sau GĐ6 — Hoàn thiện và RAG Ops Console Phase 1, Phase 2 ✅ (2026-12-28)
+- [x] **Đóng gói (2026-12-17 → 12-18):** dọn artifact sinh tự động khỏi Git, test tự dựng `chunks.jsonl` khi thiếu, Ruff, Docker nhiều giai đoạn, GitHub Actions CI
+- [x] **Thực nghiệm và rà soát (commit 2026-12-22):**
+  - Cắt chunk (`docs/eval/exp_chunking.md`): giữ cấu hình hiện tại (C2), không lọt điều khoản 331 cũ (0/9, so với 6/9 khi cắt theo cửa sổ token)
+  - Ca đặc biệt (`docs/eval/audit_special_cases_v2.md`) và chấm tay Faithfulness đủ 38/38 câu (`docs/eval/faithfulness_review_v2.md`): 34 đúng hoàn toàn, 3 thiếu ý, 1 sai lệch nhẹ
+  - Đa lượt qua API (`docs/eval/eval_multiturn_api.md`): có công cụ và kết quả **sơ bộ 3/10 lượt**, phần còn lại chờ hạn mức Gemini
+- [x] **React Chat Widget (2026-12-22):** `frontend/`, nhúng bằng `embed.js`, là giao diện chính cho sinh viên
+- [x] **Gia cố PostgreSQL (2026-12-25):** migration có phiên bản `db/migrations/` (`0001`–`0004`; `0005` thêm cùng Console), ràng buộc toàn vẹn, sao lưu và khôi phục (`docs/db_operations.md`)
+- [x] **Tài liệu (2026-12-26):** gom báo cáo vào `docs/eval/`, viết lại `README.md`, tách `docs/development.md`
+- [x] **RAG Ops Console Phase 1 (2026-12-28):** `admin-frontend/` (tổng quan KPI, nhật ký và trace, kho văn bản kèm đồng bộ BM25, playground chỉ truy xuất), API ops `/api/admin/*`, cột `chat_messages.retrieval_trace` (migration `0005`), job CI riêng. Đã merge `main` và push `origin/main`; chưa kiểm kết quả CI của lần push này
+- [x] **RAG Ops Console Phase 2 (2026-12-28):** quản trị chunk, kiểm toán và Data Flywheel; console có đủ 6 màn hình
+  - **Chunk Inspector:** duyệt và lọc 531 chunk; sửa nội dung, bảng Markdown và metadata, có xem trước và Diff; phải xác nhận đã đối chiếu bản gốc mới lưu được nội dung. Sửa nội dung chỉ nhúng lại đúng chunk đó bằng bge-m3 (có hạn chờ, quá hạn trả 504 và giữ dữ liệu cũ) rồi đồng bộ BM25
+  - **Chống ghi đè:** `rag.ingest` bỏ qua chunk có `manual_override`; lựa chọn tìm kiếm của admin nằm ở `manual_search_flag` nên không mất khi bật, tắt văn bản hay Reindex. API chặn bật tìm kiếm cho `mau_bieu` và chunk `bi_sua_doi`
+  - **Nhật ký & Trace:** xuất mẫu câu hỏi theo schema golden set, `verified = false`, để người dùng duyệt rồi tự thêm vào bộ v3 sau này (chưa có bộ v3)
+  - **Vận hành & Kiểm toán:** Audit Log chỉ cho thêm dòng (trigger chặn sửa, xóa), ghi cùng giao dịch với thay đổi; dọn phiên chat cũ bằng tay, bắt buộc chạy thử trước; xem 5 báo cáo Eval
+  - Migration `0006_chunk_governance_and_audit.sql` đã áp lên DB thật sau khi sao lưu; 531 chunk và vector giữ nguyên
+  - Kiểm thử trên Chrome thật với database tạm: các luồng trên đạt; phát hiện và sửa lỗi bảng Markdown rộng bẻ đôi số
+
+### Số liệu hiện tại (chạy lại trên máy phát triển 2026-12-28)
+
+| Hạng mục | Kết quả |
+|---|---|
+| Backend, test không cần DB | 613 passed |
+| Backend, test cần DB | 66 passed (`ci.yml` khóa đúng con số này) |
+| RAG Ops Console (`admin-frontend/`) | 70 passed |
+| Chat widget (`frontend/`) | 12 passed |
+| Văn bản | 13, trong đó 12 bật mặc định (trừ QĐ 1030) |
+| Chunk | 531, trong đó 336 tìm được mặc định |
+
+## Còn mở / Lộ trình tiếp theo
+
+**Kỹ thuật**
+- [ ] **Phase 3:** nạp văn bản có kiểm soát (Dry-run/Diff + Background Job); Prompt Ops; RBAC; Production hardening
+- [ ] Chạy nốt 7/10 lượt đánh giá đa lượt; xử lý q010
+
+**Đồ án**
+- [ ] Hoàn thiện báo cáo
+- [ ] Slide
+- [ ] Kịch bản demo bảo vệ

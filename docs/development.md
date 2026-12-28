@@ -51,6 +51,15 @@ npm --prefix admin-frontend install
 npm --prefix admin-frontend run dev
 ```
 
+Kiểm thử và build console:
+
+```bash
+npm --prefix admin-frontend test
+npm --prefix admin-frontend run build
+```
+
+Hai biến tùy chọn của API cho console: `REEMBED_TIMEOUT_S` (mặc định 30) là hạn chờ khi tính lại vector một chunk, `EVAL_REPORTS_DIR` (mặc định `docs/eval`) là thư mục báo cáo. `chunk_id` có ký tự `#`, nên khi gọi `/api/admin/chunks/<chunk_id>` phải mã hóa thành `%23`.
+
 **Hỏi thử trên dòng lệnh**, không cần API đang chạy:
 
 ```bash
@@ -155,12 +164,13 @@ Khi số văn bản tăng nhiều, nên chuyển dữ liệu sang object storage
 
 | Job | Nội dung |
 |---|---|
-| `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác 28 hoặc có test bị bỏ qua |
+| `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác con số khóa trong `ci.yml` (hiện là 66) hoặc có test bị bỏ qua |
+| `admin-frontend` | `npm ci`, test và build RAG Ops Console |
 | `docker-build` | Build image để chắc chắn `Dockerfile` còn dùng được, không push |
 
 **Vector giả trong CI.** Để không phải tải bge-m3 và tính embedding trên CPU ở mỗi lần chạy, `scripts/ci_seed_db.py` nạp 531 chunk bằng vector sinh từ hash của nội dung. CI vì vậy kiểm tra schema, truy vấn pgvector, bộ lọc hiệu lực, BM25 và API, nhưng không kiểm tra chất lượng ngữ nghĩa. Không chạy script này trên DB thật, vì nó ghi đè vector.
 
-Thêm hoặc bớt test có marker `db` thì phải sửa con số 28 trong `ci.yml`.
+Thêm hoặc bớt test có marker `db` thì phải sửa con số 66 trong `ci.yml`.
 
 ## 6. Kịch bản demo
 

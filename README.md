@@ -29,6 +29,7 @@ Quy chế đào tạo, học vụ, rèn luyện, học bổng và học phí c�
 - **Từ chối hai lớp.** Câu hỏi có điểm liên quan thấp bị chặn trước khi gọi LLM. Nếu qua được mà ngữ cảnh vẫn không đủ, LLM phải trả câu từ chối chuẩn.
 - **Tìm kiếm hybrid.** Kết hợp vector bge-m3 với BM25 tách từ tiếng Việt, gộp bằng Reciprocal Rank Fusion (RRF).
 - **Theo dõi hiệu lực văn bản.** Điều khoản đã bị sửa đổi không được đưa vào tìm kiếm mặc định. Quản trị viên bật, tắt từng văn bản mà không phải tính lại embedding.
+- **Sửa dữ liệu có kiểm soát.** Quản trị viên sửa từng chunk (ví dụ bảng OCR lỗi) sau khi xem Diff và xác nhận đã đối chiếu bản gốc. Bản sửa không bị ghi đè khi nạp lại dữ liệu, và mọi thay đổi được ghi vào nhật ký kiểm toán.
 - **Hỏi nối tiếp.** Từ lượt thứ hai, câu hỏi được viết lại thành câu độc lập trước khi tìm kiếm.
 - **Nhúng vào website bằng một thẻ `<script>`.** Câu trả lời hiện dần theo luồng (SSE).
 
@@ -45,7 +46,7 @@ Quy chế đào tạo, học vụ, rèn luyện, học bổng và học phí c�
 | Thời gian tới chữ đầu tiên, p50 / p95 | 1,79 s / 14,49 s |
 | Tổng thời gian trả lời, p50 / p95 | 3,81 s / 15,56 s |
 
-Hai câu còn lại bị LLM từ chối nhầm. Một câu nữa (`q040`) có đáp án nằm ngoài phạm vi tìm kiếm mặc định nên được báo cáo riêng. p95 cao do 5 câu chờ API LLM lâu, trong khi truy xuất của các câu đó vẫn chỉ mất 0,3–0,4 s.
+Hai câu còn lại bị LLM từ chối: `q010` là từ chối nhầm, còn `q002` là từ chối đúng vì kho chỉ có câu dẫn chiếu sang một quy định chưa có trong dữ liệu ([phân tích](docs/eval/audit_special_cases_v2.md)). Một câu nữa (`q040`) có đáp án nằm ngoài phạm vi tìm kiếm mặc định nên được báo cáo riêng. p95 cao do 5 câu chờ API LLM lâu, trong khi truy xuất của các câu đó vẫn chỉ mất 0,3–0,4 s.
 
 **So sánh cách truy xuất** trên 40 câu trong phạm vi:
 
@@ -62,7 +63,7 @@ Báo cáo đầy đủ: [toàn trình](docs/eval/eval_e2e_v2.md) · [truy xuất
 ```mermaid
 flowchart TB
     SV([Sinh viên]) --> W["Chat widget<br/>React"]
-    AD([Quản trị viên]) --> A["Trang quản trị<br/>Streamlit"]
+    AD([Quản trị viên]) --> A["RAG Ops Console<br/>React"]
     W -- "POST /api/chat (SSE)" --> Q
     A -- "JWT" --> M["API quản trị"]
 
@@ -86,14 +87,33 @@ flowchart TB
 |---|---|
 | API | FastAPI, SSE, giới hạn tần suất theo IP (slowapi) |
 | Truy xuất | `BAAI/bge-m3` (1024 chiều), BM25, underthesea, RRF |
-| Dữ liệu | PostgreSQL 17 + pgvector, migration SQL có phiên bản |
+| Dữ liệu | PostgreSQL 17 + pgvector, migration SQL có phiên bản (`0001`–`0006`) |
 | LLM | `gemini-3.5-flash`, tự chuyển sang `gemini-3.6-flash` hoặc endpoint chuẩn OpenAI khi lỗi 429, 5xx hay quá thời gian |
-| Giao diện | React + Vite (sinh viên), Streamlit (quản trị và chat dự phòng) |
+| Giao diện | React + Vite (sinh viên và quản trị), Streamlit (dự phòng) |
 | Chất lượng mã | pytest, Vitest, Ruff, GitHub Actions |
+
+### Giao diện
+
+| Thư mục | Vai trò | Chức năng |
+|---|---|---|
+| `frontend/` | **Giao diện chính cho sinh viên** | Chat widget React, nhúng vào website bằng `embed.js` |
+| `admin-frontend/` | **Giao diện quản trị chính** | RAG Ops Console (React) gồm 6 màn hình, xem bên dưới |
+| `ui/` | Dự phòng, tương thích ngược | Streamlit: chat dự phòng (`chat_app.py`) và trang quản trị cũ (`admin_app.py`) |
+
+**Các màn hình của RAG Ops Console:**
+
+| Màn hình | Chức năng |
+|---|---|
+| Tổng quan | KPI, tỷ lệ từ chối, độ trễ, phân bố điểm liên quan |
+| Nhật ký & Trace | Chi tiết từng lượt hỏi; xuất mẫu câu hỏi để bổ sung bộ đánh giá |
+| Kho văn bản | Bật, tắt văn bản, đồng bộ lại BM25 |
+| Chunk Inspector | Duyệt 531 chunk; sửa nội dung, bảng Markdown và metadata, có xem trước và Diff; tính lại embedding cho riêng chunk vừa sửa. Mẫu biểu và điều khoản đã bị sửa đổi không bật tìm kiếm được |
+| Retrieval Playground | Thử truy xuất, không gọi LLM |
+| Vận hành & Kiểm toán | Nhật ký kiểm toán chỉ cho thêm dòng; dọn phiên chat cũ, phải chạy thử trước; xem báo cáo đánh giá |
 
 ### Dữ liệu
 
-Kho gồm **13 văn bản** của EPU, được OCR, làm sạch rồi cắt thành **531 chunk** theo cấu trúc Chương → Điều → Khoản → Điểm. Tìm kiếm mặc định dùng **336 chunk**, bỏ qua mẫu biểu, văn bản không dành cho sinh viên và điều khoản đã bị sửa đổi.
+Kho gồm **13 văn bản** của EPU, được OCR, làm sạch rồi cắt thành **531 chunk** theo cấu trúc Chương → Điều → Khoản → Điểm. Tìm kiếm mặc định dùng **336 chunk** của **12 văn bản**, bỏ qua mẫu biểu, phần mở đầu và điều khoản thi hành của quyết định, điều khoản đã bị sửa đổi và QĐ 1030 (thi đua, khen thưởng cho viên chức, người lao động).
 
 Danh sách văn bản, các trường metadata và quy tắc cắt chunk nằm ở [dataset_processed/README.md](dataset_processed/README.md). Quy tắc chống bịa dữ liệu nằm ở [RULES.md](RULES.md).
 
@@ -140,11 +160,20 @@ bash scripts/start_all.sh
 | Địa chỉ | Nội dung |
 |---|---|
 | http://localhost:5173/demo.html | Trang demo có chat widget |
-| http://localhost:8502 | Trang quản trị |
+| http://localhost:8502 | Trang quản trị cũ (Streamlit) |
 | http://localhost:8501 | Giao diện chat dự phòng |
 | http://127.0.0.1:8000/docs | Tài liệu API (Swagger UI) |
 
 Log nằm trong `logs/`. Dừng hệ thống bằng `bash scripts/stop_all.sh`; PostgreSQL vẫn chạy và dữ liệu được giữ nguyên.
+
+**RAG Ops Console** chưa nằm trong `start_all.sh`. Khi API đã chạy, mở thêm một terminal:
+
+```bash
+npm --prefix admin-frontend install
+npm --prefix admin-frontend run dev
+```
+
+Mở http://127.0.0.1:5174 và đăng nhập bằng tài khoản tạo ở bước 2. Vite chuyển tiếp `/api` và `/health` tới `ADMIN_API_TARGET`, mặc định là `http://127.0.0.1:8000`. Nếu API chạy ở cổng khác, sao chép `admin-frontend/.env.example` thành `admin-frontend/.env.local` rồi sửa biến này.
 
 Muốn chạy từng dịch vụ hoặc đóng gói API bằng Docker Compose, xem [hướng dẫn phát triển](docs/development.md).
 
@@ -169,7 +198,17 @@ Widget chạy trong iframe nên không ảnh hưởng CSS của trang. Địa ch
 | `GET` | `/api/admin/documents` | Danh sách văn bản cho quản trị |
 | `PATCH` | `/api/admin/documents/{doc_id}` | Bật hoặc tắt một văn bản |
 | `POST` | `/api/admin/reindex` | Dựng lại chỉ mục, không tính lại embedding |
-| `GET` | `/api/admin/logs` | Nhật ký hỏi đáp |
+| `GET` | `/api/admin/overview` | Số liệu tổng quan cho trang quản trị |
+| `GET` | `/api/admin/logs` | Nhật ký hỏi đáp, có bộ lọc |
+| `GET` | `/api/admin/logs/{message_id}` | Chi tiết và trace truy xuất của một lượt hỏi |
+| `POST` | `/api/admin/playground/retrieve` | Thử truy xuất, không gọi LLM |
+| `GET` | `/api/admin/chunks` | Danh sách chunk, có bộ lọc |
+| `GET`, `PATCH` | `/api/admin/chunks/{chunk_id}` | Xem hoặc sửa một chunk (`#` trong mã phải viết là `%23`) |
+| `GET` | `/api/admin/audit-logs` | Nhật ký kiểm toán |
+| `POST` | `/api/admin/flywheel/export-golden` | Xuất mẫu câu hỏi từ một lượt hỏi thật |
+| `GET` | `/api/admin/sessions/stats` | Thống kê phiên chat |
+| `POST` | `/api/admin/sessions/cleanup` | Dọn phiên cũ, hỗ trợ `dry_run` |
+| `GET` | `/api/admin/eval-reports` | Nội dung các báo cáo đánh giá |
 
 ```bash
 curl -N http://127.0.0.1:8000/api/chat \
@@ -188,7 +227,8 @@ Các sự kiện trả về theo thứ tự `meta` → `delta` (nhiều lần) �
 │   ├── api/             FastAPI: chat, phiên, quản trị
 │   └── ui/              Lõi dùng chung của giao diện Streamlit
 ├── frontend/            Chat widget React, giao diện chính cho sinh viên
-├── ui/                  Streamlit: trang quản trị, chat dự phòng
+├── admin-frontend/      RAG Ops Console React, giao diện quản trị chính
+├── ui/                  Streamlit: chat dự phòng, trang quản trị cũ
 ├── prompts/             Prompt hệ thống và prompt viết lại câu hỏi
 ├── db/migrations/       Schema PostgreSQL, SQL đánh số
 ├── dataset_processed/   Văn bản OCR, văn bản sạch, bảng chép tay, metadata
@@ -204,18 +244,26 @@ Các sự kiện trả về theo thứ tự `meta` → `delta` (nhiều lần) �
 uv run ruff check .
 uv run pytest -q
 npm --prefix frontend test
+npm --prefix admin-frontend test
 ```
 
-Test cần PostgreSQL tự bỏ qua khi không kết nối được. CI chạy Ruff, toàn bộ pytest trên PostgreSQL thật và build Docker image. CI dùng vector giả nên không đo chất lượng tìm kiếm; phần đó được đo riêng bằng công cụ trong `eval/`.
+Test cần PostgreSQL tự bỏ qua khi không kết nối được. CI gồm ba job:
+
+- **Backend:** Ruff và toàn bộ pytest trên PostgreSQL thật. Job lỗi nếu số test DB khác 66 hoặc có test bị bỏ qua.
+- **`admin-frontend`:** chạy test và build trên Node 24.
+- **Docker:** build image.
+
+Test của `frontend/` hiện chỉ chạy ở máy phát triển. CI dùng vector giả nên không đo chất lượng tìm kiếm; phần đó được đo riêng bằng công cụ trong `eval/`.
 
 ## Giới hạn đã biết
 
 - **Quy mô đánh giá.** Số liệu toàn trình là một lần chạy trên 50 câu, chưa lặp lại để đo độ dao động. Đánh giá hội thoại nhiều lượt mới chạy [3/10 lượt](docs/eval/eval_multiturn_api.md).
 - **Phụ thuộc LLM bên ngoài.** Độ trễ và khả năng trả lời phụ thuộc API; gói Gemini miễn phí lúc đo giới hạn 20 request/ngày/model.
-- **Từ chối nhầm.** Một số câu bị từ chối dù đã tìm đúng đoạn quy chế, ví dụ `q002` trong báo cáo toàn trình.
-- **Bảng OCR nhiễu.** Một số bảng chưa được chép tay. Câu trả lời dùng các bảng này kèm lời nhắc đối chiếu PDF gốc.
+- **Từ chối nhầm.** `q010` bị từ chối vì đoạn quy chế chính không vào top 5, còn LLM quá thận trọng với đoạn liên quan đã tìm được.
+- **Thiếu văn bản nguồn.** Kho chưa có quy định riêng về đánh giá kết quả học phần, nên chatbot từ chối câu hỏi về thủ tục phúc khảo (`q002`).
+- **Bảng OCR nhiễu.** Một số bảng chưa được chép tay hay sửa lại trong console. Câu trả lời dùng các bảng này kèm lời nhắc đối chiếu PDF gốc.
 - **Một tiến trình.** Chỉ mục BM25, bộ đếm tần suất và khóa quản trị nằm trong RAM nên API chỉ nên chạy một worker.
-- **Chưa sẵn sàng cho tải lớn.** Bước nhúng câu hỏi chạy trên CPU, chưa có timeout, chưa giới hạn số chat đồng thời và chưa tự dọn phiên cũ. Nếu đặt sau reverse proxy, cần chạy `uvicorn --proxy-headers` để giới hạn tần suất đúng theo IP.
+- **Chưa sẵn sàng cho tải lớn.** Bước nhúng câu hỏi chạy trên CPU, chưa có timeout, chưa giới hạn số chat đồng thời; phiên cũ phải dọn bằng tay trong console. Nếu đặt sau reverse proxy, cần chạy `uvicorn --proxy-headers` để giới hạn tần suất đúng theo IP.
 
 ## Tài liệu
 

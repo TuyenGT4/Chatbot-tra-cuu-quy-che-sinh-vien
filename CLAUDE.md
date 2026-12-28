@@ -1,6 +1,6 @@
 @RULES.md
 
-## Trạng thái dự án (cập nhật 2026-12-11)
+## Trạng thái dự án (cập nhật 2026-12-28)
 Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viên EPU bằng tiếng Việt, backend FastAPI.
 
 Đã xong:
@@ -18,11 +18,18 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ5 phần 1 xong (nhánh `feat/ui-gd5`): giao diện chat `ui/chat_app.py` + `src/rag/ui/`; GĐ5 phần 2 xong: auth JWT + `/api/admin/*` + `ui/admin_app.py` + CLI `rag.create_admin`; pytest 412/412 PASS (441/441 sau công cụ GĐ6). Admin chưa có tài khoản nào trong DB: tạo bằng `rag.create_admin`.
 
-- GĐ6 XONG (nhánh `feat/gd6-eval`, chưa merge `main`/tag): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`); ĐÃ chạy đủ 50/50 bằng gemini-3.5-flash thuần → `docs/eval/eval_e2e_v2.md` (CHÍNH THỨC: trong phạm vi 38/40 trả lời, từ chối nhầm q002 và q010 ở Lớp 2; ngoài phạm vi 9/9 từ chối đúng; trích dẫn hợp lệ 60/60; bẫy 331 lọt 0/9; TTFT p50 1,79 s, p95 14,49 s do nghẽn API/mạng ở 5 câu). Đã có giới hạn 200 tin nhắn/phiên (API 409) và `README.md` (mục 3.3 số liệu đầy đủ); pytest 445/445 PASS.
+- GĐ6 XONG (đã merge `main`, tag `v1.0-demo`, 2026-12-15): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`); ĐÃ chạy đủ 50/50 bằng gemini-3.5-flash thuần → `docs/eval/eval_e2e_v2.md` (CHÍNH THỨC: trong phạm vi 38/40 trả lời; Lớp 2 từ chối q002 (đúng, thiếu văn bản nguồn) và q010 (nhầm), xem `docs/eval/audit_special_cases_v2.md`; ngoài phạm vi 9/9 từ chối đúng; trích dẫn hợp lệ 60/60; bẫy 331 lọt 0/9; TTFT p50 1,79 s, p95 14,49 s do nghẽn API/mạng ở 5 câu). Đã có giới hạn 200 tin nhắn/phiên (API 409) và `README.md` (mục 3.3 số liệu đầy đủ); pytest 445/445 PASS.
 
-- RAG Ops Console Phase 1 code xong (2026-12-27, CHƯA commit): `admin-frontend/` (React + Vite, cổng 5174, thay dần `ui/admin_app.py`, bản Streamlit vẫn giữ) + `/api/admin/overview`, `/logs` (bộ lọc, `X-Total-Count`), `/logs/{id}`, `/playground/retrieve` (chỉ truy xuất, không gọi LLM). Migration `0005` đã áp lên DB thật; `chat_messages.retrieval_trace` chỉ có ở lượt hỏi sau khi API chạy code mới.
+- RAG Ops Console Phase 1 xong (2026-12-28, đã merge `main` và push `origin/main`): `admin-frontend/` (React + Vite, cổng 5174, thay dần `ui/admin_app.py`, bản Streamlit vẫn giữ) + `/api/admin/overview`, `/logs` (bộ lọc, `X-Total-Count`), `/logs/{id}`, `/playground/retrieve` (chỉ truy xuất, không gọi LLM). Migration `0005` đã áp lên DB thật; `chat_messages.retrieval_trace` chỉ có ở lượt hỏi sau khi API chạy code mới.
 
-Chưa làm (theo thứ tự): merge `feat/gd6-eval` vào `main` và gắn tag `v1.0-demo` (người dùng làm); (tùy chọn) xử lý q002/q010 bị Lớp 2 từ chối nhầm (cần đổi prompt, hiện KHÔNG sửa); chạy lại thử GĐ3 qua `/api/chat` khi hạn mức Gemini reset.
+- RAG Ops Console Phase 2 xong (2026-12-28), console đủ 6 màn hình: Tổng quan, Nhật ký & Trace (xuất mẫu golden set cho bộ v3 sau này), Kho văn bản, Chunk Inspector, Retrieval Playground, Vận hành & Kiểm toán. Migration `0006_chunk_governance_and_audit.sql` đã áp lên DB thật. Mã mới trong `src/rag/api/`: `admin_chunks.py` + `chunk_service.py` + `reembed.py` + `repository_chunks.py` (sửa chunk), `admin_governance.py` + `repository_governance.py` (audit, dọn phiên), `audit.py`, `golden_export.py`, `eval_reports.py`. Ràng buộc khi sửa mã:
+  - Mọi thao tác ghi qua API quản trị phải ghi `admin_audit_logs` trong cùng giao dịch (`audit.write_transaction`); bảng này chỉ cho thêm dòng.
+  - `rag.ingest` bỏ qua chunk có `manual_override` (trừ khi thêm `--force-override`); lựa chọn tìm kiếm của admin nằm ở `manual_search_flag`, không suy ra từ `tim_kiem_mac_dinh` hiện tại vì cờ đó là FALSE khi văn bản đang tắt.
+  - Nhúng lại chunk chạy ngoài `ADMIN_LOCK` và ngoài giao dịch DB. Không cho bật tìm kiếm với `mau_bieu` và `bi_sua_doi` (RULES.md §2).
+
+Số test hiện tại xem bảng "Số liệu hiện tại" trong `docs/tien-do-du-an.md`; các con số pytest ở trên là mốc lịch sử.
+
+Chưa làm: Phase 3 và việc còn mở, xem mục "Còn mở / Lộ trình tiếp theo" trong `docs/tien-do-du-an.md`. q010 bị Lớp 2 từ chối nhầm: hiện KHÔNG sửa prompt.
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)
@@ -39,4 +46,26 @@ Lệnh chính:
 - `PYTHONPATH=src uv run python -m rag.cli ["câu hỏi"]` (hỏi đáp GĐ3; bỏ câu hỏi = tương tác; `--json`, `--no-stream`)
 - `PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids ...] [--merge] [--pause 25]` (chạy thử GĐ3 → docs/eval/gd3_trial_results.md; tốn 1 request Gemini/câu qua Lớp 1)
 
-Cập nhật mục này sau mỗi mốc hoàn thành.
+Cập nhật mục này theo quy ước bên dưới.
+
+## Quy ước cập nhật tài liệu (Single Source of Truth)
+Áp dụng từ Phase 2. Mỗi thông tin chỉ có một file gốc; file khác dẫn link tới đó, không chép lại số liệu.
+
+| File | Vai trò | Khi nào cập nhật |
+|---|---|---|
+| `README.md` | Mặt tiền repo | Xong mốc tính năng lớn, đổi lệnh chạy chính, đổi kiến trúc hoặc CI |
+| `CLAUDE.md` | Ngữ cảnh kỹ thuật cho dev/agent | Thêm module hoặc thư mục lớn, đổi quy ước test/lint |
+| `RULES.md` | Quy tắc bắt buộc về dữ liệu, trích dẫn, chống bịa | Chỉ khi người dùng đổi quy tắc |
+| `docs/tien-do-du-an.md` | Mốc hoàn thành, tổng số test, lộ trình | Chỉ khi chốt xong cả một Phase lớn |
+| `docs/development.md` | Chạy dev local: cổng, proxy, biến môi trường, lệnh test, chi tiết CI | Đổi bất kỳ mục nào trong số đó |
+| `docs/db_operations.md` | Migration, bảng/index, sao lưu và khôi phục | **Bắt buộc** khi thêm `db/migrations/000x_*.sql`, đổi bảng/index hoặc quy trình backup/restore |
+| `docs/README.md` | Mục lục của `docs/` | Thêm, xóa, đổi tên hoặc đổi vai trò một file trong `docs/` |
+| `docs/eval/*.md` | Số đo, phân tích và phiếu chấm chính thức | Chạy lại đánh giá bằng công cụ trong `eval/` hoặc chấm lại; không sửa tay số do công cụ sinh |
+| `dataset_processed/README.md` | Danh sách văn bản, metadata, quy tắc cắt chunk | Đổi văn bản, trường metadata hoặc cách cắt chunk |
+| `docs/PROJECT_CONTEXT.md` | Ảnh chụp bối cảnh để gửi ra ngoài, không đưa vào Git | Chỉ khi người dùng yêu cầu; không dùng làm nguồn số liệu |
+
+Tra cứu nhanh:
+- Thêm migration → `docs/db_operations.md`. Đổi cổng, proxy, env, lệnh test hoặc số test DB khóa trong CI → `docs/development.md`.
+- Sửa lỗi hoặc thêm tính năng nhỏ giữa Phase → không sửa `README.md` và `docs/tien-do-du-an.md`; lịch sử chi tiết đã có trong `git log`.
+- Chốt xong một Phase → cập nhật `docs/tien-do-du-an.md` trước (chạy lại test để lấy số), rồi `README.md` và `CLAUDE.md` nếu có thay đổi thuộc vai trò của chúng.
+- Số liệu ở hai file lệch nhau → tin file gốc trong bảng, đối chiếu với mã, DB hoặc kết quả test, rồi sửa file chép sai.

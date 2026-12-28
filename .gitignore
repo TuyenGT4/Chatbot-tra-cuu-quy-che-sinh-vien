@@ -55,3 +55,6 @@ backups/
 
 # Log khi chạy cục bộ (scripts/start_all.sh)
 logs/
+
+# Kết quả tạm và ảnh kiểm thử cục bộ
+.cache/
