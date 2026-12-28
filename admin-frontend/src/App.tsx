@@ -1,10 +1,12 @@
-import { Files, FlaskConical, LayoutDashboard, ListTree, LogOut } from 'lucide-react'
+import { Blocks, Files, FlaskConical, LayoutDashboard, ListTree, LogOut, ShieldCheck } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { EXPIRED_MESSAGE, clearToken, getHealth, getOverview, getToken, setUnauthorizedHandler } from './api/client'
 import type { Days, LogQuery } from './api/types'
 import css from './App.module.css'
+import { Chunks } from './features/chunks/Chunks'
 import { Documents } from './features/documents/Documents'
 import { Login } from './features/login/Login'
+import { Ops } from './features/ops/Ops'
 import { Overview } from './features/overview/Overview'
 import { Playground } from './features/playground/Playground'
 import { Traces } from './features/traces/Traces'
@@ -18,7 +20,9 @@ const NAV: { page: Page; label: string; Icon: typeof Files }[] = [
   { page: 'overview', label: 'Tổng quan', Icon: LayoutDashboard },
   { page: 'traces', label: 'Nhật ký & Trace', Icon: ListTree },
   { page: 'documents', label: 'Kho văn bản', Icon: Files },
+  { page: 'chunks', label: 'Chunk Inspector', Icon: Blocks },
   { page: 'playground', label: 'Retrieval Playground', Icon: FlaskConical },
+  { page: 'ops', label: 'Vận hành & Kiểm toán', Icon: ShieldCheck },
 ]
 
 export function App() {
@@ -58,6 +62,7 @@ function Console({ onLogout }: { onLogout: () => void }) {
   }, [reload])
 
   const openPlayground = useCallback((question: string) => { setSeed(question); navigate('playground') }, [])
+  const onSynced = useCallback((at: string | null) => { setReported(at); reload() }, [reload])
   const drillDown = (query: LogQuery) => { setLogQuery(query); navigate('traces') }
   const api = health.data ? (health.data.db ? 'Hoạt động' : 'Mất kết nối DB') : health.loading ? 'Đang kiểm tra' : 'Không kết nối'
 
@@ -80,8 +85,10 @@ function Console({ onLogout }: { onLogout: () => void }) {
       <main className={css.main}>
         {page === 'overview' && <Overview days={days} onDays={setDays} onDrillDown={drillDown} />}
         {page === 'traces' && <Traces query={logQuery} onQuery={setLogQuery} traceId={traceId} providers={providers} onPlayground={openPlayground} />}
-        {page === 'documents' && <Documents syncedAt={syncedAt} highlight={docId} onSynced={(r) => { setReported(r.bm25_last_synced_at ?? null); reload() }} />}
+        {page === 'documents' && <Documents syncedAt={syncedAt} highlight={docId} onSynced={(r) => onSynced(r.bm25_last_synced_at ?? null)} />}
+        {page === 'chunks' && <Chunks docId={docId} onSynced={onSynced} />}
         {page === 'playground' && <Playground key={seed} seed={seed} />}
+        {page === 'ops' && <Ops />}
       </main>
     </div>
   )

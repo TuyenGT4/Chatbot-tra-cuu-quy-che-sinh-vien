@@ -1,6 +1,8 @@
 import { justBelow } from '../lib/drilldown'
 import type {
-  AdminDocument, Days, Health, LogQuery, LogRow, Overview, PlaygroundRequest, PlaygroundResult, ReindexReport, Trace,
+  AdminDocument, AuditList, AuditQuery, ChunkDetail, ChunkList, ChunkPatch, ChunkPatchResult, ChunkQuery, CleanupResult, Days,
+  EvalReports, GoldenRequest, GoldenResult, Health, LogQuery, LogRow, Overview, PlaygroundRequest, PlaygroundResult, ReindexReport,
+  SessionStats, Trace,
 } from './types'
 
 const TOKEN_KEY = 'epu-rag-ops-token'
@@ -16,10 +18,13 @@ export const EXPIRED_MESSAGE = 'Phiên đăng nhập đã hết hạn, vui lòng
 /** Lỗi gọi API; `message` là câu hiển thị được cho người dùng. */
 export class ApiError extends Error {
   readonly status: number | null
-  constructor(message: string, status: number | null = null) {
+  /** Mã lỗi nghiệp vụ của API (ví dụ `version_conflict`), để giao diện chọn cách xử lý. */
+  readonly code: string | null
+  constructor(message: string, status: number | null = null, code: string | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
   }
 }
 
@@ -41,17 +46,21 @@ interface Options {
   auth?: boolean
 }
 
-async function errorMessage(resp: Response): Promise<string> {
+async function toApiError(resp: Response): Promise<ApiError> {
+  const error = (message: string, code: string | null = null) => new ApiError(message, resp.status, code)
   try {
     const { detail } = (await resp.json()) as { detail?: unknown }
-    if (typeof detail === 'string' && detail) return detail
+    if (typeof detail === 'string' && detail) return error(detail)
+    if (detail && typeof detail === 'object' && 'message' in detail && typeof detail.message === 'string') {
+      return error(detail.message, 'code' in detail && typeof detail.code === 'string' ? detail.code : null)
+    }
     if (Array.isArray(detail) && typeof detail[0]?.msg === 'string') {
-      return detail[0].msg.replace(/^Value error, /, '') || GENERIC_ERROR
+      return error(detail[0].msg.replace(/^Value error, /, '') || GENERIC_ERROR)
     }
   } catch {
     // thân phản hồi không phải JSON (ví dụ proxy không nối được API): dùng câu chung
   }
-  return resp.status >= 500 ? CONNECT_ERROR : GENERIC_ERROR
+  return error(resp.status >= 500 ? CONNECT_ERROR : GENERIC_ERROR)
 }
 
 async function request(path: string, options: Options = {}): Promise<Response> {
@@ -85,7 +94,7 @@ async function request(path: string, options: Options = {}): Promise<Response> {
     const wait = Number(resp.headers.get('Retry-After')) || 60
     throw new ApiError(`Quá nhiều yêu cầu. Thử lại sau khoảng ${wait} giây.`, 429)
   }
-  throw new ApiError(await errorMessage(resp), resp.status)
+  throw await toApiError(resp)
 }
 
 const json = async <T>(path: string, options?: Options): Promise<T> => (await request(path, options)).json() as Promise<T>
@@ -134,6 +143,36 @@ export const setDocumentActive = (docId: string, isActive: boolean) =>
 export const reindex = () => json<ReindexReport>('/api/admin/reindex', { method: 'POST', timeoutMs: SLOW_TIMEOUT_MS })
 export const retrieve = (body: PlaygroundRequest, signal?: AbortSignal) =>
   json<PlaygroundResult>('/api/admin/playground/retrieve', { method: 'POST', body, signal, timeoutMs: SLOW_TIMEOUT_MS })
+
+const compact = (values: Record<string, string>): string =>
+  new URLSearchParams(Object.entries(values).filter(([, v]) => v !== '')).toString()
+
+export const chunkParams = (q: ChunkQuery, docId: string | null): string => compact({
+  limit: String(PAGE_SIZE), offset: String(q.offset), doc_id: docId ?? '', search: q.search.trim(), loai_noi_dung: q.contentType,
+  tim_kiem_mac_dinh: q.group === 'searchable' ? 'true' : '', ocr_noisy_table: q.group === 'noisy' ? 'true' : '',
+  hieu_luc: q.group === 'amended' ? 'bi_sua_doi' : '', manual_override: q.group === 'manual' ? 'true' : '',
+})
+export const getChunks = (params: string, signal?: AbortSignal) => json<ChunkList>(`/api/admin/chunks?${params}`, { signal })
+/** `chunk_id` chứa `#`: không mã hóa thì trình duyệt cắt mất phần sau. */
+const chunkPath = (id: string) => `/api/admin/chunks/${encodeURIComponent(id)}`
+export const getChunk = (id: string, signal?: AbortSignal) => json<ChunkDetail>(chunkPath(id), { signal })
+export const patchChunk = (id: string, body: ChunkPatch) =>
+  json<ChunkPatchResult>(chunkPath(id), { method: 'PATCH', body, timeoutMs: SLOW_TIMEOUT_MS })
+
+export const exportGolden = (body: GoldenRequest) => json<GoldenResult>('/api/admin/flywheel/export-golden', { method: 'POST', body })
+
+export const auditParams = (q: AuditQuery): string => compact({
+  limit: String(PAGE_SIZE), offset: String(q.offset), action: q.action, admin_username: q.admin.trim(),
+  date_from: q.dateFrom, date_to: q.dateTo,
+})
+export const getAuditLogs = (params: string, signal?: AbortSignal) => json<AuditList>(`/api/admin/audit-logs?${params}`, { signal })
+export const getEvalReports = (signal?: AbortSignal) => json<EvalReports>('/api/admin/eval-reports', { signal })
+export const getSessionStats = (signal?: AbortSignal) => json<SessionStats>('/api/admin/sessions/stats', { signal })
+const cleanup = (body: object) => json<CleanupResult>('/api/admin/sessions/cleanup', { method: 'POST', body, timeoutMs: SLOW_TIMEOUT_MS })
+export const previewCleanup = (days: number) => cleanup({ older_than_days: days, dry_run: true })
+/** `expected`: số phiên đã thấy khi chạy thử; máy chủ từ chối nếu con số đã đổi. */
+export const runCleanup = (days: number, expected: number) =>
+  cleanup({ older_than_days: days, dry_run: false, expected_sessions: expected })
 
 /** `null` khi không gọi được API. API trả 503 kèm thân JSON khi mất kết nối DB. */
 export async function getHealth(signal?: AbortSignal): Promise<Health | null> {

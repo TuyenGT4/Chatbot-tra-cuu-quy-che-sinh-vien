@@ -92,7 +92,7 @@ export function Documents({ syncedAt, highlight, onSynced }: Props) {
             <thead>
               <tr>
                 <th>Văn bản</th><th>Hiệu lực</th><th className={ui.num}>Chunk tìm được / tổng</th>
-                <th className={ui.num}>Chunk OCR nhiễu</th><th>Đang bật</th>
+                <th className={ui.num}>Chunk OCR nhiễu</th><th>Đang bật</th><th><span className="sr-only">Chunk</span></th>
               </tr>
             </thead>
             <tbody>
@@ -107,6 +107,7 @@ export function Documents({ syncedAt, highlight, onSynced }: Props) {
                     <button type="button" role="switch" aria-checked={d.is_active} aria-label={`Bật ${nameOf(d)}`} className={css.switch}
                       onClick={() => open({ kind: 'toggle', doc: d })} />
                   </td>
+                  <td><a className={ui.button} href={`#/chunks/${d.doc_id}`} aria-label={`Xem chunks của ${nameOf(d)}`}>Xem chunks</a></td>
                 </tr>
               ))}
             </tbody>

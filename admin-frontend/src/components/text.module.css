@@ -1,0 +1,16 @@
+.markdown { overflow-wrap: anywhere; }
+.markdown > * { margin: 0 0 8px; }
+.markdown > *:last-child { margin-bottom: 0; }
+.markdown h1 { font-size: 16px; }
+.markdown h2 { font-size: 14px; margin-top: 16px; }
+.markdown ul, .markdown ol { padding-left: 20px; }
+.markdown table { display: block; border-collapse: collapse; overflow-x: auto; }
+/* break-word chứ không anywhere: anywhere cho cột co tới một ký tự, bẻ đôi số thay vì để bảng cuộn ngang */
+.markdown th, .markdown td { padding: 4px 8px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.markdown code { font: 11.5px var(--mono); }
+.markdown pre { padding: 10px; overflow-x: auto; background: var(--surface-subtle); }
+.breaks p, .breaks li { white-space: pre-line; }
+
+.diff { max-height: 300px; padding: 10px 12px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
+.diff ins { background: var(--answered-bg); color: var(--answered-ink); text-decoration: underline; }
+.diff del { background: var(--error-bg); color: var(--error-ink); text-decoration: line-through; }

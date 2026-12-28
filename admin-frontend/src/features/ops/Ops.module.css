@@ -1,0 +1,19 @@
+.stack { display: grid; gap: 14px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.stack .filters { margin-bottom: 0; }
+.scroll { overflow-x: auto; }
+.target { overflow-wrap: anywhere; }
+.foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 0; }
+.source { font-size: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 0; }
+.stats dt { font-size: 12px; color: var(--ink-muted); }
+.stats dd { margin: 2px 0 0; font-size: 15px; }
+.days { display: flex; align-items: center; gap: 8px; }
+.days input { width: 76px; }
+
+.summary { padding: 12px 0; font-size: 12px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.change { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--border); }
+.change h3 { font-size: 12px; font-weight: 600; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pair span { font-size: 11.5px; color: var(--ink-muted); }
+.pair pre { margin: 2px 0 0; padding: 8px 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius); font: 11.5px/1.5 var(--mono); }

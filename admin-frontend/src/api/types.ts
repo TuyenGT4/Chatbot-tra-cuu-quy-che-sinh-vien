@@ -1,4 +1,4 @@
-/** Kiểu dữ liệu khớp src/rag/api/schemas_admin.py và schemas_ops.py. */
+/** Kiểu dữ liệu khớp src/rag/api/schemas_admin.py, schemas_ops.py và schemas_governance.py. */
 
 export type Status = 'answered' | 'refused_threshold' | 'refused_llm' | 'unverified' | 'error'
 export type Days = '1' | '7' | '30' | 'all'
@@ -145,3 +145,105 @@ export interface PlaygroundResult {
 }
 
 export interface Health { status: string; db: boolean; bm25_chunks: number | null }
+
+export type HieuLuc = 'con_hieu_luc' | 'bi_sua_doi'
+export type ChunkGroup = 'all' | 'searchable' | 'noisy' | 'amended' | 'manual'
+export interface ChunkQuery { search: string; group: ChunkGroup; contentType: string; offset: number }
+
+export interface ChunkRow {
+  chunk_id: string
+  doc_id: string
+  so_hieu: string | null
+  article: string | null
+  article_title: string | null
+  khoan: string | null
+  part_label: string | null
+  page: string | null
+  citation: string
+  loai_noi_dung: string | null
+  n_chars: number | null
+  n_tokens: number | null
+  hieu_luc: HieuLuc | null
+  tim_kiem_mac_dinh: boolean
+  ocr_noisy_table: boolean
+  manual_override: boolean
+  document_active: boolean
+  updated_at: string
+  updated_by: string | null
+}
+export interface ChunkList { rows: ChunkRow[]; total: number; counts: Record<ChunkGroup, number> }
+
+export interface ChunkDetail extends ChunkRow {
+  doc_title: string | null
+  bi_sua_doi_boi: string | null
+  ngay_ban_hanh: string | null
+  effective_date: string | null
+  ap_dung: string | null
+  chuong: string | null
+  muc: string | null
+  ocr_corrected: boolean
+  ocr_fixes: number
+  /** Dòng đầu là tiêu đề do chunk.py dựng, không sửa được. */
+  text: string
+  /** Cờ tìm kiếm khi văn bản đang bật; null = API không xác định được. */
+  search_choice: boolean | null
+  max_tokens: number
+}
+
+/** Chỉ gồm các trường cần đổi. */
+export interface ChunkPatch {
+  updated_at: string
+  text?: string
+  tim_kiem_mac_dinh?: boolean
+  ocr_noisy_table?: boolean
+  hieu_luc?: HieuLuc
+  ap_dung?: string | null
+  bi_sua_doi_boi?: string | null
+  verified_against_source?: boolean
+  allow_over_limit?: boolean
+}
+export interface ChunkPatchResult {
+  chunk: ChunkDetail
+  changed: boolean
+  reembedded: boolean
+  bm25_last_synced_at: string | null
+  bm25_chunk_count: number | null
+}
+
+export type GoldenCategory = 'dieu_khoan_le' | 'bang_cong_thuc' | 'tinh_huong' | 'xung_dot_331_543' | 'ngoai_pham_vi'
+export interface GoldenRequest { message_id: number; expected_chunk_ids: string[]; category: GoldenCategory; notes: string | null }
+export type GoldenItem = Record<string, unknown> & { id: string }
+export interface GoldenResult { items: GoldenItem[]; warnings: string[] }
+
+export type Snapshot = Record<string, unknown> | null
+export interface AuditRow {
+  id: number
+  created_at: string
+  admin_username: string
+  action: string
+  target_type: string
+  target_id: string | null
+  ip_address: string | null
+  before_json: Snapshot
+  after_json: Snapshot
+}
+export interface AuditList { rows: AuditRow[]; total: number }
+export interface AuditQuery { action: string; admin: string; dateFrom: string; dateTo: string; offset: number }
+
+export interface EvalReports {
+  available: boolean
+  warning: string | null
+  reports: { id: string; title: string; file: string; updated_at: string; markdown: string }[]
+}
+
+export interface SessionStats {
+  total_sessions: number
+  total_messages: number
+  older_than_30_days: number
+  older_than_90_days: number
+  near_limit: number
+  near_limit_from: number
+  message_limit: number
+  oldest_active_at: string | null
+}
+export interface CleanupResult { dry_run: boolean; older_than_days: number; sessions: number; messages: number }

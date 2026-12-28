@@ -1,4 +1,4 @@
-import type { Status } from '../api/types'
+import type { HieuLuc, Status } from '../api/types'
 
 const TZ = 'Asia/Ho_Chi_Minh'
 export const NONE = '–'
@@ -16,6 +16,15 @@ export const WARNING_LABELS: Record<string, string> = {
   ocr_noisy_table: 'Bảng OCR nhiễu',
   unverified: 'Chưa xác minh',
   other: 'Cảnh báo khác',
+}
+
+export const HIEU_LUC_LABELS: Record<HieuLuc, string> = { con_hieu_luc: 'Còn hiệu lực', bi_sua_doi: 'Bị sửa đổi' }
+export const CONTENT_LABELS: Record<string, string> = {
+  noi_dung: 'Nội dung', mau_bieu: 'Mẫu biểu', quyet_dinh: 'Quyết định', phu_luc: 'Phụ lục', mo_dau: 'Mở đầu',
+}
+export const ACTION_LABELS: Record<string, string> = {
+  'chunk.update': 'Sửa chunk', 'chunk.force_override': 'Ghi đè bản sửa tay', 'document.set_active': 'Bật/tắt văn bản',
+  'index.reindex': 'Đồng bộ BM25', 'sessions.cleanup': 'Dọn phiên chat',
 }
 
 const REWRITE_REASONS: Record<string, string> = {

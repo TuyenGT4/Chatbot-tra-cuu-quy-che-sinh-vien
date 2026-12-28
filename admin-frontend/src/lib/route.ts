@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
-export type Page = 'overview' | 'traces' | 'documents' | 'playground'
+export type Page = 'overview' | 'traces' | 'documents' | 'chunks' | 'playground' | 'ops'
 export interface Route { page: Page; traceId: number | null; docId: string | null }
 
-const PAGES: Page[] = ['overview', 'traces', 'documents', 'playground']
+const PAGES: Page[] = ['overview', 'traces', 'documents', 'chunks', 'playground', 'ops']
 
 export function parseRoute(hash: string): Route {
   const [page, id] = hash.replace(/^#\/?/, '').split('/')
@@ -11,7 +11,7 @@ export function parseRoute(hash: string): Route {
   return {
     page: page as Page,
     traceId: page === 'traces' && /^[1-9]\d{0,14}$/.test(id ?? '') ? Number(id) : null,
-    docId: page === 'documents' && /^\w+$/.test(id ?? '') ? id : null,
+    docId: (page === 'documents' || page === 'chunks') && /^\w+$/.test(id ?? '') ? id : null,
   }
 }
 

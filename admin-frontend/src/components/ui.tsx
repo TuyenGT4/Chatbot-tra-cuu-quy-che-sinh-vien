@@ -90,29 +90,31 @@ function useDialog(onClose: () => void, locked = false) {
   }
 }
 
-export function Drawer({ title, actions, onClose, children }: {
-  title: string; actions?: ReactNode; onClose: () => void; children: ReactNode
+/** Modal mở từ Drawer phải đặt cạnh, không đặt bên trong: sự kiện Esc nổi bọt sẽ đóng luôn Drawer. */
+export function Drawer({ title, actions, footer, wide, onClose, children }: {
+  title: string; actions?: ReactNode; footer?: ReactNode; wide?: boolean; onClose: () => void; children: ReactNode
 }) {
   const id = useId()
   return (
-    <dialog {...useDialog(onClose)} className={`${css.dialog} ${css.drawer}`} aria-labelledby={id}>
+    <dialog {...useDialog(onClose)} className={`${css.dialog} ${css.drawer} ${wide ? css.wide : ''}`} aria-labelledby={id}>
       <header>
         <h2 id={id}>{title}</h2>
         {actions}
         <button type="button" className={`${css.button} ${css.icon}`} onClick={onClose} aria-label="Đóng"><X size={16} /></button>
       </header>
       <div className={css.drawerBody}>{children}</div>
+      {footer && <div className={css.modalFoot}>{footer}</div>}
     </dialog>
   )
 }
 
-export function ConfirmModal({ title, confirmLabel, danger, busy, error, onConfirm, onClose, children }: {
-  title: string; confirmLabel: string; danger?: boolean; busy: boolean; error: string | null
+export function ConfirmModal({ title, confirmLabel, danger, busy, busyLabel = 'Đang xử lý…', disabled, wide, error, onConfirm, onClose, children }: {
+  title: string; confirmLabel: string; danger?: boolean; busy: boolean; busyLabel?: string; disabled?: boolean; wide?: boolean; error: string | null
   onConfirm: () => void; onClose: () => void; children: ReactNode
 }) {
   const id = useId()
   return (
-    <dialog {...useDialog(onClose, busy)} className={`${css.dialog} ${css.modal}`} aria-labelledby={id}>
+    <dialog {...useDialog(onClose, busy)} className={`${css.dialog} ${css.modal} ${wide ? css.wideModal : ''}`} aria-labelledby={id}>
       <div className={css.modalBody}>
         <h2 id={id}>{title}</h2>
         {children}
@@ -120,8 +122,8 @@ export function ConfirmModal({ title, confirmLabel, danger, busy, error, onConfi
       </div>
       <div className={css.modalFoot}>
         <button type="button" className={css.button} onClick={onClose} disabled={busy} autoFocus>Hủy</button>
-        <button type="button" className={`${css.button} ${danger ? css.danger : css.primary}`} onClick={onConfirm} disabled={busy}>
-          {busy ? 'Đang xử lý…' : confirmLabel}
+        <button type="button" className={`${css.button} ${danger ? css.danger : css.primary}`} onClick={onConfirm} disabled={busy || disabled}>
+          {busy ? busyLabel : confirmLabel}
         </button>
       </div>
     </dialog>

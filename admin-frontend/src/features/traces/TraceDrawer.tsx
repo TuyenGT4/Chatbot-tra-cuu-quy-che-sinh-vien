@@ -1,4 +1,4 @@
-import { Copy, FlaskConical } from 'lucide-react'
+import { ClipboardList, Copy, FlaskConical } from 'lucide-react'
 import { useState } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -10,6 +10,7 @@ import ui from '../../components/ui.module.css'
 import { useQuery } from '../../hooks/useQuery'
 import { rehypeCitations } from '../../lib/citations'
 import { STAGE_LABELS, fmtDateTime, fmtMs, fmtPct, latencyStages, rewriteNote } from '../../lib/format'
+import { GoldenExport } from './GoldenExport'
 import css from './Traces.module.css'
 
 const DEFAULT_THRESHOLD = 0.5 // chỉ dùng cho lượt cũ, khi ngưỡng chưa được lưu
@@ -25,14 +26,21 @@ export function TraceDrawer({ id, onClose, onPlayground }: {
 }) {
   const { data, error, loading, reload } = useQuery(String(id), (signal) => getTrace(id, signal))
   const asked = data?.question.standalone_question ?? data?.question.content
+  const [exporting, setExporting] = useState(false)
   return (
-    <Drawer title={`Lượt hỏi ${id}`} onClose={onClose} actions={asked && (
-      <button type="button" className={ui.button} onClick={() => onPlayground(asked)}><FlaskConical size={15} aria-hidden />Mở trong Playground</button>
-    )}>
-      {error && <Notice tone="bad" onRetry={reload}>{error}</Notice>}
-      {loading && !data && <p className={ui.empty}>Đang tải chi tiết…</p>}
-      {data && <TraceView trace={data} />}
-    </Drawer>
+    <>
+      <Drawer title={`Lượt hỏi ${id}`} onClose={onClose} actions={data && asked && (
+        <>
+          <button type="button" className={ui.button} onClick={() => setExporting(true)}><ClipboardList size={15} aria-hidden />Xuất mẫu Golden Set</button>
+          <button type="button" className={ui.button} onClick={() => onPlayground(asked)}><FlaskConical size={15} aria-hidden />Mở trong Playground</button>
+        </>
+      )}>
+        {error && <Notice tone="bad" onRetry={reload}>{error}</Notice>}
+        {loading && !data && <p className={ui.empty}>Đang tải chi tiết…</p>}
+        {data && <TraceView trace={data} />}
+      </Drawer>
+      {exporting && data && asked && <GoldenExport trace={data} question={asked} onClose={() => setExporting(false)} />}
+    </>
   )
 }
 

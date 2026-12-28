@@ -1,0 +1,33 @@
+.filters, .groups { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.document { flex: 1 1 220px; max-width: 420px; }
+.search { flex: 1 1 220px; }
+.scroll { overflow-x: auto; }
+.id { display: block; font-size: 11.5px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.tags { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 0; }
+
+.status { flex: 1; align-self: center; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; font-size: 12px; overflow-wrap: anywhere; }
+.meta { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+.meta > div:first-child { display: grid; align-content: start; gap: 12px; }
+.side { display: grid; align-content: start; gap: 12px; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; }
+.field { display: grid; gap: 4px; font-weight: 500; }
+.field input, .field select { font-weight: 400; }
+.facts { display: grid; gap: 6px; margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; }
+.facts div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+.facts dt { color: var(--ink-muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.editor { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.editor h3 { margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+.locked { padding: 9px 12px; background: var(--refused-threshold-bg); border-radius: var(--radius); }
+.locked span { display: block; font-size: 11.5px; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.textarea, .preview { width: 100%; height: 46vh; min-height: 220px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius); }
+.textarea { resize: vertical; color: inherit; background: var(--surface); font: 12px/1.6 var(--mono); }
+.preview { overflow: auto; border-color: var(--border); }
+.over { color: var(--error-ink); }
+.changes { margin: 0; padding-left: 18px; }
+.changes:empty { display: none; }
+@media (max-width: 800px) { .meta, .split { grid-template-columns: minmax(0, 1fr); } }
