@@ -71,6 +71,8 @@ ignore = [
 # test_admin_ui.py import fixture pytest `env` từ test_admin rồi nhận lại qua tham số hàm test: mẫu fixture
 # chuẩn của pytest nên F811 là false positive. Chỉ áp cho đúng file này, không ignore toàn bộ tests/.
 "tests/test_admin_ui.py" = ["F811"]
+"tests/test_admin_ops.py" = ["F811"]  # cùng lý do: dùng lại fixture `env` của test_admin
+"tests/test_ops_db.py" = ["F811"]  # dùng lại fixture `conn`, `migrated` của test_migrations_db
 
 [tool.ruff.lint.flake8-bugbear]
 # Depends() trong tham số mặc định là cách dùng chuẩn của FastAPI, không phải lỗi B008.

@@ -125,12 +125,13 @@ class PgChatRepository:
         """Lưu một tin nhắn và cập nhật last_active_at của phiên trong cùng giao dịch."""
         sql = (
             "INSERT INTO chat_messages (session_id, role, content, standalone_question, status, sources, "
-            "warnings, top_score, provider, timings_ms) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id"
+            "warnings, top_score, provider, timings_ms, retrieval_trace) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id"
         )
         params = [
             session_id, role, content, extra.get("standalone_question"), extra.get("status"),
             _jsonb(extra.get("sources")), _jsonb(extra.get("warnings")), extra.get("top_score"),
-            extra.get("provider"), _jsonb(extra.get("timings_ms")),
+            extra.get("provider"), _jsonb(extra.get("timings_ms")), _jsonb(extra.get("retrieval_trace")),
         ]
         with self.pool.connection() as conn:
             msg_id = conn.execute(sql, params).fetchone()[0]

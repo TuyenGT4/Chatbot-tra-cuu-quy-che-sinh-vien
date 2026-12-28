@@ -63,7 +63,8 @@ class Settings(BaseSettings):
     # Origin được gọi API từ trình duyệt, cách nhau bằng dấu phẩy. Chỉ cần origin phục vụ chat widget (iframe),
     # không cần khai báo từng website nhúng.
     cors_origins: str = Field(
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080,"
+        "http://localhost:5174,http://127.0.0.1:5174",
         alias="CORS_ORIGINS",
     )
 

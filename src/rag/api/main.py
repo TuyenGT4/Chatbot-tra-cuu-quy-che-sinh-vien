@@ -34,7 +34,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, rate_limit_handler)
     # Cho chat widget (frontend/) gọi API từ origin khác. Không cookie, không header Authorization: API quản trị
-    # chỉ dùng từ máy chủ Streamlit nên không mở cho trình duyệt khác origin.
+    # không mở cho origin khác; admin-frontend gọi qua proxy cùng origin (xem admin-frontend/vite.config.ts).
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origin_list,

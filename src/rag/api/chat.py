@@ -68,18 +68,33 @@ def _citation_payload(result: AnswerResult) -> list[dict[str, Any]]:
             for c in result.citation_checks]
 
 
+def _retrieval_trace(svc: Services, rw: RewriteResult, ev: StreamEvent) -> dict[str, Any]:
+    """Vết truy xuất lưu cho trang quản trị: điểm và thứ hạng Top-K, không kèm toàn văn."""
+    p = ev.prepared
+    return {
+        "threshold": p.decision.threshold,
+        "rewrite_reason": rw.reason,
+        "primary_provider": svc.primary_provider,
+        "chunks": [{"chunk_id": c.chunk_id, "dense_score": c.dense_score, "dense_rank": c.dense_rank,
+                    "dense_backfilled": c.dense_backfilled, "bm25_score": c.bm25_score, "bm25_rank": c.bm25_rank,
+                    "rrf_score": c.rrf_score} for c in p.chunks],
+    }
+
+
 class _Turn:
     """Trạng thái một lượt chat, để `finally` biết có phải lưu vết khi lượt bị ngắt giữa chừng."""
 
     def __init__(self) -> None:
         self.user_saved = False
         self.assistant_saved = False
+        self.trace: dict[str, Any] | None = None  # có sau khi bước truy xuất chạy xong
 
 
 def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: float, started: float,
             turn: _Turn) -> Iterator[str]:
     timings = {**result.timings_ms, "rewrite": rewrite_ms, "wall": _ms(started)}
-    common = {"top_score": result.top_score, "provider": result.provider, "timings_ms": timings}
+    common = {"top_score": result.top_score, "provider": result.provider, "timings_ms": timings,
+              "retrieval_trace": turn.trace}
     if result.status is AnswerStatus.ERROR:
         # warnings của lượt lỗi chứa chi tiết nhà cung cấp LLM (HTTP, nội dung phản hồi): chỉ ghi log, không lưu/trả client
         logger.error("LLM lỗi: %s", "; ".join(result.warnings))
@@ -100,11 +115,12 @@ def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: fl
                        "provider": result.provider, "timings_ms": timings})
 
 
-def _record_incomplete_turn(svc: Services, session_id: str) -> None:
+def _record_incomplete_turn(svc: Services, session_id: str, turn: _Turn) -> None:
     """Lượt đã lưu câu hỏi nhưng chưa có câu trả lời (lỗi nội bộ hoặc client ngắt kết nối): lưu vết `error`
     để lịch sử không có tin nhắn user mồ côi. Lượt này bị `pair_turns` bỏ qua khi viết lại câu hỏi."""
     try:
-        svc.repo.add_message(session_id, "assistant", INTERNAL_ERROR_MESSAGE, status=ASSISTANT_ERROR)
+        svc.repo.add_message(session_id, "assistant", INTERNAL_ERROR_MESSAGE, status=ASSISTANT_ERROR,
+                             retrieval_trace=turn.trace)
     except Exception:  # noqa: BLE001 — không được che lỗi gốc
         logger.exception("Không lưu được tin nhắn lỗi")
 
@@ -122,6 +138,7 @@ def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
         turn.user_saved = True
         for ev in svc.pipeline.stream(rw.query):
             if ev.kind == "meta":
+                turn.trace = _retrieval_trace(svc, rw, ev)
                 yield sse("meta", _meta_payload(session_id, rw, ev))
             elif ev.kind == "delta":
                 yield sse("delta", {"text": ev.text})
@@ -132,7 +149,7 @@ def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
         yield sse("error", {"code": "internal_error", "message": INTERNAL_ERROR_MESSAGE})
     finally:  # chạy cả khi client ngắt kết nối (GeneratorExit/CancelledError)
         if turn.user_saved and not turn.assistant_saved:
-            _record_incomplete_turn(svc, session_id)
+            _record_incomplete_turn(svc, session_id, turn)
 
 
 @router.post("/chat")

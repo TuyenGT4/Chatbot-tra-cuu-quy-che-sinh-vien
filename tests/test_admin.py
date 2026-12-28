@@ -21,6 +21,7 @@ from rag.api.auth import ALGORITHM, AUDIENCE, ISSUER, create_token, hash_passwor
 from rag.api.main import create_app  # noqa: E402
 from rag.api.rate_limit import limiter  # noqa: E402
 from rag.api.repository_admin import AdminDocument, AdminUser, LogEntry  # noqa: E402
+from rag.api.repository_ops import LogPage  # noqa: E402
 from rag.config import get_settings  # noqa: E402
 from rag.create_admin import AdminInputError, create_or_reset, validate  # noqa: E402
 
@@ -75,6 +76,9 @@ class MemoryAdminRepository:
     def existing_chunk_ids(self):
         return set(self.chunks)
 
+    def search_flags(self):
+        return {cid: flag for cid, (_, flag) in self.chunks.items()}
+
     def apply_search_flags(self, flags):
         changed = 0
         for cid, flag in flags.items():
@@ -86,6 +90,18 @@ class MemoryAdminRepository:
 
     def recent_logs(self, limit):
         return self.logs[:limit]
+
+
+class MemoryOpsRepository:
+    """Nhật ký giả: ghi lại bộ lọc nhận được để test kiểm tra phần HTTP."""
+
+    def __init__(self, admin_repo):
+        self.admin_repo = admin_repo
+        self.filters = []
+
+    def search_logs(self, flt, primary_provider):
+        self.filters.append(flt)
+        return LogPage(self.admin_repo.recent_logs(flt.limit), len(self.admin_repo.logs))
 
 
 # File chunks.jsonl giả: d1 có 2 chunk tìm được + 1 chunk bị loại sẵn (cờ gốc False); d2 có 1 chunk; c9 chưa có trong DB
@@ -112,6 +128,7 @@ def env(tmp_path, monkeypatch):
     repo = MemoryAdminRepository({"c1": ("d1", True), "c2": ("d1", True), "c3": ("d1", False), "c4": ("d2", True)},
                                  {"d1": True, "d2": True})
     svc.admin = repo
+    svc.ops = MemoryOpsRepository(repo)
     rebuilds = []
     svc.rebuild_index = lambda: rebuilds.append(1)
     with TestClient(create_app(svc)) as client:

@@ -27,6 +27,10 @@ class AdminDocumentOut(BaseModel):
     is_active: bool
     n_chunks: int
     n_searchable: int
+    total_chunks: int
+    active_chunks: int
+    noisy_table_chunks: int
+    eligible_chunks: int | None  # số chunk tìm được nếu bật văn bản; None khi không đọc được chunks.jsonl
 
 
 class DocumentActiveIn(BaseModel):
@@ -38,6 +42,8 @@ class ReindexOut(BaseModel):
     missing_in_db: int
     changed: int
     searchable: int
+    bm25_last_synced_at: datetime | None = None
+    bm25_chunk_count: int | None = None
 
 
 class LogOut(BaseModel):
@@ -47,3 +53,8 @@ class LogOut(BaseModel):
     status: str | None
     top_score: float | None
     provider: str | None
+    session_id: str | None = None
+    rewritten: bool = False
+    is_fallback: bool = False
+    wall_ms: float | None = None
+    warning_codes: list[str] = []

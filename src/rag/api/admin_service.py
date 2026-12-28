@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,13 +50,25 @@ def read_chunks(path: str | Path) -> list[dict]:
         raise ChunksFileError("File chunks.jsonl không đọc được hoặc sai định dạng.") from exc
 
 
+def eligible_counts(path: str | Path) -> dict[str, int]:
+    """Số chunk tìm được của mỗi văn bản NẾU đang bật (theo cờ gốc trong chunks.jsonl)."""
+    return dict(Counter(c["doc_id"] for c in read_chunks(path) if c.get("tim_kiem_mac_dinh")))
+
+
 def _sync(repo: AdminRepository, rebuild_index: Callable[[], None], chunks: list[dict]) -> ReindexReport:
     """Đồng bộ cờ tìm kiếm theo trạng thái văn bản hiện tại rồi dựng lại BM25 (gọi trong ADMIN_LOCK)."""
     flags = desired_flags(chunks, repo.inactive_doc_ids())
     existing = repo.existing_chunk_ids()  # một truy vấn cho cả lượt, không gọi lại theo từng chunk
     present = {cid: flag for cid, flag in flags.items() if cid in existing}
+    before = repo.search_flags()
     changed = repo.apply_search_flags(present)
-    rebuild_index()
+    try:
+        rebuild_index()
+    except Exception:
+        # Trả đúng cờ cũ của từng chunk đã đổi (không bật cả văn bản: sẽ lộ mẫu biểu, điều khoản đã bị sửa đổi)
+        logger.exception("Dựng lại BM25 lỗi, hoàn lại cờ tìm kiếm của các chunk vừa đổi")
+        repo.apply_search_flags({cid: before[cid] for cid, flag in present.items() if before[cid] != flag})
+        raise
     return ReindexReport(file_chunks=len(chunks), missing_in_db=len(flags) - len(present), changed=changed,
                          searchable=sum(present.values()))
 
@@ -69,8 +82,8 @@ def set_document_active(repo: AdminRepository, rebuild_index: Callable[[], None]
                         doc_id: str, is_active: bool) -> ReindexReport | None:
     """Đổi trạng thái rồi đồng bộ cờ + BM25. Trả None nếu không có văn bản `doc_id`.
 
-    Nếu đồng bộ lỗi sau khi đã đổi `is_active`, hoàn lại trạng thái cũ để `documents` và cờ của chunk không lệch nhau
-    (lỗi vẫn được ném ra cho API trả 500; tìm kiếm luôn an toàn nhờ lớp chặn ở `finalize`)."""
+    Nếu đồng bộ lỗi sau khi đã đổi `is_active`, hoàn lại trạng thái cũ (cờ chunk do `_sync` tự hoàn) để `documents` và
+    cờ của chunk không lệch nhau (lỗi vẫn được ném ra cho API trả 500; tìm kiếm luôn an toàn nhờ lớp chặn ở `finalize`)."""
     with ADMIN_LOCK:
         chunks = read_chunks(chunks_path)  # đọc trước để lỗi file không để lại trạng thái nửa vời
         was_active = doc_id not in repo.inactive_doc_ids()

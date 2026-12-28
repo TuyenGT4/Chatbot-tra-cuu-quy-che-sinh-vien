@@ -9,13 +9,16 @@ import logging
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from fastapi import Request
 
 from ..generation.pipeline import RAGPipeline
 from ..generation.query_rewrite import QueryRewriter
+from .playground import Playground
 from .repository import ChatRepository
 from .repository_admin import AdminRepository
+from .repository_ops import OpsRepository
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +35,30 @@ class Services:
     rewrite_turns: int = 3
     admin: AdminRepository | None = None  # None = trang quản trị chưa bật (test/giả lập)
     rebuild_index: Callable[[], None] = lambda: None  # dựng lại BM25 sau khi admin đổi trạng thái văn bản
+    index_synced_at: Callable[[], datetime | None] = lambda: None
+    ops: OpsRepository | None = None  # thống kê, nhật ký; None = chưa bật như `admin`
+    playground: Playground | None = None
+
+    @property
+    def primary_provider(self) -> str | None:
+        names = self.pipeline.llm.provider_names
+        return names[0] if names else None
+
+
+class SyncedIndex:
+    """Dựng lại BM25 và ghi nhớ thời điểm lần dựng THÀNH CÔNG gần nhất.
+
+    `rebuild_bm25_index` dựng xong chỉ mục mới rồi mới thay tham chiếu, nên `/api/chat` luôn thấy một chỉ mục đầy đủ
+    (cũ hoặc mới). Các lần dựng được `admin_service.ADMIN_LOCK` xếp hàng. Mốc thời gian chỉ nằm trong RAM như chỉ mục.
+    """
+
+    def __init__(self, rebuild: Callable[[], None]) -> None:
+        self._rebuild = rebuild
+        self.synced_at: datetime | None = None
+
+    def rebuild(self) -> None:
+        self._rebuild()
+        self.synced_at = datetime.now(UTC)
 
 
 class LockedEmbedder:
@@ -55,13 +82,15 @@ def build_services() -> Services:
     from ..retrieval.retriever import HybridRetriever
     from .repository import PgChatRepository
     from .repository_admin import PgAdminRepository
+    from .repository_ops import PgOpsRepository
 
     s = get_settings()
     pool = get_pool()
     embedder = LockedEmbedder(BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size))
     embedder.encode([WARMUP_TEXT])  # tải model + chạy thử một lần
     retriever = HybridRetriever(pool, embedder, top_k=s.retrieval_top_k)
-    retriever.rebuild_bm25_index()
+    index = SyncedIndex(retriever.rebuild_bm25_index)
+    index.rebuild()
     llm = build_llm_client(s)
     logger.info("API sẵn sàng: %d chunk trong chỉ mục BM25, LLM %s", len(retriever.bm25_index), llm.provider_names)
     return Services(
@@ -72,7 +101,10 @@ def build_services() -> Services:
         index_size=lambda: len(retriever.bm25_index),
         rewrite_turns=s.rewrite_history_turns,
         admin=PgAdminRepository(pool),
-        rebuild_index=retriever.rebuild_bm25_index,
+        rebuild_index=index.rebuild,
+        index_synced_at=lambda: index.synced_at,
+        ops=PgOpsRepository(pool),
+        playground=Playground(retriever),  # chỉ mục toàn bộ chunk chỉ dựng khi dùng tới
     )
 
 

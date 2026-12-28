@@ -1,4 +1,6 @@
-"""Truy cập DB cho trang quản trị: tài khoản admin, danh mục văn bản, cờ tìm kiếm của chunk, nhật ký hỏi đáp.
+"""Truy cập DB cho trang quản trị: tài khoản admin, danh mục văn bản, cờ tìm kiếm của chunk.
+
+Nhật ký và thống kê hỏi đáp nằm ở `repository_ops.py`.
 
 Đồng bộ (psycopg_pool), toàn bộ truy vấn tham số hóa. Mật khẩu chỉ ở dạng băm argon2 (RULES: không lưu mật khẩu thô).
 """
@@ -28,6 +30,7 @@ class AdminDocument:
     is_active: bool
     n_chunks: int
     n_searchable: int
+    n_noisy: int = 0
 
 
 @dataclass(frozen=True)
@@ -38,6 +41,11 @@ class LogEntry:
     status: str | None
     top_score: float | None
     provider: str | None
+    session_id: str | None = None
+    rewritten: bool = False
+    is_fallback: bool = False
+    wall_ms: float | None = None
+    warning_codes: tuple[str, ...] = ()
 
 
 class AdminRepository(Protocol):
@@ -57,26 +65,19 @@ class AdminRepository(Protocol):
 
     def existing_chunk_ids(self) -> set[str]: ...
 
-    def apply_search_flags(self, flags: Mapping[str, bool]) -> int: ...
+    def search_flags(self) -> dict[str, bool]: ...
 
-    def recent_logs(self, limit: int) -> list[LogEntry]: ...
+    def apply_search_flags(self, flags: Mapping[str, bool]) -> int: ...
 
 
 _DOCUMENTS_SQL = """
 SELECT d.doc_id, d.so_hieu, d.doc_title, d.ap_dung, d.effective_date, d.is_active,
        count(c.chunk_id) AS n_chunks,
-       count(c.chunk_id) FILTER (WHERE c.tim_kiem_mac_dinh) AS n_searchable
+       count(c.chunk_id) FILTER (WHERE c.tim_kiem_mac_dinh) AS n_searchable,
+       count(c.chunk_id) FILTER (WHERE c.ocr_noisy_table) AS n_noisy
 FROM documents d LEFT JOIN chunks c ON c.doc_id = d.doc_id
 GROUP BY d.doc_id
 ORDER BY d.so_hieu, d.doc_id
-"""
-
-_LOGS_SQL = """
-SELECT a.id, a.created_at,
-       (SELECT u.content FROM chat_messages u
-         WHERE u.session_id = a.session_id AND u.role = 'user' AND u.id < a.id ORDER BY u.id DESC LIMIT 1),
-       a.status, a.top_score, a.provider
-FROM chat_messages a WHERE a.role = 'assistant' ORDER BY a.id DESC LIMIT %s
 """
 
 
@@ -123,6 +124,11 @@ class PgAdminRepository:
         with self.pool.connection() as conn:
             return {r[0] for r in conn.execute("SELECT chunk_id FROM chunks").fetchall()}
 
+    def search_flags(self) -> dict[str, bool]:
+        """Cờ `tim_kiem_mac_dinh` hiện tại của mọi chunk (để hoàn tác khi dựng BM25 lỗi)."""
+        with self.pool.connection() as conn:
+            return dict(conn.execute("SELECT chunk_id, tim_kiem_mac_dinh FROM chunks").fetchall())
+
     def apply_search_flags(self, flags: Mapping[str, bool]) -> int:
         """Đặt `tim_kiem_mac_dinh` theo `flags` trong MỘT giao dịch; chỉ chạm dòng thực sự đổi. Trả số dòng đổi."""
         sql = ("UPDATE chunks SET tim_kiem_mac_dinh = %s, updated_at = now() "
@@ -133,7 +139,3 @@ class PgAdminRepository:
                 cur.execute(sql, [flag, chunk_id, flag])
                 changed += cur.rowcount
         return changed
-
-    def recent_logs(self, limit: int) -> list[LogEntry]:
-        with self.pool.connection() as conn:
-            return [LogEntry(*r) for r in conn.execute(_LOGS_SQL, [limit]).fetchall()]

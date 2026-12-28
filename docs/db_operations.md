@@ -25,6 +25,7 @@ PYTHONPATH=src uv run python -m rag.migrate up
 | `0002_chunks_checks` | `n_chars`, `n_tokens`, `ocr_fixes` ≥ 0; `page_start <= page_end` (cho phép NULL) |
 | `0003_chunks_documents_fk` | Bù `documents` còn thiếu, thêm khóa ngoại `chunks.doc_id`, kiểm tra lúc COMMIT |
 | `0004_filter_partial_indexes` | Partial index `doc_id`, `chu_de`, `ap_dung` với `tim_kiem_mac_dinh`; bỏ index boolean cũ |
+| `0005_admin_trace_and_analytics` | Cột `chat_messages.retrieval_trace` (Top-K và điểm từng chunk, NULL với lượt cũ); index theo thời gian cho tin nhắn của chatbot |
 
 ## 2. Nâng cấp DB đang có dữ liệu
 

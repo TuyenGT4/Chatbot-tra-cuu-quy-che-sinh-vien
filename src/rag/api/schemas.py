@@ -10,6 +10,19 @@ from pydantic import BaseModel, Field, field_validator
 from ..config import get_settings
 
 
+def check_question(value: str) -> str:
+    """Quy tắc chung cho câu hỏi người dùng gõ (chat và playground quản trị)."""
+    if "\x00" in value:  # PostgreSQL không lưu được NUL trong TEXT
+        raise ValueError("Câu hỏi chứa ký tự không hợp lệ")
+    value = value.strip()
+    if not value:
+        raise ValueError("Câu hỏi không được để trống")
+    limit = get_settings().chat_max_chars
+    if len(value) > limit:
+        raise ValueError(f"Câu hỏi dài quá {limit} ký tự")
+    return value
+
+
 class ChatRequest(BaseModel):
     message: str
     session_id: UUID | None = Field(None, description="Bỏ trống để tạo phiên mới")
@@ -17,15 +30,7 @@ class ChatRequest(BaseModel):
     @field_validator("message")
     @classmethod
     def _check_message(cls, value: str) -> str:
-        if "\x00" in value:  # PostgreSQL không lưu được NUL trong TEXT
-            raise ValueError("Câu hỏi chứa ký tự không hợp lệ")
-        value = value.strip()
-        if not value:
-            raise ValueError("Câu hỏi không được để trống")
-        limit = get_settings().chat_max_chars
-        if len(value) > limit:
-            raise ValueError(f"Câu hỏi dài quá {limit} ký tự")
-        return value
+        return check_question(value)
 
 
 class SessionOut(BaseModel):
