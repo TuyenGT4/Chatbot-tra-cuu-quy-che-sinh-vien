@@ -1,5 +1,5 @@
 {
-  "_note": "Bản 58 câu (v1) đã được người dùng đối chiếu văn bản gốc và duyệt 58/58 ngày 2026-12-10 (kèm 12 chỉnh sửa nhãn). Đây là golden set CHÍNH THỨC dùng cho eval GĐ2.",
+  "_note": "Bản 58 câu (v1) đã được người dùng đối chiếu văn bản gốc và duyệt 58/58 ngày 2026-12-10 (kèm 12 chỉnh sửa nhãn). Đây là bộ ĐỐI CHỨNG độ phủ cho truy xuất; bộ chính thức là eval/golden_set_v2.json.",
   "version": 1,
   "items": [
     {

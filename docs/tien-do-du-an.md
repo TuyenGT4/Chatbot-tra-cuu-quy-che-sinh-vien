@@ -9,7 +9,7 @@ Cập nhật: 2026-12-28. (Bản trong repo; bản gốc trong thư mục knowle
 
 ## GĐ1 — Hạ tầng DB ✅ (xong 2026-12-10)
 - [x] `docker-compose.yml` (pgvector/pgvector:pg17, container `rag_postgres`; đã bỏ mount `db/init.sql` không tồn tại)
-- [x] `db/schema.sql` (bảng `chunks`, HNSW cosine, index `tim_kiem_mac_dinh`)
+- [x] Schema ban đầu (bảng `chunks`, HNSW cosine, index `tim_kiem_mac_dinh`), nay nằm ở `db/migrations/0001_baseline.sql`
 - [x] `src/rag/config.py` (pydantic-settings, đọc `.env`)
 - [x] Nạp 531 chunk kèm vector bge-m3 1024 chiều (DB: 531 dòng, 336 dòng `tim_kiem_mac_dinh = true`)
 - [x] Pool kết nối `src/rag/db.py` (psycopg_pool + register_vector, `get_pool`/`close_pool`/`healthcheck`, dùng cho FastAPI lifespan) + `tests/test_db.py`
@@ -32,7 +32,7 @@ Cập nhật: 2026-12-28. (Bản trong repo; bản gốc trong thư mục knowle
 ## GĐ3 — Sinh câu trả lời + trích dẫn ✅ (code xong 2026-12-10; còn chạy lại trọn bằng gemini-3.5-flash khi hạn mức reset)
 - [x] `prompts/system_prompt.md` (ràng buộc RULES.md §3; placeholder `{{REFUSAL_MESSAGE}}`) + `src/rag/generation/prompt.py` (đóng gói top-k kèm citation, doc_title, so_hieu, ap_dung, hiệu lực, trang, cờ nhiễu OCR)
 - [x] `generation/threshold.py` — Lớp chặn 1: `dense_score` cao nhất < `SIMILARITY_THRESHOLD` (mặc định **0,50**, < min 0,535 của câu trong phạm vi) thì không gọi LLM (RULES.md §4); Lớp 2 là câu từ chối thống nhất trong system prompt
-- [x] `generation/llm_client.py` — Gemini `gemini-3.5-flash` + thinking `minimal`, streaming và non-streaming, timeout `LLM_TIMEOUT_S=20`, SDK không tự retry; fallback khi 429/500/502/503/504/timeout sang `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.6-flash`) hoặc endpoint chuẩn OpenAI (`LLM_FALLBACK_PROVIDER=openai_compat`, `FALLBACK_API_KEY/BASE_URL/MODEL`; chưa có khóa trong `.env`, mới test bằng mock)
+- [x] `generation/llm_client.py` — Gemini `gemini-3.5-flash` + thinking `minimal`, streaming và non-streaming, timeout `LLM_TIMEOUT_S=20`, SDK không tự retry; fallback khi 429/500/502/503/504/timeout sang `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.6-flash`) hoặc endpoint chuẩn OpenAI (`LLM_FALLBACK_PROVIDER=openai_compat`, `FALLBACK_API_KEY/BASE_URL/MODEL`; lúc xong GĐ3 mới test bằng mock, đã kiểm thật qua OpenRouter ở GĐ4)
 - [x] `generation/citation.py` — tách `[..]`, khớp số hiệu + Điều/mục + giao Khoản với chunk trong ngữ cảnh; trả `sources` (chunk_id, citation, page, ap_dung, trích đoạn, toàn văn) và cờ trích dẫn ngoài ngữ cảnh; `is_refusal` nhận diện Lớp 2
 - [x] `generation/pipeline.py` (`RAGPipeline.answer` / `.stream` sự kiện meta→delta→done cho SSE GĐ4) + cảnh báo `ocr_noisy_table`
 - [x] CLI `PYTHONPATH=src uv run python -m rag.cli` (tương tác hoặc 1 câu; `--json`, `--no-stream`, `--threshold`)
@@ -41,7 +41,7 @@ Cập nhật: 2026-12-28. (Bản trong repo; bản gốc trong thư mục knowle
 - [ ] Chạy lại 15 câu chỉ bằng `gemini-3.5-flash` khi hạn mức miễn phí reset (20 request/ngày/model; lần này 8 câu phải chạy bằng `gemini-3.5-flash-lite`)
 
 ## GĐ4 — API FastAPI
-- [x] `db/schema.sql` thêm `documents` (nạp lại từ `chunks`, 13 văn bản, 12 còn áp dụng), `chat_sessions`, `chat_messages` (nguồn, cảnh báo, điểm, provider, độ trễ dạng JSONB), `admin_users`; toàn bộ `CREATE TABLE IF NOT EXISTS`, đã áp dụng 2 lần, `chunks` vẫn 531
+- [x] Schema (nay ở `db/migrations/`) thêm `documents` (nạp lại từ `chunks`, 13 văn bản, 12 còn áp dụng), `chat_sessions`, `chat_messages` (nguồn, cảnh báo, điểm, provider, độ trễ dạng JSONB), `admin_users`; toàn bộ `CREATE TABLE IF NOT EXISTS`, đã áp dụng 2 lần, `chunks` vẫn 531
 - [x] `generation/query_rewrite.py` + `prompts/query_rewrite.md`: chỉ chạy khi phiên đã có ≥ 1 lượt hỏi đáp (lượt đầu bỏ qua hoàn toàn, không tốn LLM); dùng tối đa `REWRITE_HISTORY_TURNS` (mặc định 3) lượt gần nhất; lỗi LLM hoặc đầu ra bất thường thì giữ nguyên câu gốc. Câu đã viết lại dùng cho `retrieve()` và Lớp 1; lịch sử lưu câu gốc của người dùng
 - [x] `src/rag/api/`: `main.py` (`create_app`, lifespan nạp pool + bge-m3 + chỉ mục BM25 một lần, đóng pool khi tắt), `chat.py` (`POST /api/chat`, SSE `meta → delta → sources → done`, hoặc `error`), `session.py` (`POST /api/sessions`, `GET /api/sessions/{id}`), `documents.py` (`GET /api/documents`), `health.py` (`GET /health`, 503 khi DB lỗi), `rate_limit.py` (slowapi: `RATE_LIMIT_CHAT` mặc định 10/phút, `RATE_LIMIT_DEFAULT` 60/phút, `/health` miễn), `services.py`, `repository.py`, `schemas.py`
 - [x] Endpoint và generator đồng bộ nên chạy trên threadpool (psycopg_pool đồng bộ không chặn event loop); nhúng bge-m3 tuần tự hóa bằng khóa
@@ -72,13 +72,13 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
 ## GĐ6 — đánh giá toàn trình (XONG 50/50, 2026-12-15)
 - Ngưỡng Lớp 1 chốt `SIMILARITY_THRESHOLD = 0.50` (người dùng duyệt 2026-12-11).
 - `eval/run_e2e_eval.py` + `eval/e2e_metrics.py`: chạy golden v2 qua `RAGPipeline` (warm-up bge-m3/BM25, đo TTFT bằng streaming); checkpoint JSONL `eval/results_e2e_v2.jsonl` ghi và fsync sau MỖI câu; `--resume` chạy tiếp, `--fresh` làm lại, `--split test|dev|all`, `--limit N`, `--report-only`; `--strict-primary` chỉ gọi `gemini-3.5-flash`, gặp 429 thì dừng gọn (thoát mã 3), không ghi câu đang chạy, không trộn `openrouter/free`. Báo cáo `docs/eval/eval_e2e_v2.md` đủ 6 nhóm: (1) trả lời/từ chối nhầm theo nhóm, (2) từ chối đúng ngoài phạm vi tách Lớp 1/Lớp 2, (3) trích dẫn hợp lệ + khớp chunk/chuỗi kỳ vọng + đối chiếu số liệu, (4) rò rỉ bẫy QĐ 331 và q040 riêng, (5) độ trễ p50/p95 chỉ model chính, (6) độ nhạy ngưỡng 0,50/0,55/0,57 ngoại tuyến. Test: `tests/test_e2e_eval.py` (26).
-- Lô 1 (`--split test --strict-primary`, 2026-12-11): lần thử đầu 14:57 +07 bị Gemini 429 ngay câu đầu (dừng gọn, 0 bản ghi); lần chạy lại sau đó hạn mức đã mở và xong 15/15 câu bằng `gemini-3.5-flash` thuần. Kết quả SƠ BỘ (`docs/eval/eval_e2e_v2.md`): trong phạm vi 10/11 trả lời với trích dẫn hợp lệ (q002 bị Lớp 2 từ chối nhầm dù chunk kỳ vọng ở hạng 1); ngoài phạm vi 3/3 từ chối đúng (Lớp 1: 1, Lớp 2: 2); 16/16 trích dẫn hợp lệ, 10/10 câu trúng chunk kỳ vọng; bẫy QĐ 331 lọt 0/3; TTFT p50 1,65 s, p95 6,00 s; tổng p50 3,45 s, p95 7,41 s. q040 trả "HK2 năm học 2025-2026" nhờ `ap_dung` (cần người đọc xác nhận). Heuristic số liệu ban đầu báo thừa 7/10 câu vì số năm nằm ở dòng `Áp dụng:` mà prompt đưa cho LLM; đã sửa để đối chiếu cả metadata (0/10 sau sửa). Tập dev 35 câu đã chạy tiếp bằng `--resume`.
+- Lô 1 (`--split test --strict-primary`, 2026-12-11): lần thử đầu 14:57 +07 bị Gemini 429 ngay câu đầu (dừng gọn, 0 bản ghi); lần chạy lại sau đó hạn mức đã mở và xong 15/15 câu bằng `gemini-3.5-flash` thuần. Kết quả SƠ BỘ (`docs/eval/eval_e2e_v2.md`): trong phạm vi 10/11 trả lời với trích dẫn hợp lệ (q002 bị Lớp 2 từ chối dù chunk kỳ vọng ở hạng 1; rà lại sau đó là từ chối đúng); ngoài phạm vi 3/3 từ chối đúng (Lớp 1: 1, Lớp 2: 2); 16/16 trích dẫn hợp lệ, 10/10 câu trúng chunk kỳ vọng; bẫy QĐ 331 lọt 0/3; TTFT p50 1,65 s, p95 6,00 s; tổng p50 3,45 s, p95 7,41 s. q040 trả "HK2 năm học 2025-2026" nhờ `ap_dung` (cần người đọc xác nhận). Heuristic số liệu ban đầu báo thừa 7/10 câu vì số năm nằm ở dòng `Áp dụng:` mà prompt đưa cho LLM; đã sửa để đối chiếu cả metadata (0/10 sau sửa). Tập dev 35 câu đã chạy tiếp bằng `--resume`.
 - Sửa kèm: `tests/test_api.py::test_llm_error_details_not_exposed_via_session_history` từng hỏng ngẫu nhiên vì UUID phiên có thể chứa "429"; nay kiểm "HTTP 429".
 - Giới hạn đã chốt cho quy mô đồ án: thêm giới hạn 200 tin nhắn mỗi phiên (`count_messages`, `/api/chat` trả 409 khi đầy; test fake + PostgreSQL thật). Không làm (ghi ở README mục 6): timeout cho khóa nhúng bge-m3, giới hạn số chat đồng thời, TTL dọn phiên, Redis cho rate limit/khóa admin khi nhiều worker.
 - `README.md` đã viết (bài toán, kiến trúc, số liệu thực nghiệm, cài đặt, demo 4 bước, giới hạn). Mục 3.3 đã cập nhật số chính thức 50/50.
 
 ## GĐ6 — kết quả đánh giá toàn trình ĐẦY ĐỦ (2026-12-15)
-- Đã chạy đủ 50/50 (`eval/results_e2e_v2.jsonl`, `docs/eval/eval_e2e_v2.md`) bằng `gemini-3.5-flash` thuần, ngưỡng Lớp 1 = 0,50. Không tính q040 (known_gap): trong phạm vi 38/40 trả lời (q002, q010 bị Lớp 2 từ chối nhầm, 0 câu bị Lớp 1), ngoài phạm vi 9/9 từ chối đúng (Lớp 1: 2, Lớp 2: 7), trích dẫn hợp lệ 60/60, trúng chunk kỳ vọng 38/38 câu (khớp đúng chuỗi 37/38, lệch ở q013), bẫy QĐ 331 lọt 0/9. Độ trễ: truy xuất p50 0,38 s; TTFT p50 1,79 s / p95 14,49 s; tổng p50 3,81 s / p95 15,56 s.
+- Đã chạy đủ 50/50 (`eval/results_e2e_v2.jsonl`, `docs/eval/eval_e2e_v2.md`) bằng `gemini-3.5-flash` thuần, ngưỡng Lớp 1 = 0,50. Không tính q040 (known_gap): trong phạm vi 38/40 trả lời (Lớp 2 từ chối q002 và q010, trong đó chỉ q010 là từ chối nhầm; 0 câu bị Lớp 1), ngoài phạm vi 9/9 từ chối đúng (Lớp 1: 2, Lớp 2: 7), trích dẫn hợp lệ 60/60, trúng chunk kỳ vọng 38/38 câu (khớp đúng chuỗi 37/38, lệch ở q013), bẫy QĐ 331 lọt 0/9. Độ trễ: truy xuất p50 0,38 s; TTFT p50 1,79 s / p95 14,49 s; tổng p50 3,81 s / p95 15,56 s.
 - Kiểm tra chi tiết (chỉ đọc kết quả, không gọi lại LLM): q039 cờ số `1.2` là báo thừa (nguồn viết liền `1.2,1.5`, bộ tách số coi là một số; câu trả lời đúng nguồn nhưng thiếu mục 5.4.2 vì chunk `pl-phuluc1-p7`, `pl-phuluc2-p10` không vào top-5); q010 chunk `71…#vb-cIIm1` không vào top-5 và LLM vẫn từ chối dù chunk thay thế `1314…#vb-d34-p1` ở hạng 1; q013 là câu lệch chuỗi trích dẫn (LLM trích "Khoản 3, 1, 4, 7, 2" thay vì nhãn "Khoản 1-3", "Khoản 4-7"); q040 trả đúng "HK2 2025-2026" nhờ `ap_dung`.
 - Đuôi p95 độ trễ: 5 câu TTFT 11-20 s (q048; q036, q041, q042, q044) trong khi truy xuất vẫn 0,3-0,4 s, nên nghẽn ở phía gọi API/mạng.
 - Rà lại 2026-12-18 (`docs/eval/audit_special_cases_v2.md`): q002 là từ chối **đúng** (kho chỉ có câu dẫn chiếu, thiếu văn bản nguồn); chỉ q010 là từ chối nhầm, chưa xử lý (cần cải thiện truy xuất hoặc đổi prompt). Số chính thức 38/40 giữ nguyên.
@@ -114,10 +114,10 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
 
 | Hạng mục | Kết quả |
 |---|---|
-| Backend, test không cần DB | 661 passed |
-| Backend, test cần DB | 87 passed (`ci.yml` khóa đúng con số này) |
+| Backend, test không cần DB | 674 passed |
+| Backend, test cần DB | 91 passed (`ci.yml` khóa đúng con số này) |
 | RAG Ops Console (`admin-frontend/`) | 106 passed |
-| Chat widget (`frontend/`) | 12 passed |
+| Chat widget (`frontend/`) | 14 passed |
 | Văn bản | 13, trong đó 12 bật mặc định (trừ QĐ 1030) |
 | Chunk | 531, trong đó 336 tìm được mặc định |
 

@@ -47,7 +47,17 @@ Quy chế đào tạo, học vụ, rèn luyện, học bổng và học phí c�
 | Thời gian tới chữ đầu tiên, p50 / p95 | 1,79 s / 14,49 s |
 | Tổng thời gian trả lời, p50 / p95 | 3,81 s / 15,56 s |
 
-Hai câu còn lại bị LLM từ chối: `q010` là từ chối nhầm, còn `q002` là từ chối đúng vì kho chỉ có câu dẫn chiếu sang một quy định chưa có trong dữ liệu ([phân tích](docs/eval/audit_special_cases_v2.md)). Một câu nữa (`q040`) có đáp án nằm ngoài phạm vi tìm kiếm mặc định nên được báo cáo riêng. p95 cao do 5 câu chờ API LLM lâu, trong khi truy xuất của các câu đó vẫn chỉ mất 0,3–0,4 s.
+Hai câu còn lại bị LLM từ chối: `q010` là từ chối nhầm, chủ yếu do truy xuất không đưa đoạn chính vào top 5, còn `q002` là từ chối đúng vì kho chỉ có câu dẫn chiếu sang một quy định chưa có trong dữ liệu ([phân tích](docs/eval/audit_special_cases_v2.md)). Một câu nữa (`q040`) có đáp án nằm ngoài phạm vi tìm kiếm mặc định nên được báo cáo riêng. p95 cao do 5 câu chờ API LLM lâu, trong khi truy xuất của các câu đó vẫn chỉ mất 0,3–0,4 s.
+
+**Chấm tay nội dung.** "Trích dẫn hợp lệ" chỉ cho biết trích dẫn trỏ đúng vào ngữ cảnh, chưa cho biết câu trả lời đúng và đủ. Vì vậy 38 câu đã trả lời được chấm riêng ([phiếu chấm](docs/eval/faithfulness_review_v2.md)):
+
+| Đánh giá | Số câu | Ghi chú |
+|---|---|---|
+| Đúng hoàn toàn | **34/38** (89,5%) | |
+| Thiếu ý | 3/38 | `q013` do truy xuất; `q027`, `q029` do LLM |
+| Sai lệch nhẹ | 1/38 | `q039` |
+
+Nếu chỉ xét lỗi của LLM trên ngữ cảnh được đưa vào, 35/38 câu đạt (92,1%). 37/38 câu (97,4%) không bịa và không mâu thuẫn với nguồn. Tác giả tự chấm, có bản tiền kiểm bằng AI hỗ trợ; chưa có người chấm thứ hai.
 
 **So sánh cách truy xuất** trên 40 câu trong phạm vi:
 
@@ -56,6 +66,16 @@ Hai câu còn lại bị LLM từ chối: `q010` là từ chối nhầm, còn `q
 | Vector (bge-m3) | 0,824 | 0,900 | 0,827 | 358 ms |
 | BM25 | 0,720 | 0,900 | 0,776 | 350 ms |
 | **Hybrid (RRF)** | **0,917** | **1,000** | **0,896** | 359 ms |
+
+Tách theo tập:
+
+| Cấu hình | Recall@5 dev (29 câu) | MRR@5 dev | Recall@5 test (11 câu) | MRR@5 test |
+|---|---|---|---|---|
+| Vector (bge-m3) | 0,775 | 0,779 | 0,955 | 0,955 |
+| BM25 | 0,666 | 0,743 | 0,864 | 0,864 |
+| Hybrid (RRF) | 0,902 | 0,879 | 0,955 | 0,939 |
+
+Trên 11 câu test, hybrid không hơn vector: Recall@5 bằng nhau và MRR@5 thấp hơn một chút. Lợi thế của hybrid trên toàn bộ 40 câu chủ yếu đến từ tập dev, và tập test quá nhỏ để kết luận chắc chắn.
 
 Báo cáo đầy đủ: [toàn trình](docs/eval/eval_e2e_v2.md) · [truy xuất](docs/eval/eval_retrieval_v2.md) · [đối chứng trên bộ 58 câu](docs/eval/eval_retrieval.md) · [chọn model LLM](docs/eval/spike_gemini_results.md) · [thực nghiệm cắt chunk](docs/eval/exp_chunking.md)
 
@@ -164,6 +184,8 @@ Các lệnh này lần lượt bật PostgreSQL, sinh `chunks.jsonl`, tạo bả
 bash scripts/start_all.sh
 ```
 
+> **Lưu ý:** script dừng mọi tiến trình đang chiếm các cổng 8000, 5173, 8501 và 8502, kể cả của dự án khác, trước khi khởi động.
+
 | Địa chỉ | Nội dung |
 |---|---|
 | http://localhost:5173/demo.html | Trang demo có chat widget |
@@ -191,6 +213,8 @@ Docker Compose cũng có sẵn bản build của console, chạy bằng nginx (s
 ```
 
 Widget chạy trong iframe nên không ảnh hưởng CSS của trang. Địa chỉ phục vụ widget phải có trong biến `CORS_ORIGINS` của API.
+
+Widget chỉ nhận `data-api-base` có origin trùng `VITE_API_BASE_URL` hoặc nằm trong `VITE_ALLOWED_API_ORIGINS` (cách nhau bằng dấu phẩy). Hai biến này đặt lúc build widget. Địa chỉ khác bị bỏ qua, để link lạ không lấy được mã phiên chat.
 
 ## API
 
@@ -269,7 +293,7 @@ npm --prefix admin-frontend test
 
 Test cần PostgreSQL tự bỏ qua khi không kết nối được. CI gồm ba job:
 
-- **Backend:** Ruff và toàn bộ pytest trên PostgreSQL thật. Job lỗi nếu số test DB khác 87 hoặc có test bị bỏ qua.
+- **Backend:** Ruff và toàn bộ pytest trên PostgreSQL thật. Job lỗi nếu số test DB khác 91 hoặc có test bị bỏ qua.
 - **`admin-frontend`:** chạy test và build trên Node 24.
 - **Docker:** build image.
 
@@ -285,7 +309,8 @@ Test của `frontend/` hiện chỉ chạy ở máy phát triển. CI dùng vect
 - **PDF quét ảnh phải OCR trước.** Console chỉ nhận PDF có lớp chữ, TXT và MD.
 - **Chưa nên nạp đè 13 văn bản gốc qua console.** Bảng chép tay (`manual_tables/`) và danh sách sửa lỗi OCR chỉ được ghép khi chạy `scripts/chunk.py`; nạp đè qua console sẽ thay chunk hiện có bằng bản thiếu các phần này.
 - **Quy mô một máy.** bge-m3 chạy trên CPU và mỗi tiến trình API giữ một bản riêng trong RAM, nên máy ít RAM chỉ nên chạy một tiến trình. Khi quá tải, API từ chối bớt thay vì xếp hàng mãi: mặc định tối đa 8 chat đồng thời (`MAX_CONCURRENT_CHATS`), chờ nhúng câu hỏi tối đa 30 giây (`EMBED_TIMEOUT_S`). Trả lời chậm hơn trong lúc có job nạp đang chạy.
-- **Chạy nhiều tiến trình.** Chỉ mục BM25 và prompt tự đồng bộ giữa các tiến trình, chậm nhất khoảng 30 giây. Bộ đếm tần suất cần `REDIS_URL` để dùng chung. Đặt sau reverse proxy thì phải chạy `uvicorn --proxy-headers` để giới hạn tần suất đúng theo IP.
+- **Chạy nhiều tiến trình.** Chỉ mục BM25 và prompt tự đồng bộ giữa các tiến trình, chậm nhất khoảng 30 giây. Bộ đếm tần suất cần `REDIS_URL` để dùng chung.
+- **Giới hạn tần suất theo IP sau proxy.** Uvicorn đã bật sẵn `--proxy-headers` nhưng mặc định chỉ tin proxy ở máy cục bộ (`127.0.0.1`, `::1`). Proxy ở container hoặc máy khác thì phải thêm `--forwarded-allow-ips` với địa chỉ của proxy, nếu không mọi người dùng bị tính chung một IP. Giao diện Streamlit trong Docker Compose cũng gọi API từ một IP duy nhất, nên mọi sinh viên dùng nó chia chung hạn mức chat (mặc định 10 câu mỗi phút).
 - **Dọn phiên chat còn làm bằng tay** trong console, chưa có lịch tự động.
 
 ## Tài liệu

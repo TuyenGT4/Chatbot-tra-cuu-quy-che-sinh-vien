@@ -19,6 +19,8 @@ Không tính `q040` (xem mục 4). `unverified` = LLM trả lời nhưng không 
 | xung_dot_331_543 | 9 | 9/9 (100.0%) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) |
 | TẤT CẢ | 40 | 38/40 (95.0%) | 0/40 (0.0%) | 0/40 (0.0%) | 2/40 (5.0%) | 2/40 (5.0%) |
 
+> **Đính chính (thêm tay sau khi rà soát):** công cụ đếm mọi câu trong phạm vi bị từ chối là "từ chối nhầm". Trong 2 câu ở bảng trên, chỉ `q010` là từ chối nhầm; `q002` là từ chối đúng vì kho thiếu văn bản được dẫn chiếu. Xem [`audit_special_cases_v2.md`](audit_special_cases_v2.md). Bảng số liệu gốc giữ nguyên.
+
 ## 2. Câu ngoài phạm vi: tỷ lệ từ chối đúng
 
 - Từ chối đúng: **9/9 (100.0%)**

@@ -59,7 +59,8 @@ Không cần nạp lại embedding. Nếu API đang giữ khóa bảng quá 10 g
 - Sửa tay chỉ nằm trong DB, không ghi ngược vào `chunks.jsonl`. Dựng lại DB từ file thì mất, nên cần giữ bản sao lưu.
 - Văn bản nạp qua RAG Ops Console (`documents.managed_by = 'console'`) được bỏ qua, và `db_check` không so chúng với file. `--force-override` đưa văn bản có trong file về lại bản của file; chunk bị thay được lưu vào `admin_audit_logs`. Nội dung nạp qua console chỉ nằm trong DB nên cần có trong bản sao lưu.
 - Khi nạp qua console, chunk đã sửa tay được giữ, trừ khi admin chọn ghi đè. Chunk sửa tay không còn trong bản mới thì bị tắt tìm kiếm (`manual_search_flag = FALSE`), nội dung vẫn giữ.
-- Chunk có trong DB nhưng không còn trong file chỉ bị cảnh báo, không tự xóa.
+- Với văn bản do file quản lý và có trong file, chunk cũ không còn trong file bị tắt tìm kiếm, không bị xóa; `db_check` vẫn cảnh báo. Nếu là chunk sửa tay thì `manual_search_flag` cũng về `FALSE` và có dòng `chunk.ingest_search_off` trong `admin_audit_logs` (người thực hiện `cli`). Văn bản không có trong file thì giữ nguyên.
+- Tắt văn bản ở trang quản trị sẽ ẩn mọi chunk của nó, kể cả chunk không còn trong file.
 - API đang chạy so `bm25_index_version` mỗi 30 giây và tự dựng lại chỉ mục khi con số đổi. `rag.ingest`, reindex, sửa chunk, bật/tắt văn bản và nạp qua console đều tăng số này.
 
 `rag.db_check` chỉ đọc, thoát mã 1 khi: còn migration chưa áp, `COLUMNS` lệch bảng, bảng trống, có embedding NULL, `doc_id` thiếu trong `documents`, chunk của văn bản đã tắt vẫn tìm được, hoặc (khi có `--chunks`) thiếu chunk so với file.

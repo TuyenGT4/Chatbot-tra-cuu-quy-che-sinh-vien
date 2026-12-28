@@ -32,6 +32,15 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
+Biến đặt trong `frontend/.env`, đọc lúc chạy dev hoặc build:
+
+| Biến | Ý nghĩa |
+|---|---|
+| `VITE_API_BASE_URL` | Địa chỉ API mặc định; bỏ trống thì dùng `http://127.0.0.1:8000` |
+| `VITE_ALLOWED_API_ORIGINS` | Các origin khác mà `?api=` (tức `data-api-base` của `embed.js`) được trỏ tới, cách nhau bằng dấu phẩy. Origin của `VITE_API_BASE_URL` luôn được phép. Địa chỉ ngoài danh sách bị bỏ qua kèm cảnh báo trên console |
+
+Khi chạy dev, `localhost` và `127.0.0.1` cùng cổng được coi là một.
+
 **Giao diện chat dự phòng**, cổng 8501. Biến `API_BASE_URL` mặc định là `http://127.0.0.1:8000`:
 
 ```bash
@@ -191,13 +200,13 @@ Khi số văn bản tăng nhiều, nên chuyển dữ liệu sang object storage
 
 | Job | Nội dung |
 |---|---|
-| `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác con số khóa trong `ci.yml` (hiện là 87) hoặc có test bị bỏ qua |
+| `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác con số khóa trong `ci.yml` (hiện là 91) hoặc có test bị bỏ qua |
 | `admin-frontend` | `npm ci`, test và build RAG Ops Console |
 | `docker-build` | Build image để chắc chắn `Dockerfile` còn dùng được, không push |
 
 **Vector giả trong CI.** Để không phải tải bge-m3 và tính embedding trên CPU ở mỗi lần chạy, `scripts/ci_seed_db.py` nạp 531 chunk bằng vector sinh từ hash của nội dung. CI vì vậy kiểm tra schema, truy vấn pgvector, bộ lọc hiệu lực, BM25 và API, nhưng không kiểm tra chất lượng ngữ nghĩa. Không chạy script này trên DB thật, vì nó ghi đè vector.
 
-Thêm hoặc bớt test có marker `db` thì phải sửa con số 87 trong `ci.yml`.
+Thêm hoặc bớt test có marker `db` thì phải sửa con số 91 trong `ci.yml`.
 
 ## 6. Kịch bản demo
 
