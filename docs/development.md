@@ -58,7 +58,32 @@ npm --prefix admin-frontend test
 npm --prefix admin-frontend run build
 ```
 
-Hai biến tùy chọn của API cho console: `REEMBED_TIMEOUT_S` (mặc định 30) là hạn chờ khi tính lại vector một chunk, `EVAL_REPORTS_DIR` (mặc định `docs/eval`) là thư mục báo cáo. `chunk_id` có ký tự `#`, nên khi gọi `/api/admin/chunks/<chunk_id>` phải mã hóa thành `%23`.
+Biến tùy chọn của API:
+
+| Biến | Mặc định | Tác dụng |
+|---|---|---|
+| `REEMBED_TIMEOUT_S` | 30 | Hạn chờ khi tính lại vector một chunk vừa sửa |
+| `EMBED_TIMEOUT_S` | 30 | Hạn chờ khi nhúng câu hỏi; quá hạn thì chat trả lỗi `embed_timeout` |
+| `MAX_CONCURRENT_CHATS` | 8 | Số lượt chat chạy cùng lúc trong một tiến trình; vượt quá trả 503 kèm `Retry-After` |
+| `INGEST_BATCH_SIZE` | 4 | Số chunk mỗi lô khi nạp văn bản qua console |
+| `REDIS_URL` | trống | Nơi giữ bộ đếm rate limit khi chạy nhiều tiến trình. Trống hoặc Redis lỗi thì đếm trong bộ nhớ |
+| `EVAL_REPORTS_DIR` | `docs/eval` | Thư mục báo cáo hiển thị ở console |
+
+**Vai trò tài khoản.** API kiểm tra quyền; console chỉ khóa nút tương ứng.
+
+| Vai trò | Quyền |
+|---|---|
+| `viewer` | Xem mọi màn hình, Retrieval Playground, chạy thử dọn phiên |
+| `editor` | Thêm: nạp văn bản, sửa chunk, bật/tắt văn bản, reindex, xuất mẫu Golden Set, thử sinh câu trả lời |
+| `super_admin` | Thêm: sửa và quay lại prompt, xóa phiên chat, quản lý tài khoản |
+
+`rag.create_admin` tạo `super_admin` nếu không có `--role`.
+
+**Nạp văn bản qua console.** API chỉ có một bản bge-m3, dùng chung cho chat, sửa chunk và nạp văn bản. Job chạy nền trong tiến trình API, tiến độ nằm ở bảng `ingestion_jobs`; API dừng giữa chừng thì job được ghi là lỗi và không có chunk nào bị đổi. File nhận: PDF có lớp chữ tối đa 15 MB và 300 trang, hoặc TXT, MD tối đa 2 MB.
+
+**Prompt.** Lần đầu khởi động, API chép `prompts/*.md` vào bảng `prompt_versions` làm v1, sau đó dùng bản đang bật trong DB. `rag.cli` và `eval/` vẫn đọc file, nên khi bật bản khác file thì số đo không phản ánh bản đó.
+
+`chunk_id` có ký tự `#`, nên khi gọi `/api/admin/chunks/<chunk_id>` phải mã hóa thành `%23`.
 
 **Hỏi thử trên dòng lệnh**, không cần API đang chạy:
 
@@ -78,11 +103,13 @@ docker compose --profile tools run --rm ingest
 docker compose restart api
 docker compose exec api python -m rag.create_admin --username admin
 docker compose --profile admin up -d admin-ui
+docker compose --profile admin up -d --build admin-console
 ```
 
 - `up` chạy `db`, `migrate` (áp migration rồi thoát), `api` và `ui`.
 - `ingest` nạp embedding thật, chỉ cần chạy một lần. API giữ chỉ mục BM25 trong RAM nên phải khởi động lại sau khi nạp.
 - `api` chỉ được đánh dấu healthy khi đã nạp xong bge-m3, lần đầu có thể mất vài phút. `ui` và `admin-ui` chờ `api`.
+- `admin-console` là RAG Ops Console bản build, ở `http://127.0.0.1:8503` (đổi bằng `ADMIN_CONSOLE_PORT`). nginx chuyển tiếp `/api` và `/health` tới `api`, nên rate limit theo IP và cột IP trong Audit Log thấy địa chỉ của nginx.
 - Trong mạng Compose, `api` gọi DB qua tên `db`, giao diện gọi API qua `http://api:8000`; các giá trị này ghi đè `.env`.
 
 ## 3. Tái tạo dữ liệu và số đo
@@ -164,13 +191,13 @@ Khi số văn bản tăng nhiều, nên chuyển dữ liệu sang object storage
 
 | Job | Nội dung |
 |---|---|
-| `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác con số khóa trong `ci.yml` (hiện là 66) hoặc có test bị bỏ qua |
+| `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác con số khóa trong `ci.yml` (hiện là 87) hoặc có test bị bỏ qua |
 | `admin-frontend` | `npm ci`, test và build RAG Ops Console |
 | `docker-build` | Build image để chắc chắn `Dockerfile` còn dùng được, không push |
 
 **Vector giả trong CI.** Để không phải tải bge-m3 và tính embedding trên CPU ở mỗi lần chạy, `scripts/ci_seed_db.py` nạp 531 chunk bằng vector sinh từ hash của nội dung. CI vì vậy kiểm tra schema, truy vấn pgvector, bộ lọc hiệu lực, BM25 và API, nhưng không kiểm tra chất lượng ngữ nghĩa. Không chạy script này trên DB thật, vì nó ghi đè vector.
 
-Thêm hoặc bớt test có marker `db` thì phải sửa con số 66 trong `ci.yml`.
+Thêm hoặc bớt test có marker `db` thì phải sửa con số 87 trong `ci.yml`.
 
 ## 6. Kịch bản demo
 

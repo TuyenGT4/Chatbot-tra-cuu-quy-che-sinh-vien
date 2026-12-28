@@ -29,7 +29,15 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 Số test hiện tại xem bảng "Số liệu hiện tại" trong `docs/tien-do-du-an.md`; các con số pytest ở trên là mốc lịch sử.
 
-Chưa làm: Phase 3 và việc còn mở, xem mục "Còn mở / Lộ trình tiếp theo" trong `docs/tien-do-du-an.md`. q010 bị Lớp 2 từ chối nhầm: hiện KHÔNG sửa prompt.
+- RAG Ops Console Phase 3 xong (2026-12-28), console đủ 8 màn hình (thêm Nạp văn bản và Prompt Ops; Vận hành & Kiểm toán thêm Runtime và Tài khoản & Phân quyền). Migration `0007_ingestion_prompts_rbac.sql` đã áp lên DB thật. Mã mới: `src/rag/ingestion/` (parser, làm sạch, đọc file, xem trước; `scripts/chunk.py` và `scripts/text_cleanup.py` gọi lại phần này) và trong `src/rag/api/`: `admin_ingestion.py` + `ingestion_service.py` + `background.py` (job nền), `model_worker.py` (hàng đợi bge-m3), `admin_prompts.py` + `prompt_store.py`, `admin_system.py` (tài khoản, runtime, thử sinh câu trả lời), `chat_gate.py`, `upload_limit.py`. Ràng buộc khi sửa mã:
+  - Mỗi tiến trình API chỉ có một bge-m3, mọi lần nhúng đi qua `ModelWorker`; không nhúng đồng bộ trong request nạp văn bản.
+  - Sửa parser xong thì `chunks.jsonl` sinh lại phải khớp SHA-256 cũ, trừ khi chủ đích đổi cách cắt (RULES.md §5).
+  - Endpoint ghi phải khai báo vai trò tối thiểu; giao diện chỉ khóa nút bằng `GuardedButton`/`useCan`.
+  - Chat dùng prompt đang bật trong bảng `prompt_versions`; `rag.cli` và `eval/` đọc file `prompts/*.md`.
+  - Thao tác làm đổi dữ liệu tìm kiếm phải tăng `bm25_index_version` trong cùng giao dịch.
+  - Không nạp đè 13 văn bản gốc qua console: đường này không ghép `manual_tables/`. Không nạp văn bản `[MOCK]` vào DB thật.
+
+Còn mở: báo cáo, slide, demo bảo vệ và hướng mở rộng dài hạn, xem mục "Còn mở / Lộ trình tiếp theo" trong `docs/tien-do-du-an.md`. q010 bị Lớp 2 từ chối nhầm: hiện KHÔNG sửa prompt.
 
 Lệnh chính:
 - `docker compose up -d` (đọc `POSTGRES_*` từ `.env`)
@@ -41,7 +49,7 @@ Lệnh chính:
 - `PYTHONPATH=src:. uv run python -m eval.run_eval` (đánh giá → docs/eval/eval_retrieval.md)
 - `PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000` (API GĐ4: `/health`, `/api/sessions`, `/api/documents`, `POST /api/chat` SSE; khởi động ~30 s để nạp bge-m3)
 - `PYTHONPATH=src uv run streamlit run ui/chat_app.py` (giao diện chat GĐ5, cổng 8501; cần API đang chạy, `API_BASE_URL` mặc định http://127.0.0.1:8000)
-- `PYTHONPATH=src uv run python -m rag.create_admin --username admin` (tạo admin, hỏi mật khẩu; `--reset` đặt lại) rồi `PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502`
+- `PYTHONPATH=src uv run python -m rag.create_admin --username admin` (tạo admin, hỏi mật khẩu; mặc định `super_admin`, đổi bằng `--role`; `--reset` đặt lại) rồi `PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502`
 - `npm --prefix admin-frontend run dev` (RAG Ops Console, cổng 5174; API không ở cổng 8000 thì đặt `ADMIN_API_TARGET` trong `admin-frontend/.env.local`); `npm --prefix admin-frontend test`, `npm --prefix admin-frontend run build`
 - `PYTHONPATH=src uv run python -m rag.cli ["câu hỏi"]` (hỏi đáp GĐ3; bỏ câu hỏi = tương tác; `--json`, `--no-stream`)
 - `PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids ...] [--merge] [--pause 25]` (chạy thử GĐ3 → docs/eval/gd3_trial_results.md; tốn 1 request Gemini/câu qua Lớp 1)

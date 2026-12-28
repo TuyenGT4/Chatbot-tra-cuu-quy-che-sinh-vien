@@ -49,8 +49,8 @@ Cập nhật: 2026-12-28. (Bản trong repo; bản gốc trong thư mục knowle
 - [x] Chạy thật `uvicorn rag.api.main:app`: khởi động ~27 s (nạp bge-m3 + BM25 336 chunk), `/health` ok, `/api/documents` 12 văn bản, câu ngoài phạm vi qua Lớp 1 trong ~0,35 s không gọi LLM và đã lưu vào DB
 - [x] Kiểm thật qua OpenRouter (fallback `openai_compat`, `FALLBACK_*`; Gemini vẫn 429 hết hạn mức nên mọi câu đi qua dự phòng): `rag.cli` câu B+ → 3,5 `[1835/QĐ-ĐHĐL - Điều 20, Khoản 2-5]`, khớp bảng gốc. `POST /api/chat` 2 lượt cùng phiên: lượt 1 `meta → delta×12 → sources → done` (7,6 s), lượt 2 "Thế còn điểm C+ thì sao?" trả C+ = 2,5 kèm 2 trích dẫn hợp lệ; `chat_messages` có đủ 4 bản ghi (user/assistant, status answered, nguồn 2 và 3)
 - Lưu ý `openrouter/free`: không ổn định, bước viết lại 4/5 lần ra câu độc lập đúng ("Điểm chữ C+ quy đổi sang thang điểm 4 là bao nhiêu?"), độ trễ 3–45 s, có lần trả nguyên câu gốc (hệ thống vẫn an toàn vì giữ câu gốc). Chưa kiểm nhánh trả lời bằng chính Gemini (chờ reset hạn mức)
-- [ ] Để GĐ6 (từ review, chưa làm): khóa nhúng bge-m3 chưa có timeout nên nhiều chat đồng thời có thể chiếm threadpool (cần giới hạn số chat đồng thời); chưa có dọn phiên cũ (TTL) và giới hạn số tin nhắn mỗi phiên; limiter theo IP cần `--proxy-headers` khi chạy sau reverse proxy
-- Lưu ý vận hành: bộ đếm rate limit nằm trong RAM của một tiến trình; nhiều worker cần Redis (GĐ6). Chạy: `PYTHONPATH=src uv run uvicorn rag.api.main:app --host 0.0.0.0 --port 8000`
+- [x] Tồn đọng từ review, đã xử lý sau: giới hạn 200 tin nhắn mỗi phiên (GĐ6), dọn phiên cũ bằng tay (Console Phase 2), timeout khi nhúng câu hỏi và giới hạn số chat đồng thời (Console Phase 3). Còn lại: limiter theo IP cần `--proxy-headers` khi chạy sau reverse proxy
+- Lưu ý vận hành: bộ đếm rate limit nằm trong RAM của một tiến trình; nhiều worker cần Redis (đã hỗ trợ `REDIS_URL` từ Console Phase 3). Chạy: `PYTHONPATH=src uv run uvicorn rag.api.main:app --host 0.0.0.0 --port 8000`
 
 ## GĐ5 — Admin + UI
 - [x] Giao diện chat sinh viên `ui/chat_app.py` (Streamlit, gọi `POST /api/chat` SSE): stream từng mẩu, hộp nguồn trích dẫn, cảnh báo OCR/chưa xác minh, thông báo từ chối Lớp 1/Lớp 2, giữ phiên qua `?s=<uuid>`, danh sách văn bản ở thanh bên. Lõi tách ở `src/rag/ui/` (api_client, turn). Test: `tests/test_ui_client.py` (19), `tests/test_ui_app.py` (8, AppTest). Đã chạy thật với API + Gemini: câu trong phạm vi có trích dẫn, câu ngoài phạm vi bị từ chối.
@@ -83,7 +83,7 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
 - Đuôi p95 độ trễ: 5 câu TTFT 11-20 s (q048; q036, q041, q042, q044) trong khi truy xuất vẫn 0,3-0,4 s, nên nghẽn ở phía gọi API/mạng.
 - Rà lại 2026-12-18 (`docs/eval/audit_special_cases_v2.md`): q002 là từ chối **đúng** (kho chỉ có câu dẫn chiếu, thiếu văn bản nguồn); chỉ q010 là từ chối nhầm, chưa xử lý (cần cải thiện truy xuất hoặc đổi prompt). Số chính thức 38/40 giữ nguyên.
 
-## Sau GĐ6 — Hoàn thiện và RAG Ops Console Phase 1, Phase 2 ✅ (2026-12-28)
+## Sau GĐ6 — Hoàn thiện và RAG Ops Console Phase 1, 2, 3 ✅ (2026-12-28)
 - [x] **Đóng gói (2026-12-17 → 12-18):** dọn artifact sinh tự động khỏi Git, test tự dựng `chunks.jsonl` khi thiếu, Ruff, Docker nhiều giai đoạn, GitHub Actions CI
 - [x] **Thực nghiệm và rà soát (commit 2026-12-22):**
   - Cắt chunk (`docs/eval/exp_chunking.md`): giữ cấu hình hiện tại (C2), không lọt điều khoản 331 cũ (0/9, so với 6/9 khi cắt theo cửa sổ token)
@@ -100,25 +100,35 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
   - **Vận hành & Kiểm toán:** Audit Log chỉ cho thêm dòng (trigger chặn sửa, xóa), ghi cùng giao dịch với thay đổi; dọn phiên chat cũ bằng tay, bắt buộc chạy thử trước; xem 5 báo cáo Eval
   - Migration `0006_chunk_governance_and_audit.sql` đã áp lên DB thật sau khi sao lưu; 531 chunk và vector giữ nguyên
   - Kiểm thử trên Chrome thật với database tạm: các luồng trên đạt; phát hiện và sửa lỗi bảng Markdown rộng bẻ đôi số
+- [x] **RAG Ops Console Phase 3 (2026-12-28):** nạp văn bản có kiểm soát, Prompt Ops, phân quyền và gia cố vận hành; console có đủ 8 màn hình
+  - **Nạp văn bản:** bốn bước (thông tin và file → xem trước chunk → khác biệt → theo dõi job). Bản xem trước không ghi DB; job chạy nền, tải lại trang vẫn theo dõi tiếp được, lỗi hoặc hủy thì không chunk nào bị đổi. Văn bản mới ở trạng thái tắt. Chunk đã sửa tay được giữ, trừ khi quản trị viên chọn ghi đè
+  - **Một bản bge-m3:** chat, sửa chunk và job nạp dùng chung một model qua hàng đợi ưu tiên. Đo bằng model thật trên DB tạm: nạp 40 chunk mất 82 s, hoặc 116 s khi có câu hỏi xen kẽ; truy xuất p50 là 1,0 s lúc rảnh và 2,4 s khi đang nạp
+  - **Parser dùng chung:** `scripts/chunk.py` và `scripts/text_cleanup.py` chuyển phần lõi sang `src/rag/ingestion/`; `chunks.jsonl` sinh lại giống từng byte bản trước khi tách (SHA-256 `92493b72…89b9b2`)
+  - **Prompt Ops:** phiên bản prompt trong DB, luật an toàn chặn bản thiếu câu từ chối hoặc hướng dẫn trích dẫn, so khác biệt theo dòng có thu gọn, quay lại bản cũ. `rag.cli` và `eval/` vẫn đọc file trong `prompts/`
+  - **Phân quyền:** `viewer`, `editor`, `super_admin`, API kiểm tra ở từng thao tác; không khóa hay hạ quyền được Super Admin cuối cùng
+  - **Gia cố vận hành:** `EMBED_TIMEOUT_S=30`, `MAX_CONCURRENT_CHATS=8`, `REDIS_URL` tùy chọn cho rate limit (mặc định `memory://`), đồng bộ BM25 qua `bm25_index_version`, service `admin-console` (nginx) trong Compose profile `admin`
+  - Migration `0007_ingestion_prompts_rbac.sql` đã áp lên DB thật sau khi sao lưu; 13 văn bản, 531 chunk và vector giữ nguyên
+  - Kiểm thử trên Chrome thật với database tạm, model và LLM giả: 67/67 kiểm tra đạt ở 1280 và 1440 px. Ba điểm hiển thị phát hiện trong lượt này đã được sửa và kiểm lại với API giả lập
 
 ### Số liệu hiện tại (chạy lại trên máy phát triển 2026-12-28)
 
 | Hạng mục | Kết quả |
 |---|---|
-| Backend, test không cần DB | 613 passed |
-| Backend, test cần DB | 66 passed (`ci.yml` khóa đúng con số này) |
-| RAG Ops Console (`admin-frontend/`) | 70 passed |
+| Backend, test không cần DB | 661 passed |
+| Backend, test cần DB | 87 passed (`ci.yml` khóa đúng con số này) |
+| RAG Ops Console (`admin-frontend/`) | 106 passed |
 | Chat widget (`frontend/`) | 12 passed |
 | Văn bản | 13, trong đó 12 bật mặc định (trừ QĐ 1030) |
 | Chunk | 531, trong đó 336 tìm được mặc định |
 
 ## Còn mở / Lộ trình tiếp theo
 
-**Kỹ thuật**
-- [ ] **Phase 3:** nạp văn bản có kiểm soát (Dry-run/Diff + Background Job); Prompt Ops; RBAC; Production hardening
-- [ ] Chạy nốt 7/10 lượt đánh giá đa lượt; xử lý q010
-
 **Đồ án**
 - [ ] Hoàn thiện báo cáo
 - [ ] Slide
 - [ ] Kịch bản demo bảo vệ
+
+**Hướng mở rộng dài hạn**
+- Đánh giá: chạy nốt 7/10 lượt đa lượt, xử lý q010, lập golden set v3 từ câu hỏi thật xuất trong Nhật ký & Trace
+- Nạp dữ liệu: OCR cho PDF quét ảnh ngay trong console, ghép `manual_tables/` khi cập nhật 13 văn bản gốc
+- Quy mô: tách bge-m3 thành dịch vụ riêng để chạy nhiều tiến trình API, tự động dọn phiên chat cũ
