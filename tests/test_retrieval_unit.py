@@ -330,3 +330,32 @@ def test_retriever_survives_concurrent_index_rebuilds(monkeypatch):
     for t in threads:
         t.join()
     assert not errors
+
+
+def test_bm25_rebuild_only_tokenizes_changed_chunks():
+    from rag.retrieval.bm25_search import BM25Index
+
+    seen = []
+
+    def tokenizer(text):
+        seen.append(text)
+        return text.split()
+    rows = [{"chunk_id": f"mock#{i}", "content": f"[MOCK] chunk {i}"} for i in range(3)]
+    first = BM25Index.build(rows, tokenizer)
+    second = BM25Index.build([*rows[:2], {**rows[2], "content": "[MOCK] đã sửa"}], tokenizer)
+    assert len(seen) == 4 and seen[-1] == "[MOCK] đã sửa"
+    assert first.bm25.doc_freqs[:2] == second.bm25.doc_freqs[:2] and "sửa" in second.bm25.doc_freqs[2]
+
+
+def test_bm25_finds_new_words_after_chunk_text_changes():
+    """Cache tách từ khóa theo toàn bộ văn bản: sửa nội dung cùng chunk_id thì từ mới tìm được, từ cũ hết khớp."""
+    from rag.retrieval.bm25_search import BM25Index
+
+    rows = [{"chunk_id": f"mock#{i}", "doc_id": "mock", "tim_kiem_mac_dinh": True,
+             "content": f"[MOCK] mục{i} từcũ{i}"} for i in range(5)]
+    before = BM25Index.build(rows)
+    after = BM25Index.build([{**rows[0], "content": "[MOCK] mục0 từmới0"}, *rows[1:]])
+
+    assert [c.chunk_id for c in before.search("từcũ0")] == ["mock#0"] and before.search("từmới0") == []
+    assert [c.chunk_id for c in after.search("từmới0")] == ["mock#0"] and after.search("từcũ0") == []
+    assert [c.chunk_id for c in after.search("từcũ3")] == ["mock#3"]

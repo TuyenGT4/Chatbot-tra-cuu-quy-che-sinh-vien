@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from types import MappingProxyType
 from typing import Any
 
@@ -18,6 +19,7 @@ from .types import Candidate
 from .validity_filter import DEFAULT_FILTER, RetrievalFilter
 
 BM25_CANDIDATES = 20
+TOKEN_CACHE_SIZE = 2048  # số chunk giữ sẵn kết quả tách từ, đủ cho kho hiện tại (531)
 _FILTER_COLUMNS = ("doc_id", "chu_de", "ap_dung", "tim_kiem_mac_dinh")
 
 _LOAD_SQL = """
@@ -32,6 +34,12 @@ def index_text(row: Mapping[str, Any]) -> str:
     return "\n".join(p for p in parts if p)
 
 
+@lru_cache(maxsize=TOKEN_CACHE_SIZE)
+def _chunk_tokens(tokenizer: Callable[[str], list[str]], text: str) -> tuple[str, ...]:
+    """Tách từ chiếm gần hết thời gian dựng chỉ mục và giữ GIL; nhớ lại nên sửa một chunk không làm chậm `/api/chat`."""
+    return tuple(tokenizer(text))
+
+
 @dataclass(frozen=True)
 class BM25Index:
     chunk_ids: tuple[str, ...]
@@ -43,7 +51,7 @@ class BM25Index:
     def build(cls, rows: Sequence[Mapping[str, Any]], tokenizer: Callable[[str], list[str]] = tokenize) -> BM25Index:
         if not rows:
             raise ValueError("Không có chunk nào để dựng chỉ mục BM25")
-        corpus = [tokenizer(index_text(r)) for r in rows]
+        corpus = [_chunk_tokens(tokenizer, index_text(r)) for r in rows]
         metas = tuple(MappingProxyType({k: r.get(k) for k in _FILTER_COLUMNS}) for r in rows)
         return cls(tuple(r["chunk_id"] for r in rows), metas, BM25Okapi(corpus), tokenizer)
 

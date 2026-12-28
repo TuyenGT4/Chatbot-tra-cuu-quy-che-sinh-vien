@@ -21,6 +21,7 @@ from test_migrations_db import (  # noqa: E402,F401  (fixture `conn`, `migrated`
 )
 
 from rag.api.admin_service import set_document_active  # noqa: E402
+from rag.api.audit import Actor  # noqa: E402
 from rag.api.playground import Playground  # noqa: E402
 from rag.api.repository import PgChatRepository  # noqa: E402
 from rag.api.repository_admin import PgAdminRepository  # noqa: E402
@@ -170,10 +171,11 @@ def test_failed_bm25_rebuild_leaves_database_unchanged(migrated, pool, tmp_path)
                     '"tim_kiem_mac_dinh": true}\n{"chunk_id": "mock_b#2", "doc_id": "mock_b", "citation": "[MOCK]", '
                     '"text": "[MOCK]", "tim_kiem_mac_dinh": false}\n', encoding="utf-8")
     repo = PgAdminRepository(pool)
-    before = repo.search_flags()
     with pytest.raises(ZeroDivisionError):
-        set_document_active(repo, lambda: 1 / 0, path, "mock_b", False)
-    assert repo.search_flags() == before == {"mock_a#1": True, "mock_b#1": True, "mock_b#2": False}
-    assert repo.inactive_doc_ids() == set()
+        set_document_active(repo, lambda conn: 1 / 0, path, "mock_b", False, Actor("admin"))
+    with repo.transaction() as tx:
+        assert tx.search_flags() == {"mock_a#1": True, "mock_b#1": True, "mock_b#2": False}
+        assert tx.inactive_doc_ids() == set()
+    assert migrated.execute("SELECT count(*) FROM admin_audit_logs").fetchone() == (0,)
     noisy = {d.doc_id: d.n_noisy for d in repo.list_documents()}
     assert noisy == {"mock_a": 0, "mock_b": 1}

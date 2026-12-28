@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = Field(60, ge=1, le=1440, alias="JWT_EXPIRE_MINUTES")
     rate_limit_login: str = Field("5/minute", alias="RATE_LIMIT_LOGIN")
     chunks_path: str = Field("dataset_processed/chunks.jsonl", alias="CHUNKS_PATH")
+    # Hạn chờ khi nhúng lại một chunk admin vừa sửa; quá hạn trả 504 và giữ dữ liệu cũ
+    reembed_timeout_s: float = Field(30.0, gt=0, le=80, alias="REEMBED_TIMEOUT_S")
+    eval_reports_dir: str = Field("docs/eval", alias="EVAL_REPORTS_DIR")
 
     @property
     def cors_origin_list(self) -> list[str]:

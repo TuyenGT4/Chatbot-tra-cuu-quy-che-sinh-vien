@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from rag.config import get_settings  # noqa: E402
 from rag.db_check import check_db  # noqa: E402
-from rag.ingest import INSERT_SQL, chunk_to_row, column_mismatch, ingest  # noqa: E402
+from rag.ingest import COLUMNS, INSERT_SQL, KEEP_MANUAL, chunk_to_row, column_mismatch, ingest  # noqa: E402
 from rag.migrate import MIGRATIONS_DIR, applied_versions, apply_migrations, load_migrations  # noqa: E402
 
 
@@ -91,15 +91,18 @@ def test_upgrade_from_pre_migration_database_keeps_data(conn):
 
     conn.execute((MIGRATIONS_DIR / "0001_baseline.sql").read_text(encoding="utf-8"))
     register_vector(conn)
-    conn.execute(INSERT_SQL, chunk_to_row(mock_chunk(), FakeEmbedder().encode(["x"])[0]))
+    # Bảng cũ chưa có cột manual_override nên bỏ điều kiện của ingest hiện tại
+    conn.execute(INSERT_SQL.removesuffix(KEEP_MANUAL), chunk_to_row(mock_chunk(), FakeEmbedder().encode(["x"])[0]))
     conn.commit()
-    row_sql = "SELECT c::text FROM chunks c"
+    row_sql = f"SELECT {', '.join(COLUMNS)}, updated_at FROM chunks"
     before = conn.execute(row_sql).fetchall()
     conn.commit()
 
     apply_migrations(conn)
 
-    assert conn.execute(row_sql).fetchall() == before
+    after = conn.execute(row_sql).fetchall()
+    assert [[str(v) for v in row] for row in after] == [[str(v) for v in row] for row in before]
+    assert conn.execute("SELECT manual_override, manual_search_flag FROM chunks").fetchall() == [(False, None)]
     assert conn.execute("SELECT doc_id, is_active FROM documents").fetchall() == [("mock_a", True)]
 
 

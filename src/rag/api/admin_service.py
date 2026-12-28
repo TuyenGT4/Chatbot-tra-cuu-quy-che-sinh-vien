@@ -1,7 +1,9 @@
 """Nghiệp vụ quản trị văn bản: bật/tắt hiệu lực và re-index cờ tìm kiếm từ `chunks.jsonl`.
 
-Nguyên tắc (RULES.md §2): cờ `tim_kiem_mac_dinh` của chunk = (cờ gốc trong chunks.jsonl) VÀ (văn bản đang bật).
+Nguyên tắc (RULES.md §2): cờ `tim_kiem_mac_dinh` của chunk = (lựa chọn của admin nếu đã sửa tay, không thì cờ gốc trong
+chunks.jsonl) VÀ (văn bản đang bật).
 Nhờ vậy tắt rồi bật lại một văn bản KHÔNG làm lộ các chunk vốn bị loại (mẫu biểu, điều khoản đã bị sửa đổi).
+Mỗi thao tác là một giao dịch gồm cả audit log và bước dựng BM25; chỉ mục mới chỉ được dùng sau khi commit.
 Không đụng vào embedding: re-index ở đây chỉ đồng bộ cờ rồi dựng lại chỉ mục BM25 trong RAM; chunk có trong file
 mà chưa có trong DB chỉ được báo cáo, nạp bằng `python -m rag.ingest`.
 """
@@ -10,12 +12,14 @@ from __future__ import annotations
 import logging
 import threading
 from collections import Counter
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from ..ingest import iter_chunks
-from .repository_admin import AdminRepository
+from .audit import Actor, AuditEntry
+from .repository_admin import AdminRepository, AdminTx
 
 logger = logging.getLogger(__name__)
 
@@ -34,9 +38,15 @@ class ReindexReport:
     searchable: int
 
 
-def desired_flags(file_chunks: Iterable[dict], inactive_docs: set[str]) -> dict[str, bool]:
-    return {c["chunk_id"]: bool(c.get("tim_kiem_mac_dinh")) and c["doc_id"] not in inactive_docs
-            for c in file_chunks}
+ManualFlags = Mapping[str, tuple[str, bool]]  # chunk_id -> (doc_id, lựa chọn của admin)
+PrepareIndex = Callable[[Any], Callable[[], None]]
+
+
+def desired_flags(file_chunks: Iterable[dict], inactive_docs: set[str], manual: ManualFlags | None = None
+                  ) -> dict[str, bool]:
+    """Cờ đúng của mọi chunk trong file, cộng các chunk sửa tay (kể cả khi file không còn chunk đó)."""
+    base = {c["chunk_id"]: (c["doc_id"], bool(c.get("tim_kiem_mac_dinh"))) for c in file_chunks}
+    return {cid: flag and doc_id not in inactive_docs for cid, (doc_id, flag) in {**base, **(manual or {})}.items()}
 
 
 def read_chunks(path: str | Path) -> list[dict]:
@@ -50,48 +60,52 @@ def read_chunks(path: str | Path) -> list[dict]:
         raise ChunksFileError("File chunks.jsonl không đọc được hoặc sai định dạng.") from exc
 
 
-def eligible_counts(path: str | Path) -> dict[str, int]:
-    """Số chunk tìm được của mỗi văn bản NẾU đang bật (theo cờ gốc trong chunks.jsonl)."""
-    return dict(Counter(c["doc_id"] for c in read_chunks(path) if c.get("tim_kiem_mac_dinh")))
+def eligible_counts(path: str | Path, manual: ManualFlags | None = None) -> dict[str, int]:
+    """Số chunk tìm được của mỗi văn bản NẾU đang bật."""
+    chunks = read_chunks(path)
+    doc_of = {c["chunk_id"]: c["doc_id"] for c in chunks} | {cid: d for cid, (d, _) in (manual or {}).items()}
+    return dict(Counter(doc_of[cid] for cid, flag in desired_flags(chunks, set(), manual).items() if flag))
 
 
-def _sync(repo: AdminRepository, rebuild_index: Callable[[], None], chunks: list[dict]) -> ReindexReport:
-    """Đồng bộ cờ tìm kiếm theo trạng thái văn bản hiện tại rồi dựng lại BM25 (gọi trong ADMIN_LOCK)."""
-    flags = desired_flags(chunks, repo.inactive_doc_ids())
-    existing = repo.existing_chunk_ids()  # một truy vấn cho cả lượt, không gọi lại theo từng chunk
-    present = {cid: flag for cid, flag in flags.items() if cid in existing}
-    before = repo.search_flags()
-    changed = repo.apply_search_flags(present)
-    try:
-        rebuild_index()
-    except Exception:
-        # Trả đúng cờ cũ của từng chunk đã đổi (không bật cả văn bản: sẽ lộ mẫu biểu, điều khoản đã bị sửa đổi)
-        logger.exception("Dựng lại BM25 lỗi, hoàn lại cờ tìm kiếm của các chunk vừa đổi")
-        repo.apply_search_flags({cid: before[cid] for cid, flag in present.items() if before[cid] != flag})
-        raise
-    return ReindexReport(file_chunks=len(chunks), missing_in_db=len(flags) - len(present), changed=changed,
-                         searchable=sum(present.values()))
+def _sync(tx: AdminTx, chunks: list[dict]) -> tuple[ReindexReport, dict[str, bool], dict[str, bool]]:
+    """Đồng bộ cờ theo trạng thái văn bản hiện tại. Trả (báo cáo, cờ cũ, cờ mới của các chunk đã đổi)."""
+    flags = desired_flags(chunks, tx.inactive_doc_ids(), tx.manual_flags())
+    current = tx.search_flags()  # một truy vấn cho cả lượt, không gọi lại theo từng chunk
+    present = {cid: flag for cid, flag in flags.items() if cid in current}
+    after = {cid: flag for cid, flag in present.items() if current[cid] != flag}
+    tx.apply_search_flags(after)
+    missing = sum(c["chunk_id"] not in current for c in chunks)
+    report = ReindexReport(file_chunks=len(chunks), missing_in_db=missing, changed=len(after),
+                           searchable=sum(present.values()))
+    return report, {cid: current[cid] for cid in after}, after
 
 
-def reindex(repo: AdminRepository, rebuild_index: Callable[[], None], chunks_path: str | Path) -> ReindexReport:
+def reindex(repo: AdminRepository, prepare_index: PrepareIndex, chunks_path: str | Path, actor: Actor
+            ) -> ReindexReport:
     with ADMIN_LOCK:
-        return _sync(repo, rebuild_index, read_chunks(chunks_path))
+        chunks = read_chunks(chunks_path)
+        with repo.transaction() as tx:
+            report, before, after = _sync(tx, chunks)
+            tx.audit(actor, AuditEntry("index.reindex", "index", None, {"tim_kiem_mac_dinh": before},
+                                       {"tim_kiem_mac_dinh": after, "searchable": report.searchable}))
+            install_index = prepare_index(tx.conn)
+        install_index()
+    return report
 
 
-def set_document_active(repo: AdminRepository, rebuild_index: Callable[[], None], chunks_path: str | Path,
-                        doc_id: str, is_active: bool) -> ReindexReport | None:
-    """Đổi trạng thái rồi đồng bộ cờ + BM25. Trả None nếu không có văn bản `doc_id`.
-
-    Nếu đồng bộ lỗi sau khi đã đổi `is_active`, hoàn lại trạng thái cũ (cờ chunk do `_sync` tự hoàn) để `documents` và
-    cờ của chunk không lệch nhau (lỗi vẫn được ném ra cho API trả 500; tìm kiếm luôn an toàn nhờ lớp chặn ở `finalize`)."""
+def set_document_active(repo: AdminRepository, prepare_index: PrepareIndex, chunks_path: str | Path,
+                        doc_id: str, is_active: bool, actor: Actor) -> ReindexReport | None:
+    """Đổi trạng thái rồi đồng bộ cờ + BM25. Trả None nếu không có văn bản `doc_id`."""
     with ADMIN_LOCK:
-        chunks = read_chunks(chunks_path)  # đọc trước để lỗi file không để lại trạng thái nửa vời
-        was_active = doc_id not in repo.inactive_doc_ids()
-        if not repo.set_document_active(doc_id, is_active):
-            return None
-        try:
-            return _sync(repo, rebuild_index, chunks)
-        except Exception:
-            logger.exception("Đồng bộ sau khi đổi trạng thái %s lỗi, hoàn lại is_active=%s", doc_id, was_active)
-            repo.set_document_active(doc_id, was_active)
-            raise
+        chunks = read_chunks(chunks_path)
+        with repo.transaction() as tx:
+            was_active = tx.set_document_active(doc_id, is_active)
+            if was_active is None:
+                return None
+            report, before, after = _sync(tx, chunks)
+            tx.audit(actor, AuditEntry("document.set_active", "document", doc_id,
+                                       {"is_active": was_active, "tim_kiem_mac_dinh": before},
+                                       {"is_active": is_active, "tim_kiem_mac_dinh": after}))
+            install_index = prepare_index(tx.conn)
+        install_index()
+    return report

@@ -92,7 +92,11 @@ class HybridRetriever:
     def rebuild_bm25_index(self) -> None:
         """Dựng lại chỉ mục BM25 từ DB (gọi sau khi admin cập nhật văn bản)."""
         with self.pool.connection() as conn:
-            self._bm25 = load_bm25_index(conn)
+            self.install_bm25_index(load_bm25_index(conn))
+
+    def install_bm25_index(self, index: BM25Index) -> None:
+        """Thay chỉ mục bằng một phép gán: truy vấn đang chạy thấy chỉ mục cũ hoặc mới, không bao giờ dở dang."""
+        self._bm25 = index
 
     def retrieve(
         self,

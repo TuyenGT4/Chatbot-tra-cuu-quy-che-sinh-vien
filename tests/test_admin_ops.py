@@ -278,9 +278,9 @@ def test_reindex_and_toggle_report_bm25_sync(ops):
 
 
 def _fail_rebuild(svc):
-    def boom():
+    def boom(conn):
         raise RuntimeError("[MOCK] dựng BM25 lỗi")
-    svc.rebuild_index = boom
+    svc.prepare_index = boom
 
 
 @pytest.mark.parametrize("start_active", [True, False])
@@ -308,15 +308,17 @@ def test_failed_reindex_restores_drifted_flags_as_they_were(env):
     assert repo.chunks == before
 
 
-def test_synced_index_keeps_old_timestamp_when_rebuild_fails():
-    ok = SyncedIndex(lambda: None)
-    assert ok.synced_at is None
-    ok.rebuild()
-    first = ok.synced_at
-    ok._rebuild = lambda: 1 / 0
+def test_synced_index_only_changes_when_installed():
+    installed = []
+    index = SyncedIndex(lambda conn: 1 / conn, installed.append)
+    install = index.prepare(2)
+    assert installed == [] and index.synced_at is None  # mới dựng, chưa dùng
+    install()
+    first = index.synced_at
+    assert installed == [0.5] and first is not None
     with pytest.raises(ZeroDivisionError):
-        ok.rebuild()
-    assert first is not None and ok.synced_at == first
+        index.prepare(0)
+    assert installed == [0.5] and index.synced_at == first
 
 
 # ---------------- playground ----------------

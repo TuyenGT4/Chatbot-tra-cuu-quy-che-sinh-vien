@@ -44,3 +44,7 @@ class BgeM3Embedder:
             show_progress_bar=False,
         )
         return [v.tolist() for v in vecs]
+
+    def count_tokens(self, text: str) -> int:
+        """Số token gồm cả token đặc biệt, cùng cách đếm với scripts/chunk.py."""
+        return len(self._ensure().tokenizer(text, add_special_tokens=True)["input_ids"])

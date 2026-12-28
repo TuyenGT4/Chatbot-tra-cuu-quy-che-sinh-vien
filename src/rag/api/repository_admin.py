@@ -7,9 +7,12 @@ Nhật ký và thống kê hỏi đáp nằm ở `repository_ops.py`.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Protocol
+from typing import Any, Protocol
+
+from .audit import Actor, AuditEntry, insert_audit, write_transaction
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,24 @@ class LogEntry:
     warning_codes: tuple[str, ...] = ()
 
 
+class AdminTx(Protocol):
+    """Các thao tác trong một giao dịch ghi; ném lỗi thì hoàn tác tất cả."""
+
+    conn: Any
+
+    def set_document_active(self, doc_id: str, is_active: bool) -> bool | None: ...
+
+    def inactive_doc_ids(self) -> set[str]: ...
+
+    def manual_flags(self) -> dict[str, tuple[str, bool]]: ...
+
+    def search_flags(self) -> dict[str, bool]: ...
+
+    def apply_search_flags(self, flags: Mapping[str, bool]) -> None: ...
+
+    def audit(self, actor: Actor, entry: AuditEntry) -> None: ...
+
+
 class AdminRepository(Protocol):
     def get_user(self, username: str) -> AdminUser | None: ...
 
@@ -59,15 +80,9 @@ class AdminRepository(Protocol):
 
     def list_documents(self) -> list[AdminDocument]: ...
 
-    def set_document_active(self, doc_id: str, is_active: bool) -> bool: ...
+    def manual_flags(self) -> dict[str, tuple[str, bool]]: ...
 
-    def inactive_doc_ids(self) -> set[str]: ...
-
-    def existing_chunk_ids(self) -> set[str]: ...
-
-    def search_flags(self) -> dict[str, bool]: ...
-
-    def apply_search_flags(self, flags: Mapping[str, bool]) -> int: ...
+    def transaction(self) -> AbstractContextManager[AdminTx]: ...
 
 
 _DOCUMENTS_SQL = """
@@ -79,6 +94,44 @@ FROM documents d LEFT JOIN chunks c ON c.doc_id = d.doc_id
 GROUP BY d.doc_id
 ORDER BY d.so_hieu, d.doc_id
 """
+
+
+def _manual_flags(conn) -> dict[str, tuple[str, bool]]:
+    """chunk_id -> (doc_id, lựa chọn của admin) của các chunk đã sửa tay."""
+    rows = conn.execute("SELECT chunk_id, doc_id, manual_search_flag FROM chunks WHERE manual_override").fetchall()
+    return {cid: (doc_id, flag) for cid, doc_id, flag in rows}
+
+
+class PgAdminTx:
+    def __init__(self, conn) -> None:
+        self.conn = conn
+
+    def set_document_active(self, doc_id: str, is_active: bool) -> bool | None:
+        """Trả trạng thái TRƯỚC khi đổi, None nếu không có văn bản."""
+        row = self.conn.execute("SELECT is_active FROM documents WHERE doc_id = %s FOR UPDATE", [doc_id]).fetchone()
+        if row is None:
+            return None
+        self.conn.execute("UPDATE documents SET is_active = %s, updated_at = now() WHERE doc_id = %s",
+                          [is_active, doc_id])
+        return row[0]
+
+    def inactive_doc_ids(self) -> set[str]:
+        return {r[0] for r in self.conn.execute("SELECT doc_id FROM documents WHERE NOT is_active").fetchall()}
+
+    def manual_flags(self) -> dict[str, tuple[str, bool]]:
+        return _manual_flags(self.conn)
+
+    def search_flags(self) -> dict[str, bool]:
+        """Cờ `tim_kiem_mac_dinh` hiện tại của mọi chunk trong DB."""
+        return dict(self.conn.execute("SELECT chunk_id, tim_kiem_mac_dinh FROM chunks").fetchall())
+
+    def apply_search_flags(self, flags: Mapping[str, bool]) -> None:
+        with self.conn.cursor() as cur:
+            cur.executemany("UPDATE chunks SET tim_kiem_mac_dinh = %s, updated_at = now() WHERE chunk_id = %s",
+                            [(flag, chunk_id) for chunk_id, flag in flags.items()])
+
+    def audit(self, actor: Actor, entry: AuditEntry) -> None:
+        insert_audit(self.conn, actor, entry)
 
 
 class PgAdminRepository:
@@ -110,32 +163,11 @@ class PgAdminRepository:
         with self.pool.connection() as conn:
             return [AdminDocument(*r) for r in conn.execute(_DOCUMENTS_SQL).fetchall()]
 
-    def set_document_active(self, doc_id: str, is_active: bool) -> bool:
-        sql = "UPDATE documents SET is_active = %s, updated_at = now() WHERE doc_id = %s"
+    def manual_flags(self) -> dict[str, tuple[str, bool]]:
         with self.pool.connection() as conn:
-            cur = conn.execute(sql, [is_active, doc_id])
-        return cur.rowcount > 0
+            return _manual_flags(conn)
 
-    def inactive_doc_ids(self) -> set[str]:
-        with self.pool.connection() as conn:
-            return {r[0] for r in conn.execute("SELECT doc_id FROM documents WHERE NOT is_active").fetchall()}
-
-    def existing_chunk_ids(self) -> set[str]:
-        with self.pool.connection() as conn:
-            return {r[0] for r in conn.execute("SELECT chunk_id FROM chunks").fetchall()}
-
-    def search_flags(self) -> dict[str, bool]:
-        """Cờ `tim_kiem_mac_dinh` hiện tại của mọi chunk (để hoàn tác khi dựng BM25 lỗi)."""
-        with self.pool.connection() as conn:
-            return dict(conn.execute("SELECT chunk_id, tim_kiem_mac_dinh FROM chunks").fetchall())
-
-    def apply_search_flags(self, flags: Mapping[str, bool]) -> int:
-        """Đặt `tim_kiem_mac_dinh` theo `flags` trong MỘT giao dịch; chỉ chạm dòng thực sự đổi. Trả số dòng đổi."""
-        sql = ("UPDATE chunks SET tim_kiem_mac_dinh = %s, updated_at = now() "
-               "WHERE chunk_id = %s AND tim_kiem_mac_dinh IS DISTINCT FROM %s")
-        changed = 0
-        with self.pool.connection() as conn, conn.transaction(), conn.cursor() as cur:
-            for chunk_id, flag in flags.items():
-                cur.execute(sql, [flag, chunk_id, flag])
-                changed += cur.rowcount
-        return changed
+    @contextmanager
+    def transaction(self):
+        with write_transaction(self.pool) as conn:
+            yield PgAdminTx(conn)

@@ -63,6 +63,8 @@ services:
       - hf_cache:/hf-cache
       # Trang quản trị (reindex, bật/tắt văn bản) đọc CHUNKS_PATH=dataset_processed/chunks.jsonl.
       - ./dataset_processed:/app/dataset_processed:ro
+      # Tab "Báo cáo Eval" của RAG Ops Console (image không chứa docs/).
+      - ./docs/eval:/app/docs/eval:ro
     healthcheck:
       test:
         - CMD

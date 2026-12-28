@@ -10,9 +10,12 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from rag.ingest import (  # noqa: E402
+    AUDIT_FORCE_SQL,
     COLUMNS,
+    FORCE_INSERT_SQL,
     INSERT_SQL,
     KEEP_INACTIVE_SQL,
+    MANUAL_IDS_SQL,
     SYNC_DOCUMENTS_SQL,
     build_records,
     chunk_to_row,
@@ -71,9 +74,10 @@ class FakeEmbedder:
 
 
 class FakeCursor:
-    def __init__(self):
+    def __init__(self, manual=()):
         self.rows = []
         self.executed = []
+        self.manual = manual
 
     def __enter__(self):
         return self
@@ -85,13 +89,16 @@ class FakeCursor:
         self.sql = sql
         self.rows.extend(rows)
 
-    def execute(self, sql):
+    def execute(self, sql, params=None):
         self.executed.append(sql)
+
+    def fetchall(self):
+        return [(cid,) for cid in self.manual]
 
 
 class FakeConn:
-    def __init__(self):
-        self.cur = FakeCursor()
+    def __init__(self, manual=()):
+        self.cur = FakeCursor(manual)
         self.committed = 0
 
     def cursor(self):
@@ -151,4 +158,19 @@ def test_ingest_upserts_all_rows_in_batches_and_commits():
     assert n == 5
     assert len(conn.cur.rows) == 5
     assert conn.committed == 1
-    assert conn.cur.executed == [SYNC_DOCUMENTS_SQL, KEEP_INACTIVE_SQL]
+    assert conn.cur.executed == [MANUAL_IDS_SQL, SYNC_DOCUMENTS_SQL, KEEP_INACTIVE_SQL]
+
+
+def test_ingest_skips_manual_chunks_without_embedding_them():
+    conn, emb = FakeConn(manual=["d#1"]), FakeEmbedder()
+    n = ingest(conn, [mock_chunk(cid=f"d#{i}", text=f"[MOCK] câu {i}.") for i in range(3)], emb)
+    assert n == 2 and [r[0] for r in conn.cur.rows] == ["d#0", "d#2"]
+    assert emb.calls == [["[MOCK] câu 0.", "[MOCK] câu 2."]]
+    assert conn.cur.sql == INSERT_SQL and "WHERE NOT chunks.manual_override" in INSERT_SQL
+
+
+def test_force_override_writes_every_chunk_and_audits_first():
+    conn = FakeConn(manual=["d#1"])
+    assert ingest(conn, [mock_chunk(cid=f"d#{i}") for i in range(3)], FakeEmbedder(), force_override=True) == 3
+    assert conn.cur.sql == FORCE_INSERT_SQL and "manual_override = FALSE" in FORCE_INSERT_SQL
+    assert conn.cur.executed[0] == AUDIT_FORCE_SQL

@@ -77,7 +77,7 @@ jobs:
       - name: Test không cần DB
         run: uv run pytest -m "not db" -q -rs
 
-      - name: Test cần DB (phải đúng 48 test, 0 skipped, 0 failed)
+      - name: Test cần DB (phải đúng 66 test, 0 skipped, 0 failed)
         run: |
           uv run pytest -m db -q -rs --junitxml=db-tests.xml
           python3 - <<'PY'
@@ -89,8 +89,8 @@ jobs:
           total, skipped = int(suite.get("tests")), int(suite.get("skipped"))
           bad = int(suite.get("failures")) + int(suite.get("errors"))
           print(f"DB tests: total={total} skipped={skipped} failed/errors={bad}")
-          if total != 48 or skipped != 0 or bad != 0:
-              sys.exit("Kỳ vọng đúng 48 test DB, 0 skipped, 0 lỗi.")
+          if total != 66 or skipped != 0 or bad != 0:
+              sys.exit("Kỳ vọng đúng 66 test DB, 0 skipped, 0 lỗi.")
           PY
 
   admin-frontend:

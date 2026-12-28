@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import time
+from contextlib import contextmanager
 from datetime import UTC, datetime
 
 import jwt
@@ -37,6 +38,9 @@ class MemoryAdminRepository:
         self.docs = {d: {"is_active": a, "title": f"[MOCK] văn bản {d}"} for d, a in documents.items()}
         self.chunks = dict(chunks)  # chunk_id -> (doc_id, tim_kiem_mac_dinh)
         self.logins = 0
+        self.conn = None
+        self.manual = {}  # chunk_id -> (doc_id, lựa chọn của admin)
+        self.audits = []
         self.logs = [LogEntry(2, NOW, "[MOCK] câu hỏi 2", "answered", 0.7, "fake"),
                      LogEntry(1, NOW, "[MOCK] câu hỏi 1", "refused_threshold", 0.3, None)]
 
@@ -64,29 +68,38 @@ class MemoryAdminRepository:
                                      len(mine), sum(mine)))
         return out
 
+    @contextmanager
+    def transaction(self):
+        """Như giao dịch thật: lỗi bên trong thì trả lại đúng trạng thái cũ."""
+        saved = ({k: dict(v) for k, v in self.docs.items()}, dict(self.chunks), list(self.audits))
+        try:
+            yield self
+        except BaseException:
+            self.docs, self.chunks, self.audits = saved
+            raise
+
     def set_document_active(self, doc_id, is_active):
         if doc_id not in self.docs:
-            return False
+            return None
+        before = self.docs[doc_id]["is_active"]
         self.docs[doc_id]["is_active"] = is_active
-        return True
+        return before
 
     def inactive_doc_ids(self):
         return {d for d, v in self.docs.items() if not v["is_active"]}
 
-    def existing_chunk_ids(self):
-        return set(self.chunks)
+    def manual_flags(self):
+        return dict(self.manual)
 
     def search_flags(self):
         return {cid: flag for cid, (_, flag) in self.chunks.items()}
 
     def apply_search_flags(self, flags):
-        changed = 0
         for cid, flag in flags.items():
-            doc, old = self.chunks[cid]
-            if old != flag:
-                self.chunks[cid] = (doc, flag)
-                changed += 1
-        return changed
+            self.chunks[cid] = (self.chunks[cid][0], flag)
+
+    def audit(self, actor, entry):
+        self.audits.append((actor, entry))
 
     def recent_logs(self, limit):
         return self.logs[:limit]
@@ -130,7 +143,7 @@ def env(tmp_path, monkeypatch):
     svc.admin = repo
     svc.ops = MemoryOpsRepository(repo)
     rebuilds = []
-    svc.rebuild_index = lambda: rebuilds.append(1)
+    svc.prepare_index = lambda conn: lambda: rebuilds.append(1)  # ghi khi chỉ mục mới được đưa vào dùng
     with TestClient(create_app(svc)) as client:
         yield client, repo, rebuilds, svc, chunks_file
     get_settings.cache_clear()
@@ -200,7 +213,10 @@ def test_login_validates_body(env):
 # ---------------- bảo vệ endpoint ----------------
 
 PROTECTED = [("get", "/api/admin/documents"), ("get", "/api/admin/logs"), ("post", "/api/admin/reindex"),
-             ("patch", "/api/admin/documents/d1")]
+             ("patch", "/api/admin/documents/d1"), ("get", "/api/admin/chunks"), ("get", "/api/admin/chunks/d%231"),
+             ("patch", "/api/admin/chunks/d%231"), ("get", "/api/admin/audit-logs"),
+             ("post", "/api/admin/flywheel/export-golden"), ("get", "/api/admin/eval-reports"),
+             ("get", "/api/admin/sessions/stats"), ("post", "/api/admin/sessions/cleanup")]
 
 
 @pytest.mark.parametrize("method,path", PROTECTED)
@@ -368,8 +384,8 @@ def test_create_admin_creates_then_requires_reset_flag():
 def test_set_document_active_queries_existing_chunks_once(env):
     client, repo, *_ = env
     calls = []
-    original = repo.existing_chunk_ids
-    repo.existing_chunk_ids = lambda: calls.append(1) or original()
+    original = repo.search_flags
+    repo.search_flags = lambda: calls.append(1) or original()
     client.patch("/api/admin/documents/d1", json={"is_active": False}, headers=auth_headers(client))
     assert len(calls) == 1  # không truy vấn lại theo từng chunk
 
@@ -378,12 +394,13 @@ def test_failed_sync_restores_previous_active_state(env):
     client, repo, rebuilds, *_ = env
     headers = auth_headers(client)
 
-    def boom():
+    def boom(conn):
         raise RuntimeError("[MOCK] dựng BM25 lỗi")
-    env[3].rebuild_index = boom
+    env[3].prepare_index = boom
     with pytest.raises(RuntimeError):
         client.patch("/api/admin/documents/d1", json={"is_active": False}, headers=headers)
     assert repo.docs["d1"]["is_active"] is True  # hoàn lại, documents không lệch với cờ chunk
+    assert repo.audits == []  # không có vết cho thao tác không xảy ra
 
 
 def test_disabling_every_document_is_allowed(env):

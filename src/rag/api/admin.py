@@ -1,6 +1,7 @@
 """API quản trị `/api/admin/*` (toàn bộ sau JWT, trừ /login ở auth.py).
 
-Phạm vi: tổng quan RAG, nhật ký và chi tiết từng lượt hỏi, xem/bật/tắt văn bản, re-index từ chunks.jsonl, playground
+Sửa chunk nằm ở `admin_chunks.py`; audit log, golden set, báo cáo eval và dọn phiên ở `admin_governance.py`.
+Phạm vi file này: tổng quan RAG, nhật ký và chi tiết từng lượt hỏi, xem/bật/tắt văn bản, re-index từ chunks.jsonl, playground
 chỉ truy xuất. Không có upload/OCR PDF trên giao diện.
 """
 from __future__ import annotations
@@ -12,10 +13,12 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
+from psycopg.errors import LockNotAvailable
 
 from ..config import get_settings
 from ..generation.threshold import check_threshold
 from . import admin_service
+from .audit import Actor
 from .auth import NOT_CONFIGURED, require_admin
 from .playground import PlaygroundResult
 from .rate_limit import default_limit, limiter
@@ -37,6 +40,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_admin)])
 
 DOC_NOT_FOUND = "Không tìm thấy văn bản."
+DB_BUSY = "Cơ sở dữ liệu đang bận (có thể đang nạp dữ liệu), vui lòng thử lại sau."
 TURN_NOT_FOUND = "Không tìm thấy lượt hỏi."
 LOG_MAX = 200
 MAX_BIGINT = 2**63 - 1
@@ -48,9 +52,15 @@ def _run(call):
         return call()
     except admin_service.ChunksFileError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from None
+    except LockNotAvailable:
+        raise HTTPException(status_code=409, detail=DB_BUSY) from None
 
 
-def _enabled(service):
+def actor_of(request: Request, admin: str) -> Actor:
+    return Actor(admin, request.client.host if request.client else None)
+
+
+def enabled(service):
     if service is None:
         raise HTTPException(status_code=503, detail=NOT_CONFIGURED)
     return service
@@ -68,7 +78,7 @@ def _reindex_out(svc: Services, report: admin_service.ReindexReport) -> ReindexO
 @limiter.limit(default_limit)
 def list_documents(request: Request, svc: Services = Depends(get_services)) -> list[AdminDocumentOut]:
     try:
-        eligible = admin_service.eligible_counts(get_settings().chunks_path)
+        eligible = admin_service.eligible_counts(get_settings().chunks_path, svc.admin.manual_flags())
     except admin_service.ChunksFileError:  # vẫn xem được danh sách; bật/tắt sẽ tự báo lỗi file
         eligible = None
     out = []
@@ -86,7 +96,7 @@ def list_documents(request: Request, svc: Services = Depends(get_services)) -> l
 def set_document_active(request: Request, doc_id: str, body: DocumentActiveIn,
                         admin: str = Depends(require_admin), svc: Services = Depends(get_services)) -> ReindexOut:
     report = _run(lambda: admin_service.set_document_active(
-        svc.admin, svc.rebuild_index, get_settings().chunks_path, doc_id, body.is_active))
+        svc.admin, svc.prepare_index, get_settings().chunks_path, doc_id, body.is_active, actor_of(request, admin)))
     if report is None:
         raise HTTPException(status_code=404, detail=DOC_NOT_FOUND)
     logger.info("Admin %s đặt văn bản %s is_active=%s (đổi %d chunk)", admin, doc_id, body.is_active, report.changed)
@@ -97,7 +107,8 @@ def set_document_active(request: Request, doc_id: str, body: DocumentActiveIn,
 @limiter.limit(default_limit)
 def reindex(request: Request, admin: str = Depends(require_admin),
             svc: Services = Depends(get_services)) -> ReindexOut:
-    report = _run(lambda: admin_service.reindex(svc.admin, svc.rebuild_index, get_settings().chunks_path))
+    report = _run(lambda: admin_service.reindex(svc.admin, svc.prepare_index, get_settings().chunks_path,
+                                                actor_of(request, admin)))
     if svc.playground is not None:
         svc.playground.reset()
     logger.info("Admin %s re-index: %s", admin, report)
@@ -142,7 +153,7 @@ def _overview_payload(data: Overview, svc: Services, days: Days, since: datetime
 def overview(request: Request, days: Days = "7", svc: Services = Depends(get_services)) -> OverviewOut:
     now = datetime.now(UTC)
     since = window_start(days, now)
-    data = _enabled(svc.ops).overview(since, svc.primary_provider)
+    data = enabled(svc.ops).overview(since, svc.primary_provider)
     return OverviewOut.model_validate(_overview_payload(data, svc, days, since, now))
 
 
@@ -166,7 +177,7 @@ def logs(
     svc: Services = Depends(get_services),
 ) -> list[LogOut]:
     """Thân phản hồi giữ nguyên dạng mảng (Streamlit đang dùng); tổng số dòng khớp bộ lọc ở header X-Total-Count."""
-    page = _enabled(svc.ops).search_logs(
+    page = enabled(svc.ops).search_logs(
         LogFilter(limit=limit, offset=offset, statuses=tuple(status or ()), provider=provider,
                   has_warning=has_warning, min_score=min_score, max_score=max_score, search=search,
                   date_from=date_from, date_to=date_to),
@@ -179,7 +190,7 @@ def logs(
 @limiter.limit(default_limit)
 def log_detail(request: Request, message_id: int = Path(ge=1, le=MAX_BIGINT),
                svc: Services = Depends(get_services)) -> TraceOut:
-    detail = _enabled(svc.ops).trace(message_id, svc.primary_provider, svc.rewrite_turns)
+    detail = enabled(svc.ops).trace(message_id, svc.primary_provider, svc.rewrite_turns)
     if detail is None:
         raise HTTPException(status_code=404, detail=TURN_NOT_FOUND)
     m = detail.message
@@ -215,7 +226,7 @@ def _playground_chunks(result: PlaygroundResult) -> Sequence[dict[str, Any]]:
 @limiter.limit(default_limit)
 def playground_retrieve(request: Request, body: PlaygroundIn, svc: Services = Depends(get_services)) -> PlaygroundOut:
     """Chỉ truy xuất: không gọi LLM, không ghi `chat_sessions`/`chat_messages`."""
-    result = _enabled(svc.playground).retrieve(body.query, body.top_k, body.include_inactive, body.doc_id)
+    result = enabled(svc.playground).retrieve(body.query, body.top_k, body.include_inactive, body.doc_id)
     decision = check_threshold(result.chunks, body.threshold_preview)
     return PlaygroundOut.model_validate({
         "retrieve_ms": result.retrieve_ms, "top_dense_score": decision.top_score,

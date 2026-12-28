@@ -15,7 +15,7 @@ from .ingest import column_mismatch, iter_chunks
 
 _COUNTS_SQL = """
 SELECT count(*), count(*) FILTER (WHERE tim_kiem_mac_dinh), count(*) FILTER (WHERE embedding IS NULL),
-       (SELECT count(*) FROM documents)
+       (SELECT count(*) FROM documents), count(*) FILTER (WHERE manual_override)
 FROM chunks
 """
 _ORPHAN_SQL = """
@@ -43,6 +43,7 @@ class CheckReport:
     exposed_chunks: int = 0                # chunk vẫn tìm được dù văn bản đã tắt
     missing_chunk_ids: tuple[str, ...] = ()  # có trong file, thiếu trong DB
     stale_chunk_ids: tuple[str, ...] = ()    # có trong DB, không còn trong file
+    manual_overrides: int = 0              # chunk admin đã sửa tay, rag.ingest không ghi đè
 
     @property
     def errors(self) -> list[str]:
@@ -71,7 +72,7 @@ class CheckReport:
 
 def check_db(conn, expected_ids: Collection[str] | None = None) -> CheckReport:
     """Đếm và đối chiếu; `expected_ids` là chunk_id trong file nguồn (bỏ qua phần so với file nếu None)."""
-    chunks, searchable, null_embeddings, documents = conn.execute(_COUNTS_SQL).fetchone()
+    chunks, searchable, null_embeddings, documents, manual = conn.execute(_COUNTS_SQL).fetchone()
     missing: tuple[str, ...] = ()
     stale: tuple[str, ...] = ()
     if expected_ids is not None:
@@ -83,13 +84,13 @@ def check_db(conn, expected_ids: Collection[str] | None = None) -> CheckReport:
         orphan_doc_ids=tuple(r[0] for r in conn.execute(_ORPHAN_SQL).fetchall()),
         empty_doc_ids=tuple(r[0] for r in conn.execute(_EMPTY_DOCS_SQL).fetchall()),
         exposed_chunks=conn.execute(_EXPOSED_SQL).fetchone()[0],
-        missing_chunk_ids=missing, stale_chunk_ids=stale,
+        missing_chunk_ids=missing, stale_chunk_ids=stale, manual_overrides=manual,
     )
 
 
 def print_report(report: CheckReport) -> None:
     print(f"chunks={report.chunks} (tìm kiếm mặc định {report.searchable}), documents={report.documents}, "
-          f"embedding NULL={report.null_embeddings}")
+          f"embedding NULL={report.null_embeddings}, sửa tay={report.manual_overrides}")
     for w in report.warnings:
         print(f"CẢNH BÁO: {w}")
     for e in report.errors:
@@ -110,17 +111,16 @@ def main() -> None:
     try:
         with psycopg.connect(s.dsn) as conn:
             conn.read_only = True
-            pending = pending_migrations(load_migrations(), applied_versions(conn))
+            if pending := pending_migrations(load_migrations(), applied_versions(conn)):
+                sys.exit(f"LỖI: '{s.postgres_db}' chưa áp migration {', '.join(m.name for m in pending)}")
             mismatch = column_mismatch(conn)
             report = check_db(conn, expected)
     except (MigrationError, psycopg.Error) as exc:
         sys.exit(f"Không kiểm tra được '{s.postgres_db}': {exc}")
     print_report(report)
-    if pending:
-        print(f"LỖI: chưa áp migration {', '.join(m.name for m in pending)}")
     if mismatch:
         print(f"LỖI: {mismatch}")
-    if report.errors or pending or mismatch:
+    if report.errors or mismatch:
         sys.exit(1)
     print("OK")
 

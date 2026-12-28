@@ -14,7 +14,7 @@ from slowapi.errors import RateLimitExceeded
 
 from ..config import get_settings
 from ..db import close_pool
-from . import admin, auth, chat, documents, health, session
+from . import admin, admin_chunks, admin_governance, auth, chat, documents, health, session
 from .rate_limit import limiter, rate_limit_handler
 from .services import Services, build_services
 
@@ -42,7 +42,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
         expose_headers=["Retry-After"],
     )
-    for module in (health, session, documents, chat, auth, admin):
+    for module in (health, session, documents, chat, auth, admin, admin_chunks, admin_governance):
         app.include_router(module.router)
     return app
 

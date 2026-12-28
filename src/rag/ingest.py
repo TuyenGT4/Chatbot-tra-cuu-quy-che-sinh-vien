@@ -25,11 +25,23 @@ COLUMNS = [
 ]
 
 _UPDATE = ", ".join(f"{c} = EXCLUDED.{c}" for c in COLUMNS if c != "chunk_id")
-INSERT_SQL = (
+_UPSERT = (
     f"INSERT INTO chunks ({', '.join(COLUMNS)}) VALUES ({', '.join(['%s'] * len(COLUMNS))}) "
     f"ON CONFLICT (chunk_id) DO UPDATE SET {_UPDATE}, updated_at = now()"
 )
-DB_ONLY_COLUMNS = frozenset({"updated_at"})  # cột do DB tự quản, không lấy từ chunks.jsonl
+KEEP_MANUAL = " WHERE NOT chunks.manual_override"  # bản sửa tay của admin không bị file ghi đè
+INSERT_SQL = _UPSERT + KEEP_MANUAL
+FORCE_INSERT_SQL = _UPSERT + ", manual_override = FALSE, manual_search_flag = NULL, updated_by = NULL"
+# Cột chỉ có trong DB (DB hoặc trang quản trị tự ghi), không lấy từ chunks.jsonl
+DB_ONLY_COLUMNS = frozenset({"updated_at", "manual_override", "manual_search_flag", "updated_by"})
+MANUAL_IDS_SQL = "SELECT chunk_id FROM chunks WHERE manual_override"
+# Giữ lại bản sửa tay sắp bị --force-override ghi đè, để còn tra lại được
+AUDIT_FORCE_SQL = """
+INSERT INTO admin_audit_logs (admin_username, action, target_type, target_id, before_json, after_json)
+SELECT 'cli', 'chunk.force_override', 'chunk', chunk_id, to_jsonb(chunks) - 'embedding',
+       '{"manual_override": false, "source": "chunks.jsonl"}'::jsonb
+FROM chunks WHERE manual_override AND chunk_id = ANY(%s)
+"""
 REQUIRED_KEYS = ("chunk_id", "doc_id", "citation", "text")  # ứng với các cột NOT NULL không có mặc định
 
 # Tạo dòng `documents` cho văn bản mới; dòng đã có (kể cả admin đã sửa) giữ nguyên.
@@ -158,13 +170,24 @@ def build_records(chunks: Sequence[dict], embedder: Embedder) -> list[tuple]:
     return [chunk_to_row(c, v) for c, v in zip(chunks, vecs)]
 
 
-def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 16) -> int:
-    """Nạp toàn bộ chunk theo lô rồi đồng bộ `documents`, tất cả trong một giao dịch; trả tổng số dòng đã upsert."""
+def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 16,
+           force_override: bool = False) -> int:
+    """Nạp chunk theo lô rồi đồng bộ `documents`, tất cả trong một giao dịch; trả số dòng đã upsert.
+
+    Chunk admin đã sửa tay được bỏ qua (không nhúng lại, không ghi đè), trừ khi `force_override`.
+    """
     total = 0
+    upsert = FORCE_INSERT_SQL if force_override else INSERT_SQL
     with conn.cursor() as cur:
-        for batch in _batched(chunks, batch_size):
+        manual: set[str] = set()
+        if not force_override:
+            cur.execute(MANUAL_IDS_SQL)
+            manual = {row[0] for row in cur.fetchall()}
+        for batch in _batched((c for c in chunks if c.get("chunk_id") not in manual), batch_size):
             rows = build_records(batch, embedder)
-            cur.executemany(INSERT_SQL, rows)
+            if force_override:
+                cur.execute(AUDIT_FORCE_SQL, [[c["chunk_id"] for c in batch]])
+            cur.executemany(upsert, rows)
             total += len(rows)
         cur.execute(SYNC_DOCUMENTS_SQL)
         cur.execute(KEEP_INACTIVE_SQL)
@@ -176,6 +199,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Nạp chunks.jsonl vào PostgreSQL/pgvector")
     ap.add_argument("--chunks", default="dataset_processed/chunks.jsonl")
     ap.add_argument("--apply-schema", action="store_true", help="Áp các migration còn thiếu trước khi nạp")
+    ap.add_argument("--force-override", action="store_true",
+                    help="Ghi đè cả chunk admin đã sửa tay (bản cũ được lưu vào admin_audit_logs)")
     args = ap.parse_args()
 
     import psycopg
@@ -200,9 +225,11 @@ def main() -> None:
     embedder = BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size)
     with psycopg.connect(s.dsn) as conn:
         register_vector(conn)
-        n = ingest(conn, chunks, embedder, s.embedding_batch_size)
+        n = ingest(conn, chunks, embedder, s.embedding_batch_size, args.force_override)
         report = check_db(conn, {c["chunk_id"] for c in chunks})
     print(f"Đã nạp/cập nhật {n} chunk vào '{s.postgres_db}'.")
+    if kept := len(chunks) - n:
+        print(f"Giữ nguyên {kept} chunk admin đã sửa tay (ghi đè bằng --force-override).")
     print_report(report)
     if report.errors:
         sys.exit(1)
