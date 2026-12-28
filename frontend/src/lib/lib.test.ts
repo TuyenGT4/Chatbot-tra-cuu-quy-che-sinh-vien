@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import type { Source, SourcesData } from '../api/types'
 import { readConfig } from './config'
 import { applyEvent, EMPTY_TURN, turnFromHistory, turnNotices, waitSuffix } from './turn'
@@ -33,9 +33,33 @@ test('lịch sử: lượt lỗi hiện dạng lỗi, trường null thành mả
   expect(turnFromHistory({ ...base, content: 'a', status: 'answered' })).toMatchObject({ text: 'a', sources: [], finished: true })
 })
 
-test('thứ tự ưu tiên apiBase và chặn giao thức lạ', () => {
-  expect(readConfig('?api=https://a.test/', 'http://b.test').apiBase).toBe('https://a.test')
-  expect(readConfig('?api=javascript:alert(1)', 'http://b.test/').apiBase).toBe('http://b.test')
+test('?api= chỉ được nhận khi origin nằm trong danh sách cho phép', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const env = { apiBase: 'https://b.test', allowedOrigins: 'https://a.test, https://c.test:8443/' }
+  const apiBase = (api: string) => readConfig(`?api=${encodeURIComponent(api)}`, env).apiBase
+  expect(apiBase('https://a.test/v1/')).toBe('https://a.test/v1')
+  expect(apiBase('https://c.test:8443')).toBe('https://c.test:8443')
+  expect(apiBase('https://b.test/api')).toBe('https://b.test/api') // cùng origin với API mặc định
+  expect(warn).not.toHaveBeenCalled()
+
+  const bad = ['https://evil.test', 'http://a.test', 'https://c.test', 'https://a.test.evil.test',
+    'https://a.test@evil.test', 'javascript:alert(1)', 'null']
+  for (const api of bad) expect(apiBase(api)).toBe('https://b.test')
+  expect(warn).toHaveBeenCalledTimes(bad.length)
+  warn.mockRestore()
+})
+
+test('localhost và 127.0.0.1 thay nhau được khi dev, cùng cổng', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const local = '?api=http://localhost:8000'
+  expect(readConfig(local, { dev: true }).apiBase).toBe('http://localhost:8000')
+  expect(readConfig(local).apiBase).toBe('http://127.0.0.1:8000')
+  expect(readConfig('?api=http://localhost:9999', { dev: true }).apiBase).toBe('http://127.0.0.1:8000')
+  warn.mockRestore()
+})
+
+test('không có ?api= thì dùng VITE_API_BASE_URL, rồi tới mặc định', () => {
+  expect(readConfig('', { apiBase: 'http://b.test/' }).apiBase).toBe('http://b.test')
   expect(readConfig('').apiBase).toBe('http://127.0.0.1:8000')
 })
 

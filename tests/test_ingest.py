@@ -11,11 +11,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from rag.ingest import (  # noqa: E402
     AUDIT_FORCE_SQL,
+    AUDIT_RETIRE_SQL,
     COLUMNS,
     FORCE_INSERT_SQL,
     INSERT_SQL,
     KEEP_INACTIVE_SQL,
     MANUAL_IDS_SQL,
+    RETIRE_SQL,
     SYNC_DOCUMENTS_SQL,
     build_records,
     chunk_to_row,
@@ -158,7 +160,7 @@ def test_ingest_upserts_all_rows_in_batches_and_commits():
     assert n == 5
     assert len(conn.cur.rows) == 5
     assert conn.committed == 1
-    assert conn.cur.executed == [MANUAL_IDS_SQL, SYNC_DOCUMENTS_SQL, KEEP_INACTIVE_SQL]
+    assert conn.cur.executed == [MANUAL_IDS_SQL, SYNC_DOCUMENTS_SQL, AUDIT_RETIRE_SQL, RETIRE_SQL, KEEP_INACTIVE_SQL]
 
 
 def test_ingest_skips_manual_chunks_without_embedding_them():

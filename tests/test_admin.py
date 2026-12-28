@@ -98,6 +98,10 @@ class MemoryAdminRepository:
     def search_flags(self):
         return {cid: flag for cid, (_, flag) in self.chunks.items()}
 
+    def searchable_in_inactive_docs(self):
+        inactive = self.inactive_doc_ids()
+        return {cid for cid, (doc_id, flag) in self.chunks.items() if flag and doc_id in inactive}
+
     def apply_search_flags(self, flags):
         for cid, flag in flags.items():
             self.chunks[cid] = (self.chunks[cid][0], flag)
@@ -287,6 +291,16 @@ def test_disable_document_clears_search_flags_and_rebuilds_index(env):
     assert repo.chunks["c1"][1] is False and repo.chunks["c2"][1] is False and repo.chunks["c4"][1] is True
     assert repo.docs["d1"]["is_active"] is False
     assert len(rebuilds) == 1
+
+
+def test_disable_document_also_hides_chunks_missing_from_file(env):
+    client, repo, *_ = env
+    headers = auth_headers(client)
+    repo.chunks["mo_coi"] = ("d1", True)  # còn trong DB, không còn trong chunks.jsonl
+    client.patch("/api/admin/documents/d1", json={"is_active": False}, headers=headers)
+    assert repo.chunks["mo_coi"] == ("d1", False)
+    client.patch("/api/admin/documents/d1", json={"is_active": True}, headers=headers)
+    assert repo.chunks["mo_coi"] == ("d1", False)  # bật lại cũng không làm lộ bản cũ
 
 
 def test_reenable_document_restores_original_flags_not_blanket_true(env):

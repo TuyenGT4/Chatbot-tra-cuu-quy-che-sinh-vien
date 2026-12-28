@@ -68,6 +68,8 @@ class AdminTx(Protocol):
 
     def search_flags(self) -> dict[str, bool]: ...
 
+    def searchable_in_inactive_docs(self) -> set[str]: ...
+
     def apply_search_flags(self, flags: Mapping[str, bool]) -> None: ...
 
     def audit(self, actor: Actor, entry: AuditEntry) -> None: ...
@@ -140,6 +142,12 @@ class PgAdminTx:
     def search_flags(self) -> dict[str, bool]:
         """Cờ `tim_kiem_mac_dinh` hiện tại của mọi chunk trong DB."""
         return dict(self.conn.execute("SELECT chunk_id, tim_kiem_mac_dinh FROM chunks").fetchall())
+
+    def searchable_in_inactive_docs(self) -> set[str]:
+        """Chunk còn tìm được dù văn bản đã tắt, kể cả chunk không còn trong chunks.jsonl."""
+        return {r[0] for r in self.conn.execute(
+            "SELECT c.chunk_id FROM chunks c JOIN documents d USING (doc_id) "
+            "WHERE NOT d.is_active AND c.tim_kiem_mac_dinh").fetchall()}
 
     def apply_search_flags(self, flags: Mapping[str, bool]) -> None:
         with self.conn.cursor() as cur:

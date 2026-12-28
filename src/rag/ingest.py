@@ -75,6 +75,21 @@ KEEP_INACTIVE_SQL = """
 UPDATE chunks c SET tim_kiem_mac_dinh = FALSE
 FROM documents d WHERE d.doc_id = c.doc_id AND NOT d.is_active AND c.tim_kiem_mac_dinh
 """
+# Chunk của văn bản do file quản lý mà file mới không còn: tắt tìm kiếm, không xóa. Tham số: (doc_id có trong file,
+# chunk_id có trong file). Văn bản không có trong file lần này thì không đụng tới.
+AUDIT_RETIRE_SQL = """
+INSERT INTO admin_audit_logs (admin_username, action, target_type, target_id, before_json, after_json)
+SELECT 'cli', 'chunk.ingest_search_off', 'chunk', c.chunk_id, to_jsonb(c) - 'embedding',
+       to_jsonb(c) - 'embedding' || '{"tim_kiem_mac_dinh": false, "manual_search_flag": false}'::jsonb
+FROM chunks c, documents d WHERE d.doc_id = c.doc_id AND d.managed_by = 'file' AND c.doc_id = ANY(%s)
+     AND NOT c.chunk_id = ANY(%s) AND c.manual_override AND (c.tim_kiem_mac_dinh OR c.manual_search_flag)
+"""
+RETIRE_SQL = """
+UPDATE chunks c SET tim_kiem_mac_dinh = FALSE, updated_at = now(),
+       manual_search_flag = CASE WHEN c.manual_override THEN FALSE END
+FROM documents d WHERE d.doc_id = c.doc_id AND d.managed_by = 'file' AND c.doc_id = ANY(%s)
+     AND NOT c.chunk_id = ANY(%s) AND (c.tim_kiem_mac_dinh OR c.manual_search_flag)
+"""
 
 
 class ChunkDataError(ValueError):
@@ -192,8 +207,11 @@ def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 1
     """Nạp chunk theo lô rồi đồng bộ `documents`, tất cả trong một giao dịch; trả số dòng đã upsert.
 
     Chunk admin đã sửa tay được bỏ qua (không nhúng lại, không ghi đè), trừ khi `force_override`.
-    `commit=False` khi người gọi còn ghi thêm vào cùng giao dịch.
+    Chunk cũ của các văn bản trong `chunks` mà lần này không còn thì bị tắt tìm kiếm, nên phải truyền đủ chunk của
+    mỗi văn bản trong một lần gọi. `commit=False` khi người gọi còn ghi thêm vào cùng giao dịch.
     """
+    chunks = list(chunks)
+    in_file = [sorted({c["doc_id"] for c in chunks}), [c["chunk_id"] for c in chunks]]
     total = 0
     upsert = FORCE_INSERT_SQL if force_override else INSERT_SQL
     with conn.cursor() as cur:
@@ -208,6 +226,8 @@ def ingest(conn, chunks: Iterable[dict], embedder: Embedder, batch_size: int = 1
             cur.executemany(upsert, rows)
             total += len(rows)
         cur.execute(SYNC_DOCUMENTS_SQL)
+        cur.execute(AUDIT_RETIRE_SQL, in_file)
+        cur.execute(RETIRE_SQL, in_file)
         cur.execute(KEEP_INACTIVE_SQL)
     if commit:
         conn.commit()

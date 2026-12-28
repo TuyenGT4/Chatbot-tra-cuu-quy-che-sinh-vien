@@ -78,7 +78,9 @@ def eligible_counts(path: str | Path, manual: Flags | None = None, source: Flags
 def _sync(tx: AdminTx, chunks: list[dict]) -> tuple[ReindexReport, dict[str, bool], dict[str, bool]]:
     """Đồng bộ cờ theo trạng thái văn bản hiện tại. Trả (báo cáo, cờ cũ, cờ mới của các chunk đã đổi)."""
     source = tx.source_flags()
-    flags = desired_flags(chunks, tx.inactive_doc_ids(), tx.manual_flags(), source)
+    # Văn bản đã tắt thì mọi chunk của nó phải ẩn, kể cả chunk chỉ còn trong DB mà file không có
+    flags = {**dict.fromkeys(tx.searchable_in_inactive_docs(), False),
+             **desired_flags(chunks, tx.inactive_doc_ids(), tx.manual_flags(), source)}
     current = tx.search_flags()  # một truy vấn cho cả lượt, không gọi lại theo từng chunk
     present = {cid: flag for cid, flag in flags.items() if cid in current}
     after = {cid: flag for cid, flag in present.items() if current[cid] != flag}

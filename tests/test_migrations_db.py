@@ -5,12 +5,15 @@ Vector và nội dung đều là [MOCK].
 """
 import os
 import sys
+import threading
+import time
 import uuid
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
+from rag.api.services import SyncedIndex, bump_index_version  # noqa: E402
 from rag.config import get_settings  # noqa: E402
 from rag.db_check import check_db  # noqa: E402
 from rag.ingest import COLUMNS, INSERT_SQL, KEEP_MANUAL, chunk_to_row, column_mismatch, ingest  # noqa: E402
@@ -151,6 +154,72 @@ def test_ingest_syncs_documents_and_keeps_admin_choice(migrated):
     ingest(migrated, chunks, FakeEmbedder())
     again = check_db(migrated, ids)
     assert again.errors == [] and again.searchable == 1
+
+
+def flags(conn):
+    return dict(conn.execute("SELECT chunk_id, tim_kiem_mac_dinh FROM chunks").fetchall())
+
+
+def test_ingest_hides_chunks_dropped_from_file(migrated):
+    old = [mock_chunk(c) for c in ("mock_a#1", "mock_a#cu", "mock_b#1", "mock_c#1", "mock_c#cu")]
+    ingest(migrated, old, FakeEmbedder())
+    migrated.execute("UPDATE documents SET managed_by = 'console' WHERE doc_id = 'mock_c'")
+    ingest(migrated, [mock_chunk("mock_a#1"), mock_chunk("mock_c#1")], FakeEmbedder())
+    # mock_b không có trong file lần này, mock_c do trang quản trị quản lý: cả hai giữ nguyên
+    assert flags(migrated) == {"mock_a#1": True, "mock_a#cu": False, "mock_b#1": True, "mock_c#1": True,
+                               "mock_c#cu": True}
+    assert migrated.execute("SELECT count(*) FROM admin_audit_logs").fetchone() == (0,)
+
+
+def test_ingest_hides_and_audits_dropped_manual_chunk_once(migrated):
+    ingest(migrated, [mock_chunk("mock_a#1"), mock_chunk("mock_a#tay")], FakeEmbedder())
+    migrated.execute("UPDATE chunks SET manual_override = TRUE, manual_search_flag = TRUE WHERE chunk_id = 'mock_a#tay'")
+    for _ in range(2):  # chạy lại không ghi thêm nhật ký
+        ingest(migrated, [mock_chunk("mock_a#1")], FakeEmbedder())
+    assert migrated.execute("SELECT tim_kiem_mac_dinh, manual_override, manual_search_flag, content FROM chunks "
+                            "WHERE chunk_id = 'mock_a#tay'").fetchone() == (False, True, False, "[MOCK] nội dung")
+    rows = migrated.execute("SELECT admin_username, action, target_id, before_json->>'manual_search_flag', "
+                            "after_json->>'manual_search_flag' FROM admin_audit_logs").fetchall()
+    assert rows == [("cli", "chunk.ingest_search_off", "mock_a#tay", "true", "false")]
+
+
+def test_concurrent_writers_never_keep_an_index_missing_the_other_change(migrated):
+    """Hai tiến trình ghi gần nhau: bên có phiên bản mới hơn phải thấy thay đổi của bên commit trước."""
+    import psycopg
+    from psycopg.conninfo import make_conninfo
+
+    ingest(migrated, [mock_chunk("mock_a#1"), mock_chunk("mock_b#1")], FakeEmbedder())
+    dsn = make_conninfo(get_settings().dsn, dbname=migrated.info.dbname)
+    hide = "UPDATE chunks SET tim_kiem_mac_dinh = FALSE WHERE chunk_id = %s"
+    installed = {"a": [], "b": []}
+    index = {k: SyncedIndex(lambda c: {cid for cid, on in flags(c).items() if on}, installed[k].append,
+                            bump_index_version) for k in installed}
+
+    def write_b():
+        with psycopg.connect(dsn) as b:
+            b.execute(hide, ["mock_b#1"])
+            install = index["b"].prepare(b)  # chờ khóa dòng phiên bản cho tới khi A commit
+            b.commit()
+            install()
+
+    with psycopg.connect(dsn) as a:
+        a.execute(hide, ["mock_a#1"])
+        install_a = index["a"].prepare(a)
+        thread = threading.Thread(target=write_b)
+        thread.start()
+        waiting = 0
+        deadline = time.monotonic() + 5
+        while not waiting and time.monotonic() < deadline:
+            migrated.rollback()  # pg_stat_activity giữ ảnh chụp trong một giao dịch
+            waiting = migrated.execute("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() "
+                                       "AND wait_event_type = 'Lock'").fetchone()[0]
+            time.sleep(0.02)
+        a.commit()
+        install_a()
+    thread.join(5)
+    assert waiting == 1 and not thread.is_alive()
+    assert index["b"].version == index["a"].version + 1
+    assert installed["b"] == [set()]
 
 
 def test_check_db_reports_exposed_missing_and_stale(migrated):

@@ -1,6 +1,7 @@
 """Unit test GĐ3: prompt.py, threshold.py, citation.py. Chỉ dùng dữ liệu [MOCK] (RULES.md §1)."""
 import os
 import sys
+import tracemalloc
 
 import pytest
 
@@ -120,10 +121,25 @@ def test_extract_citations_splits_dedupes_and_ignores_non_citation_brackets():
 
 @pytest.mark.parametrize(
     "text,expected",
-    [("Khoản 3", {3}), ("Khoản 1-3", {1, 2, 3}), ("khoản 2, 4", {2, 4}), ("Khoản 5–6", {5, 6}), ("Điều 1", set())],
+    [("Khoản 3", ((3, 3),)), ("Khoản 1-3", ((1, 3),)), ("khoản 2, 4", ((2, 2), (4, 4))), ("Khoản 5–6", ((5, 6),)),
+     ("Khoản 3-1", ((1, 3),)), ("Khoản 1-2 và 5", ((1, 2), (5, 5))), ("Điều 1", ())],
 )
 def test_parse_khoan(text, expected):
-    assert cit.parse_khoan(text) == frozenset(expected)
+    assert cit.parse_khoan(text) == expected
+
+
+@pytest.mark.parametrize("cited", ["Khoản 1-1000000", "Khoản 1-1000000000", "Khoản 2, 1-1000000000", "Khoản 1-" + "9" * 200])
+@pytest.mark.parametrize("chunk_khoan", ["Khoản 5", None])
+def test_absurd_khoan_range_is_invalid_and_uses_no_memory(cited, chunk_khoan):
+    ch = mock_chunk(article="Điều 3", khoan=chunk_khoan)
+    tracemalloc.start()
+    try:
+        rep = cit.verify_citations(f"x [{MOCK_SO_HIEU} - Điều 3, {cited}]", [ch])
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert rep.has_invalid and rep.sources == ()  # số Khoản không thể có thật: không coi là trích dẫn hợp lệ
+    assert peak < 1_000_000
 
 
 def test_normalize_so_hieu_tolerates_spacing_and_case():
@@ -149,6 +165,8 @@ def test_verify_exact_citation_returns_source_fields():
         ("Điều 3", "Khoản 1-6", True),  # trích dẫn cấp Điều khớp chunk cấp Khoản
         ("Điều 3, Khoản 4", None, True),  # chunk cả Điều chứa mọi Khoản
         ("Điều 3, Khoản 7", "Khoản 1-6", False),  # khoản ngoài khoảng
+        ("Điều 3, Khoản 5-9", "Khoản 1-6", True),  # hai khoảng giao nhau một phần
+        ("Điều 3, Khoản 1, 3", "Khoản 2", False),  # danh sách rời, không lấp khoảng giữa
         ("Điều 4", "Khoản 1-6", False),  # sai Điều
         ("điều 3 khoản 2", "Khoản 2", True),  # viết thường, thiếu dấu phẩy
         ("Khoản 2 Điều 3", "Khoản 2", True),  # đảo thứ tự

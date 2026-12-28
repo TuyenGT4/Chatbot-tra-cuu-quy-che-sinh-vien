@@ -112,8 +112,10 @@ class SyncedIndex:
         return install
 
     def prepare(self, conn) -> Callable[[], None]:
-        index = self._load(conn)
-        return self._installer(index, self._bump(conn) if self._bump else None)
+        # Tăng phiên bản TRƯỚC khi nạp: khóa dòng phiên bản bắt tiến trình ghi sau chờ tiến trình trước commit, nên
+        # chỉ mục mang phiên bản mới hơn luôn thấy đủ thay đổi của bản cũ hơn.
+        version = self._bump(conn) if self._bump else None
+        return self._installer(self._load(conn), version)
 
     def refresh(self, conn) -> bool:
         """Nạp lại nếu DB có phiên bản khác bản đang dùng. Người gọi giữ ADMIN_LOCK."""

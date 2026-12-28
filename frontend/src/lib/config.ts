@@ -22,12 +22,43 @@ export function normalizeHttpUrl(value: string | null | undefined): string | nul
   }
 }
 
-/** Thứ tự ưu tiên địa chỉ API: `?api=` → VITE_API_BASE_URL → mặc định. */
-export function readConfig(search: string, envApiBase?: string): WidgetConfig {
+export interface WidgetEnv {
+  /** VITE_API_BASE_URL */
+  apiBase?: string
+  /** VITE_ALLOWED_API_ORIGINS: các origin khác mà `?api=` được trỏ tới, cách nhau bằng dấu phẩy. */
+  allowedOrigins?: string
+  dev?: boolean
+}
+
+const LOOPBACK_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(?=:|$)/
+
+/**
+ * `?api=` do người tạo link đặt, nên chỉ nhận origin đã khai báo lúc build. Nếu nhận mọi địa chỉ, một link lạ có thể
+ * khiến widget gửi mã phiên và câu hỏi của sinh viên tới máy chủ khác.
+ */
+function resolveApiBase(requested: string | null, env: WidgetEnv): string {
+  const fallback = normalizeHttpUrl(env.apiBase) ?? DEFAULT_API_BASE
+  if (!requested) return fallback
+  // Khi dev, localhost và 127.0.0.1 cùng cổng được coi là một
+  const originOf = (url: string) => {
+    const { origin } = new URL(url)
+    return env.dev ? origin.replace(LOOPBACK_ORIGIN, 'http://127.0.0.1') : origin
+  }
+  const allowed = [fallback, ...(env.allowedOrigins ?? '').split(',').map((o) => normalizeHttpUrl(o.trim()))]
+    .filter((url) => url !== null)
+    .map(originOf)
+  const url = normalizeHttpUrl(requested)
+  if (url && allowed.includes(originOf(url))) return url
+  console.warn('[epu-chat] Bỏ qua ?api= vì địa chỉ không nằm trong danh sách cho phép; dùng API mặc định.')
+  return fallback
+}
+
+/** Địa chỉ API: `?api=` nếu được phép → VITE_API_BASE_URL → mặc định. */
+export function readConfig(search: string, env: WidgetEnv = {}): WidgetConfig {
   const q = new URLSearchParams(search)
   const host = normalizeHttpUrl(q.get('host'))
   return {
-    apiBase: normalizeHttpUrl(q.get('api')) ?? normalizeHttpUrl(envApiBase) ?? DEFAULT_API_BASE,
+    apiBase: resolveApiBase(q.get('api'), env),
     title: q.get('title')?.trim() || DEFAULT_TITLE,
     embedded: q.get('embed') === '1',
     hostOrigin: host && new URL(host).origin,

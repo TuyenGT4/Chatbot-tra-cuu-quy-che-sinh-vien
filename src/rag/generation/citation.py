@@ -4,7 +4,9 @@ Quy tắc khớp (một trích dẫn hợp lệ nếu khớp ít nhất một ch
 - cùng số hiệu văn bản (so sánh sau chuẩn hóa: "1030/QĐ-ĐHĐL", "1030 / qđ - đhđl" là một);
 - cùng mục cấp Điều (hoặc Phụ lục / Mẫu số / Mục / Chương / Phần mở đầu);
 - Khoản: nếu cả trích dẫn lẫn chunk đều ghi Khoản thì hai tập Khoản phải giao nhau
-  (chunk "Khoản 1-6" khớp trích dẫn "Khoản 2"; chunk cả Điều khớp mọi Khoản của Điều đó).
+  (chunk "Khoản 1-6" khớp trích dẫn "Khoản 2"; chunk cả Điều khớp mọi Khoản của Điều đó);
+- trích dẫn có số Khoản lớn hơn MAX_KHOAN (ví dụ "Khoản 1-1000000") luôn không hợp lệ: LLM bịa ra, dù khoảng đó
+  về hình thức có giao với chunk.
 Ngoặc vuông không chứa số hiệu và không nhắc Điều/Khoản/Phụ lục/Mẫu (ví dụ "[KHÔNG RÕ]") bị bỏ qua.
 """
 from __future__ import annotations
@@ -18,6 +20,9 @@ from typing import Any
 from .prompt import REFUSAL_MESSAGE
 
 EXCERPT_CHARS = 300
+MAX_KHOAN = 100  # Khoản lớn nhất trong kho hiện là 17
+
+KhoanRanges = tuple[tuple[int, int], ...]  # các khoảng [đầu, cuối], gồm cả hai đầu
 
 _BRACKET_RE = re.compile(r"\[([^\[\]\n]{2,300})\]")
 _SO_HIEU_RE = re.compile(r"(\d+)\s*/\s*([^\W\d_]+)\s*-\s*([^\W\d_]+)", re.UNICODE)
@@ -40,19 +45,26 @@ def normalize_so_hieu(text: str) -> str | None:
     return f"{int(m.group(1))}/{m.group(2)}-{m.group(3)}".casefold()
 
 
-def parse_khoan(text: str) -> frozenset[int]:
-    """'Khoản 1-3' → {1,2,3}; 'Khoản 2, 4' → {2,4}; không có → tập rỗng."""
+def parse_khoan(text: str) -> KhoanRanges:
+    """'Khoản 1-3' → ((1, 3),); 'Khoản 2, 4' → ((2, 2), (4, 4)); không có → ().
+
+    Giữ dạng khoảng, không bung từng số: số trong câu trả lời do LLM viết nên có thể lớn tùy ý.
+    """
     m = _KHOAN_RE.search(_norm(text))
     if not m:
-        return frozenset()
-    out: set[int] = set()
+        return ()
+    out: list[tuple[int, int]] = []
     for part in re.split(r"\s*(?:,|và)\s*", m.group(1)):
         if "-" in part:
             lo, hi = (int(x) for x in re.split(r"\s*-\s*", part)[:2])
-            out.update(range(min(lo, hi), max(lo, hi) + 1))
+            out.append((min(lo, hi), max(lo, hi)))
         elif part.strip().isdigit():
-            out.add(int(part))
-    return frozenset(out)
+            out.append((int(part), int(part)))
+    return tuple(out)
+
+
+def _overlaps(a: KhoanRanges, b: KhoanRanges) -> bool:
+    return any(lo1 <= hi2 and lo2 <= hi1 for lo1, hi1 in a for lo2, hi2 in b)
 
 
 def section_key(text: str) -> str:
@@ -72,7 +84,7 @@ class CitationRef:
     raw: str
     so_hieu: str | None
     section: str
-    khoan: frozenset[int]
+    khoan: KhoanRanges
 
 
 def parse_citation(raw: str) -> CitationRef:
@@ -172,7 +184,7 @@ class _ChunkKey:
     exact: str
     so_hieu: str | None
     section: str
-    khoan: frozenset[int]
+    khoan: KhoanRanges
 
 
 def _chunk_key(chunk: Any) -> _ChunkKey:
@@ -194,7 +206,9 @@ def _matches(ref: CitationRef, key: _ChunkKey) -> bool:
     same_section = ref.section == key.section or key.section.endswith(", " + ref.section)
     if not same_section:
         return False
-    return not ref.khoan or not key.khoan or bool(ref.khoan & key.khoan)
+    if any(hi > MAX_KHOAN for _, hi in ref.khoan):
+        return False
+    return not ref.khoan or not key.khoan or _overlaps(ref.khoan, key.khoan)
 
 
 def verify_citations(answer: str, chunks: Sequence[Any]) -> CitationReport:

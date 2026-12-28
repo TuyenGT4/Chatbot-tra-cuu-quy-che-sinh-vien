@@ -246,6 +246,14 @@ def test_manual_choice_survives_toggle_and_reindex(api):
                                               "index.reindex"]
 
 
+def test_disable_document_hides_orphan_chunk(api):
+    ingest(api.db, [*CHUNKS, chunk("mock_a#cu", "[MOCK] bản cũ")], FakeEmbedder())  # chunks.jsonl không có mock_a#cu
+    assert state(api.db, "mock_a#cu")[1] is True
+    assert api.call("PATCH", "documents/mock_a", is_active=False).status_code == 200
+    assert state(api.db, "mock_a#cu")[1] is False and check_db(api.db).exposed_chunks == 0
+    assert audits(api.db)[-1][4]["tim_kiem_mac_dinh"] == {A1: False, "mock_a#cu": False}
+
+
 # ---------------- ingest không ghi đè ----------------
 
 def test_ingest_keeps_manual_edit_and_force_override_audits_it(api):
