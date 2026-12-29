@@ -51,7 +51,7 @@ export interface HistoryMessage {
   id: number
   role: 'user' | 'assistant'
   content: string
-  status: AnswerStatus | null
+  status: AnswerStatus | 'stopped' | null // stopped: lượt bị dừng trước khi hoàn tất
   sources: Source[] | null
   warnings: string[] | null
   created_at: string

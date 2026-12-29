@@ -23,6 +23,7 @@ export const EMPTY_TURN: Turn = {
 const DEFAULT_ERROR = 'Đã có lỗi xảy ra, vui lòng thử lại.'
 const UNVERIFIED = 'Câu trả lời chưa xác minh được trích dẫn. Hãy đối chiếu văn bản gốc trước khi sử dụng.'
 const OCR_NOISY = 'Nguồn trích dẫn có bảng bị nhiễu khi số hóa (OCR), hãy đối chiếu bản PDF gốc.'
+const STOPPED_EMPTY = 'Phản hồi đã được dừng trước khi hoàn tất.' // không có phần chữ nào để hiện
 const INFO: Partial<Record<NonNullable<Turn['status']>, string>> = {
   refused_threshold: 'Không có đoạn văn bản nào đủ liên quan nên hệ thống không gọi mô hình ngôn ngữ.',
   refused_llm: 'Các đoạn văn bản truy xuất được không đủ thông tin để trả lời câu hỏi này.',
@@ -55,6 +56,7 @@ export function failedTurn(message: string): Turn {
 
 export function turnFromHistory(m: HistoryMessage): Turn {
   if (m.status === 'error') return failedTurn(m.content)
+  if (m.status === 'stopped') return { ...EMPTY_TURN, finished: true, status: 'stopped' }
   return {
     ...EMPTY_TURN, text: m.content, finished: true, status: m.status,
     sources: m.sources ?? [], warnings: m.warnings ?? [],
@@ -68,7 +70,8 @@ export function turnNotices(turn: Turn): Notice[] {
   if (turn.sources.some((s) => s.ocr_noisy_table) && !turn.warnings.some((w) => w.includes('OCR'))) {
     warnings.push(OCR_NOISY)
   }
-  const info = turn.status ? INFO[turn.status] : undefined
+  const stoppedEmpty = turn.status === 'stopped' && !turn.text
+  const info = stoppedEmpty ? STOPPED_EMPTY : turn.status ? INFO[turn.status] : undefined
   return [
     ...(warnings.length ? [{ kind: 'warning' as const, lines: warnings }] : []),
     ...(info ? [{ kind: 'info' as const, lines: [info] }] : []),

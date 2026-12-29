@@ -295,6 +295,12 @@ class LLMStream:
     def __iter__(self) -> Iterator[str]:
         return self._iter
 
+    def close(self) -> None:
+        """Đóng kết nối LLM ngay. Không trông vào đếm tham chiếu được: `_iter` và đối tượng này giữ lẫn nhau."""
+        close = getattr(self._iter, "close", None)
+        if close is not None:
+            close()
+
 
 class FallbackLLMClient:
     def __init__(self, providers: Sequence[LLMProvider]) -> None:

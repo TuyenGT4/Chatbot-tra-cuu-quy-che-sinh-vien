@@ -15,6 +15,8 @@ from psycopg.types.json import Jsonb
 from ..generation.query_rewrite import Turn
 
 ASSISTANT_ERROR = "error"
+# Nội dung của lượt bị dừng. Trong DB lượt này vẫn mang status `error` (thống kê quản trị không đổi)
+STOPPED_MESSAGE = "Phản hồi đã được dừng trước khi hoàn tất."
 MAX_SESSION_MESSAGES = 200
 
 

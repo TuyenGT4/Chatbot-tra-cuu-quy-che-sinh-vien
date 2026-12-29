@@ -18,8 +18,10 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from functools import partial
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -27,10 +29,10 @@ from fastapi.responses import StreamingResponse
 
 from ..generation.pipeline import AnswerResult, AnswerStatus, StreamEvent, sources_as_dicts
 from ..generation.query_rewrite import RewriteResult
-from .chat_gate import LeasedStreamingResponse, busy_error
+from .chat_gate import CancellableStream, LeasedStreamingResponse, busy_error
 from .model_worker import EmbedTimeout
 from .rate_limit import chat_rate_limit
-from .repository import ASSISTANT_ERROR, MAX_SESSION_MESSAGES, pair_turns
+from .repository import ASSISTANT_ERROR, MAX_SESSION_MESSAGES, STOPPED_MESSAGE, pair_turns
 from .schemas import ChatRequest
 from .services import Services, get_services
 from .session import SESSION_NOT_FOUND
@@ -88,12 +90,26 @@ def _retrieval_trace(svc: Services, rw: RewriteResult, ev: StreamEvent) -> dict[
 
 
 class _Turn:
-    """Trạng thái một lượt chat, để `finally` biết có phải lưu vết khi lượt bị ngắt giữa chừng."""
+    """Trạng thái một lượt chat. Luồng chạy generator và luồng xử lý ngắt kết nối cùng ghi, nên mọi lần lưu tin nhắn
+    của lượt đều giữ `lock`: mỗi câu hỏi có đúng một dòng trả lời, bên nào tới trước thì ghi."""
 
     def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.cancelled = False
+        self.failed = False  # lỗi nội bộ, không phải người dùng dừng
         self.user_saved = False
         self.assistant_saved = False
         self.trace: dict[str, Any] | None = None  # có sau khi bước truy xuất chạy xong
+
+
+def _save_answer(svc: Services, session_id: str, turn: _Turn, content: str, **extra: Any) -> int | None:
+    """None nếu lượt đã được lưu là bị dừng: không ghi thêm câu trả lời thứ hai."""
+    with turn.lock:
+        if turn.assistant_saved:
+            return None
+        message_id = svc.repo.add_message(session_id, "assistant", content, **extra)
+        turn.assistant_saved = True
+        return message_id
 
 
 def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: float, started: float,
@@ -104,15 +120,16 @@ def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: fl
     if result.status is AnswerStatus.ERROR:
         # warnings của lượt lỗi chứa chi tiết nhà cung cấp LLM (HTTP, nội dung phản hồi): chỉ ghi log, không lưu/trả client
         logger.error("LLM lỗi: %s", "; ".join(result.warnings))
-        svc.repo.add_message(session_id, "assistant", result.answer, status=ASSISTANT_ERROR, **common)
-        turn.assistant_saved = True
+        if _save_answer(svc, session_id, turn, result.answer, status=ASSISTANT_ERROR, **common) is None:
+            return
         yield sse("error", {"code": "llm_unavailable", "message": result.answer})
         return
     sources = sources_as_dicts(result.sources)
     # Lưu TRƯỚC khi phát `sources`/`done`: client chỉ thấy câu trả lời khi lịch sử đã khớp với nó
-    message_id = svc.repo.add_message(session_id, "assistant", result.answer, status=result.status.value,
-                                      sources=sources, warnings=list(result.warnings), **common)
-    turn.assistant_saved = True
+    message_id = _save_answer(svc, session_id, turn, result.answer, status=result.status.value,
+                              sources=sources, warnings=list(result.warnings), **common)
+    if message_id is None:
+        return
     if result.status is AnswerStatus.REFUSED_THRESHOLD:  # không có delta nào từ LLM: phát câu từ chối để UI hiển thị
         yield sse("delta", {"text": result.answer})
     yield sse("sources", {"status": result.status.value, "answer": result.answer, "sources": sources,
@@ -123,25 +140,40 @@ def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: fl
 
 def _record_incomplete_turn(svc: Services, session_id: str, turn: _Turn) -> None:
     """Lượt đã lưu câu hỏi nhưng chưa có câu trả lời (lỗi nội bộ hoặc client ngắt kết nối): lưu vết `error`
-    để lịch sử không có tin nhắn user mồ côi. Lượt này bị `pair_turns` bỏ qua khi viết lại câu hỏi."""
-    try:
-        svc.repo.add_message(session_id, "assistant", INTERNAL_ERROR_MESSAGE, status=ASSISTANT_ERROR,
-                             retrieval_trace=turn.trace)
-    except Exception:  # noqa: BLE001 — không được che lỗi gốc
-        logger.exception("Không lưu được tin nhắn lỗi")
+    để lịch sử không có tin nhắn user mồ côi. Lượt này bị `pair_turns` bỏ qua khi viết lại câu hỏi.
+    Lượt bị dừng phân biệt với lỗi thật bằng nội dung `STOPPED_MESSAGE`."""
+    with turn.lock:
+        if not turn.user_saved or turn.assistant_saved:
+            return
+        content = INTERNAL_ERROR_MESSAGE if turn.failed else STOPPED_MESSAGE
+        try:
+            svc.repo.add_message(session_id, "assistant", content, status=ASSISTANT_ERROR, retrieval_trace=turn.trace)
+            turn.assistant_saved = True
+        except Exception:  # noqa: BLE001 — không được che lỗi gốc
+            logger.exception("Không lưu được tin nhắn lỗi")
 
 
-def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
+def _cancel_turn(svc: Services, session_id: str, turn: _Turn) -> None:
+    """Client ngắt kết nối: lưu lượt dừng ngay, không chờ LLM, để nó đứng trước câu hỏi kế tiếp."""
+    with turn.lock:
+        turn.cancelled = True
+    _record_incomplete_turn(svc, session_id, turn)
+
+
+def chat_events(svc: Services, session_id: str, message: str, turn: _Turn | None = None) -> Generator[str]:
     started = time.perf_counter()
-    turn = _Turn()
+    turn = turn or _Turn()
     try:
         recent = svc.repo.recent_messages(session_id, svc.rewrite_turns * HISTORY_FETCH_FACTOR)
         history = pair_turns(recent, svc.rewrite_turns)
         t0 = time.perf_counter()
         rw = svc.rewriter.rewrite(message, history)  # lượt đầu: bỏ qua, không gọi LLM
         rewrite_ms = _ms(t0)
-        svc.repo.add_message(session_id, "user", message, standalone_question=rw.query if rw.rewritten else None)
-        turn.user_saved = True
+        with turn.lock:
+            if turn.cancelled:  # dừng trước khi câu hỏi được lưu: không để lại gì trong lịch sử
+                return
+            svc.repo.add_message(session_id, "user", message, standalone_question=rw.query if rw.rewritten else None)
+            turn.user_saved = True
         for ev in svc.pipeline.stream(rw.query):
             if ev.kind == "meta":
                 turn.trace = _retrieval_trace(svc, rw, ev)
@@ -151,13 +183,14 @@ def chat_events(svc: Services, session_id: str, message: str) -> Iterator[str]:
             else:
                 yield from _finish(svc, session_id, ev.result, rewrite_ms, started, turn)
     except EmbedTimeout:
+        turn.failed = True
         yield sse("error", {"code": "embed_timeout", "message": EMBED_TIMEOUT_MESSAGE})
     except Exception:  # noqa: BLE001 — mọi lỗi nội bộ thành sự kiện `error`, chi tiết chỉ ghi log
+        turn.failed = True
         logger.exception("Lỗi khi xử lý /api/chat")
         yield sse("error", {"code": "internal_error", "message": INTERNAL_ERROR_MESSAGE})
     finally:  # chạy cả khi client ngắt kết nối (GeneratorExit/CancelledError)
-        if turn.user_saved and not turn.assistant_saved:
-            _record_incomplete_turn(svc, session_id, turn)
+        _record_incomplete_turn(svc, session_id, turn)
 
 
 def _open_session(svc: Services, body: ChatRequest) -> str:
@@ -182,5 +215,7 @@ def chat(request: Request, body: ChatRequest, svc: Services = Depends(get_servic
     except BaseException:
         lease.release()
         raise
-    return LeasedStreamingResponse(chat_events(svc, session_id, body.message), lease, media_type="text/event-stream",
-                                   headers=SSE_HEADERS)
+    turn = _Turn()
+    stream = CancellableStream(chat_events(svc, session_id, body.message, turn),
+                               on_cancel=partial(_cancel_turn, svc, session_id, turn))
+    return LeasedStreamingResponse(stream, lease, media_type="text/event-stream", headers=SSE_HEADERS)

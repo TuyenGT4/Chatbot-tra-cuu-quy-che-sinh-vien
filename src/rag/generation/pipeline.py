@@ -194,6 +194,8 @@ class RAGPipeline:
         except LLMError as exc:
             yield StreamEvent("done", result=self.error_result(p, exc, {"retrieve": p.retrieve_ms, "llm": _ms(t0)}))
             return
+        finally:  # người nghe dừng giữa chừng (GeneratorExit): trả kết nối LLM ngay
+            llm_stream.close()
         llm_ms = _ms(t0)
         timings = {
             "retrieve": p.retrieve_ms, "ttft": ttft if ttft is not None else llm_ms,

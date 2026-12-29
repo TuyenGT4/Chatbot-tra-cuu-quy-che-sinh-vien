@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable, Generator
 
 from fastapi import HTTPException
+from starlette.concurrency import run_in_threadpool
 from starlette.responses import StreamingResponse
 
 BUSY_MESSAGE = "Hệ thống đang phục vụ nhiều người cùng lúc, vui lòng thử lại sau ít giây."
@@ -58,15 +60,60 @@ class ChatGate:
             self._active -= 1
 
 
-class LeasedStreamingResponse(StreamingResponse):
-    """Trả suất khi phản hồi kết thúc, kể cả khi client ngắt trước khi generator kịp chạy dòng đầu tiên."""
+class CancellableStream:
+    """Bọc generator đồng bộ để hủy được từ luồng khác.
 
-    def __init__(self, content, lease: Lease, **kwargs) -> None:
-        super().__init__(content, **kwargs)
+    Gọi thẳng `gen.close()` khi một luồng khác đang chạy generator sẽ ném `ValueError: generator already executing`.
+    Ở đây `cancel` chỉ dựng cờ và gọi `on_cancel` (không chờ generator); generator được đóng bởi chính luồng đang chạy
+    nó ngay ở mẩu kế tiếp, hoặc bởi `close` khi không còn luồng nào chạy.
+    """
+
+    def __init__(self, gen: Generator[str], on_cancel: Callable[[], None]) -> None:
+        self._gen = gen
+        self._on_cancel = on_cancel
+        self._cancelled = threading.Event()
+        self._running = threading.Lock()
+
+    def __iter__(self) -> CancellableStream:
+        return self
+
+    def __next__(self) -> str:
+        with self._running:
+            if not self._cancelled.is_set():
+                item = next(self._gen)
+                if not self._cancelled.is_set():
+                    return item
+            self._gen.close()
+        raise StopIteration
+
+    def cancel(self) -> None:
+        self._cancelled.set()
+        self._on_cancel()
+
+    def close(self) -> None:
+        self.cancel()
+        with self._running:
+            self._gen.close()
+
+
+class LeasedStreamingResponse(StreamingResponse):
+    """Hủy luồng ngay khi client ngắt kết nối; đóng generator và trả suất khi phản hồi kết thúc theo bất kỳ cách nào."""
+
+    def __init__(self, stream: CancellableStream, lease: Lease, **kwargs) -> None:
+        super().__init__(stream, **kwargs)
+        self._stream = stream
         self._lease = lease
+
+    async def listen_for_disconnect(self, receive) -> None:
+        await super().listen_for_disconnect(receive)
+        # Phải hủy ở đây: sau bước này Starlette còn chờ luồng đang chạy generator, có thể bị LLM chặn nhiều giây
+        await run_in_threadpool(self._stream.cancel)
 
     async def __call__(self, scope, receive, send) -> None:
         try:
             await super().__call__(scope, receive, send)
         finally:
-            self._lease.release()
+            try:
+                await run_in_threadpool(self._stream.close)
+            finally:
+                self._lease.release()

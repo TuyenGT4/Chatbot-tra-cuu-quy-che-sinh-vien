@@ -33,6 +33,15 @@ test('lịch sử: lượt lỗi hiện dạng lỗi, trường null thành mả
   expect(turnFromHistory({ ...base, content: 'a', status: 'answered' })).toMatchObject({ text: 'a', sources: [], finished: true })
 })
 
+test('lượt bị dừng: thông tin trung tính, không phải hộp lỗi; còn phần chữ thì nói rõ chưa đầy đủ', () => {
+  const turn = turnFromHistory({
+    id: 1, role: 'assistant', content: '[MOCK]', status: 'stopped', sources: null, warnings: null, created_at: '',
+  })
+  expect(turn.error).toBeNull()
+  expect(turnNotices(turn)).toEqual([{ kind: 'info', lines: ['Phản hồi đã được dừng trước khi hoàn tất.'] }])
+  expect(turnNotices({ ...turn, text: '[MOCK] dở' })[0].lines[0]).toContain('chưa đầy đủ')
+})
+
 test('?api= chỉ được nhận khi origin nằm trong danh sách cho phép', () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
   const env = { apiBase: 'https://b.test', allowedOrigins: 'https://a.test, https://c.test:8443/' }
