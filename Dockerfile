@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# Một image dùng chung cho API (uvicorn) và giao diện (streamlit); đổi lệnh chạy ở docker-compose.yml.
+# Image của backend, dùng chung cho API (uvicorn), migration và ingest; đổi lệnh chạy ở docker-compose.yml.
+# Hai giao diện React có Dockerfile riêng trong frontend/ và admin-frontend/.
 # Model bge-m3 KHÔNG đóng gói trong image: tải lần đầu vào volume HF_HOME (/hf-cache) rồi dùng lại.
 
 # ---------- Stage 1: cài dependency bằng uv (layer chỉ đổi khi pyproject.toml / uv.lock đổi) ----------
@@ -22,8 +23,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH=/app/src \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    HF_HOME=/hf-cache \
-    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    HF_HOME=/hf-cache
 
 RUN groupadd --gid 1000 app \
     && useradd --uid 1000 --gid app --create-home --shell /usr/sbin/nologin app \
@@ -35,13 +35,12 @@ RUN groupadd --gid 1000 app \
 WORKDIR /app
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app src ./src
-COPY --chown=app:app ui ./ui
 COPY --chown=app:app prompts ./prompts
 # Chỉ chép thư mục migration (rag.migrate đọc từ /app/db/migrations).
 COPY --chown=app:app db/migrations ./db/migrations
 
 USER app
-EXPOSE 8000 8501 8502
+EXPOSE 8000
 
-# Mặc định chạy API; giao diện đổi `command` (xem docker-compose.yml).
+# Mặc định chạy API; migrate và ingest đổi `command` (xem docker-compose.yml).
 CMD ["uvicorn", "rag.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

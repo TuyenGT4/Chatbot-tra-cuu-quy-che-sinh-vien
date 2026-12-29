@@ -93,6 +93,22 @@ jobs:
               sys.exit("Kỳ vọng đúng 91 test DB, 0 skipped, 0 lỗi.")
           PY
 
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24   # khớp "engines" trong package.json và frontend/Dockerfile
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run build
+
   admin-frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10

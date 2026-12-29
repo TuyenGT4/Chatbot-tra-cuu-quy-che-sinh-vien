@@ -6,7 +6,6 @@
 !uv.lock
 !.python-version
 !src/
-!ui/
 !prompts/
 !db/migrations/
 

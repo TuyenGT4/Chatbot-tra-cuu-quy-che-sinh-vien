@@ -121,21 +121,20 @@ def test_chat_answered_event_sequence_and_persistence():
     assert resp.headers["cache-control"] == "no-cache"
     assert names(events) == ["meta", "delta", "sources", "done"]
     meta, delta, sources, done = (d for _, d in events)
-    assert meta["rewritten"] is False and meta["rewrite_reason"] == "first_turn"
-    assert meta["passed_threshold"] is True and meta["top_score"] == pytest.approx(0.7)
-    assert meta["retrieved"] == [{"chunk_id": "c1", "citation": "[901/QĐ-MOCK - Điều 1]"}]
+    assert meta == {"session_id": done["session_id"]}
     assert delta["text"] == GOOD_ANSWER
     assert sources["status"] == "answered" and sources["answer"] == GOOD_ANSWER and sources["warnings"] == []
     assert sources["sources"][0]["chunk_id"] == "c1" and sources["citations"][0]["valid"] is True
-    assert done["status"] == "answered" and done["provider"] == "fake:answer"
-    assert {"retrieve", "ttft", "llm", "rewrite", "wall"} <= set(done["timings_ms"])
+    assert done["status"] == "answered"
     # lượt đầu: không gọi LLM viết lại, truy xuất bằng câu đã strip
     assert rewrite_p.calls == 0 and retriever.calls == [("[MOCK] câu hỏi đầu", None)]
     # đã lưu câu hỏi + câu trả lời + nguồn + độ trễ
     user, assistant = repo.extras
     assert (user["role"], user["content"], user["standalone_question"]) == ("user", "[MOCK] câu hỏi đầu", None)
     assert assistant["status"] == "answered" and assistant["sources"][0]["chunk_id"] == "c1"
-    assert assistant["top_score"] == pytest.approx(0.7) and "wall" in assistant["timings_ms"]
+    assert assistant["top_score"] == pytest.approx(0.7) and assistant["provider"] == "fake:answer"
+    assert {"retrieve", "ttft", "llm", "rewrite", "wall"} <= set(assistant["timings_ms"])
+    assert assistant["retrieval_trace"]["rewrite_reason"] == "first_turn"
     assert done["message_id"] == repo.messages[done["session_id"]][-1].id
 
 
@@ -145,8 +144,7 @@ def test_chat_followup_rewrites_with_history():
         _, first = chat(c, "[MOCK] câu 1")
         sid = first[0][1]["session_id"]
         _, second = chat(c, "[MOCK] còn gì nữa?", sid)
-    meta = second[0][1]
-    assert meta["rewritten"] is True and meta["standalone_question"] == "[MOCK] câu độc lập rõ chủ ngữ"
+    assert second[0][1] == {"session_id": sid}
     assert rewrite_p.calls == 1
     assert retriever.calls[-1][0] == "[MOCK] câu độc lập rõ chủ ngữ"  # truy xuất + Lớp 1 dùng câu đã viết lại
     user_msgs = [e for e in repo.extras if e["role"] == "user"]
@@ -161,7 +159,8 @@ def test_chat_followup_rewrite_failure_uses_original():
         _, first = chat(c, "[MOCK] câu 1")
         _, second = chat(c, "[MOCK] câu 2", first[0][1]["session_id"])
     assert names(second) == ["meta", "delta", "sources", "done"]
-    assert second[0][1]["rewritten"] is False and second[0][1]["rewrite_reason"] == "llm_error"
+    assert repo.extras[-1]["retrieval_trace"]["rewrite_reason"] == "llm_error"
+    assert repo.extras[-2]["standalone_question"] is None
     assert retriever.calls[-1][0] == "[MOCK] câu 2"
 
 
@@ -177,16 +176,17 @@ def test_chat_unverified_answer_carries_warning():
 
 
 def test_chat_layer1_refusal_skips_llm():
-    svc, repo, answer_p, *_ = make_services(chunks=[mock_chunk(dense=0.3)])
+    svc, repo, answer_p, *_ = make_services(chunks=[mock_chunk(dense=0.3, chunk_id="c1")])
     with client_for(svc) as c:
         _, events = chat(c, "[MOCK] câu ngoài phạm vi")
     assert names(events) == ["meta", "delta", "sources", "done"]
     meta, delta, sources, done = (d for _, d in events)
-    assert meta["passed_threshold"] is False and meta["top_score"] == pytest.approx(0.3)
     assert delta["text"] == REFUSAL_MESSAGE and sources["answer"] == REFUSAL_MESSAGE
-    assert sources["status"] == "refused_threshold" and sources["sources"] == [] and done["provider"] is None
+    assert sources["status"] == done["status"] == "refused" and sources["sources"] == [] == sources["warnings"]
     assert answer_p.calls == 0
-    assert repo.extras[-1]["status"] == "refused_threshold"
+    saved = repo.extras[-1]  # DB vẫn tách Lớp 1/Lớp 2 cho trang quản trị
+    assert saved["status"] == "refused_threshold" and saved["top_score"] == pytest.approx(0.3)
+    assert saved["provider"] is None and saved["retrieval_trace"]["chunks"][0]["chunk_id"] == "c1"
 
 
 def test_chat_layer2_refusal():
@@ -195,9 +195,52 @@ def test_chat_layer2_refusal():
         _, events = chat(c, "[MOCK] câu trùng từ khóa")
     assert names(events) == ["meta", "delta", "sources", "done"]
     sources = dict(events)["sources"]
-    assert sources["status"] == "refused_llm" and sources["sources"] == []
+    assert sources["status"] == dict(events)["done"]["status"] == "refused" and sources["sources"] == []
     assert sources["answer"] == REFUSAL_MESSAGE and answer_p.calls == 1
     assert repo.extras[-1]["status"] == "refused_llm"
+
+
+# ---------------- payload công khai ----------------
+
+# Khóa được phép ở phía sinh viên: thêm khóa mới phải sửa ở đây, để thông tin chẩn đoán không lọt ra do vô ý
+PUBLIC_KEYS = {
+    "meta": {"session_id"},
+    "delta": {"text"},
+    "sources": {"status", "answer", "sources", "citations", "warnings"},
+    "done": {"session_id", "message_id", "status"},
+}
+SOURCE_KEYS = {"chunk_id", "citation", "doc_title", "so_hieu", "page", "ap_dung", "ocr_noisy_table", "excerpt"}
+MESSAGE_KEYS = {"id", "role", "content", "status", "sources", "warnings", "created_at"}
+INTERNAL = ("refused_threshold", "refused_llm", "top_score", "threshold", "rewrit", "standalone", "provider", "timings",
+            "retriev", "fake:", "mô hình ngôn ngữ")
+
+
+@pytest.mark.parametrize("kw,status", [
+    ({}, "answered"),
+    ({"answer": "[MOCK] không trích dẫn"}, "unverified"),
+    ({"chunks": [mock_chunk(dense=0.3)]}, "refused"),
+    ({"answer": REFUSAL_MESSAGE}, "refused"),
+])
+def test_public_payload_has_no_internal_diagnostics(kw, status):
+    svc, *_ = make_services(**kw)
+    with client_for(svc) as c:
+        _, first = chat(c, "[MOCK] câu 1")
+        sid = first[0][1]["session_id"]
+        _, second = chat(c, "[MOCK] câu 2", sid)  # lượt 2 có bước viết lại câu hỏi
+        detail = c.get(f"/api/sessions/{sid}").json()
+    for events in (first, second):
+        assert names(events) == ["meta", "delta", "sources", "done"]
+        for name, data in events:
+            assert set(data) == PUBLIC_KEYS[name]
+        data = dict(events)
+        assert data["sources"]["status"] == data["done"]["status"] == status
+        assert all(set(s) == SOURCE_KEYS for s in data["sources"]["sources"])
+    assert set(detail) == {"session_id", "created_at", "messages"}
+    assert all(set(m) == MESSAGE_KEYS for m in detail["messages"])
+    assert [m["status"] for m in detail["messages"]] == [None, status] * 2
+    dumped = json.dumps([first, second, detail], ensure_ascii=False)
+    warned = [w for w in INTERNAL if w in dumped]
+    assert warned == []
 
 
 # ---------------- /api/chat: lỗi ----------------
@@ -232,7 +275,7 @@ def test_error_turn_excluded_from_history():
         provider.text = GOOD_ANSWER
         provider.pieces = [GOOD_ANSWER]
         _, second = chat(c, "[MOCK] câu 2", first[0][1]["session_id"])
-    assert second[0][1]["rewrite_reason"] == "first_turn" and rewrite_p.calls == 0
+    assert repo.extras[-1]["retrieval_trace"]["rewrite_reason"] == "first_turn" and rewrite_p.calls == 0
 
 
 # ---------------- /api/chat: kiểm tra đầu vào, giới hạn ----------------

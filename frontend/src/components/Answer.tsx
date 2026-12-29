@@ -29,7 +29,6 @@ export const Answer = memo(function Answer({ turn, onRetry }: Props) {
   }
   return (
     <div className={styles.bubble} aria-busy={!turn.finished}>
-      {turn.standaloneQuestion && <p className={styles.rewrite}>Câu hỏi được hiểu là: {turn.standaloneQuestion}</p>}
       {turn.text ? (
         <div className={`${styles.markdown} ${turn.finished ? '' : styles.typing}`}>
           {/* Không bật HTML thô và bỏ ảnh: nội dung do LLM sinh không được chèn mã hay tải tài nguyên ngoài */}

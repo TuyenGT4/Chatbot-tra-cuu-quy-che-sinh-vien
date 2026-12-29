@@ -3,7 +3,6 @@
   border-radius: 16px 16px 16px 4px; background: var(--surface); overflow-wrap: anywhere;
 }
 .bubble p { margin: 0; }
-.rewrite { margin-bottom: 6px !important; font-size: 12.5px; font-style: italic; color: var(--muted); }
 .waiting { color: var(--muted); animation: pulse 1.4s ease-in-out infinite; }
 
 .bubble .markdown > * { margin: 0 0 8px; }

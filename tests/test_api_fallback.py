@@ -68,8 +68,9 @@ def test_chat_falls_back_before_first_token_and_streams_smoothly(error):
         assert names[0] == "meta" and names[-2:] == ["sources", "done"] and "error" not in names
         assert names.count("delta") == 3  # stream của model dự phòng phát đủ từng mẩu
         assert "".join(d["text"] for n, d in events if n == "delta") == GOOD_ANSWER
-        assert events[-1][1]["provider"] == FALLBACK and events[-2][1]["status"] == "answered"
-    assert second[0][1]["rewritten"] is True  # bước viết lại cũng chuyển sang model dự phòng
+        assert events[-2][1]["status"] == "answered"
+    assert [e["provider"] for e in repo.extras if e["role"] == "assistant"] == [FALLBACK, FALLBACK]
+    assert repo.extras[-2]["standalone_question"]  # bước viết lại cũng chuyển sang model dự phòng
     assert primary.calls == 2 and backup.calls == 2
     assert [m.status for m in repo.messages[sid] if m.role == "assistant"] == ["answered", "answered"]
 
@@ -162,13 +163,13 @@ def test_chat_falls_back_when_gemini_stream_raises_httpcore_read_timeout():
 
     primary = GeminiProvider("", "gemini-mock", client=SimpleNamespace(models=_HangingModels()))
     backup = FakeProvider(FALLBACK, text=GOOD_ANSWER, pieces=list(PIECES))
-    svc, _, _, _, retriever = make_services()
+    svc, repo, _, _, retriever = make_services()
     svc.pipeline = RAGPipeline(retriever, FallbackLLMClient([primary, backup]), threshold=0.5)
     with TestClient(create_app(svc)) as c:
         events = _sse(c.post("/api/chat", json={"message": "[MOCK] câu 1"}).text)
     names = [n for n, _ in events]
     assert "error" not in names and names[-2:] == ["sources", "done"]
-    assert events[-1][1]["provider"] == FALLBACK and backup.calls == 1
+    assert repo.extras[-1]["provider"] == FALLBACK and backup.calls == 1
 
 
 # ---- Hồi quy: stream OpenAI-compat (OpenRouter) treo vì server gửi dòng giữ kết nối mà chưa có chữ nào ----

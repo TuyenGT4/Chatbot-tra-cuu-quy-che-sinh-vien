@@ -83,20 +83,36 @@ def _quiet():
 
 def test_parse_sse_and_collect_turn_builds_full_result():
     lines = _sse([
-        ("meta", {"session_id": "s1", "standalone_question": "q*", "rewritten": True, "rewrite_reason": "ok",
-                  "top_score": 0.61, "threshold": 0.5, "passed_threshold": True,
-                  "retrieved": [{"chunk_id": "a", "citation": "[MOCK]"}]}),
+        ("meta", {"session_id": "s1"}),
         ("delta", {"text": "Xin "}), ("delta", {"text": "chào"}),
         ("sources", {"status": "answered", "answer": "Xin chào", "sources": [{"chunk_id": "a"}], "citations": [],
                      "warnings": []}),
-        ("done", {"session_id": "s1", "message_id": 9, "status": "answered", "provider": PRIMARY,
-                  "timings_ms": {"wall": 12.0}}),
+        ("done", {"session_id": "s1", "message_id": 9, "status": "answered"}),
     ])
     res = mt.collect_turn(mt.parse_sse(lines))
     assert res["answer_stream"] == "Xin chào" and res["answer"] == "Xin chào"
-    assert res["retrieved_ids"] == ["a"] and res["source_ids"] == ["a"]
+    assert res["source_ids"] == ["a"]
     assert res["events"] == ["meta", "delta", "delta", "sources", "done"]
-    assert res["provider"] == PRIMARY and res["rewritten"] is True and res["message_id"] == 9
+    assert res["session_id"] == "s1" and res["message_id"] == 9
+
+
+def _saved(**over):
+    """Dòng trả lời như `PgOpsRepository.trace` đọc từ chat_messages."""
+    return {"status": "answered", "question": "[MOCK] còn cái đó?", "standalone_question": "[MOCK] câu độc lập",
+            "top_score": 0.61, "provider": PRIMARY, "timings_ms": {"wall": 12.0},
+            "retrieval_trace": {"threshold": 0.5, "rewrite_reason": "ok", "chunks": [{"chunk_id": "a"}]}, **over}
+
+
+def test_diagnostics_maps_saved_message():
+    assert mt.diagnostics(_saved()) == {
+        "status": "answered", "standalone_question": "[MOCK] câu độc lập", "rewritten": True, "rewrite_reason": "ok",
+        "top_score": 0.61, "passed_threshold": True, "retrieved_ids": ["a"], "provider": PRIMARY,
+        "timings_ms": {"wall": 12.0}}
+    kept = mt.diagnostics(_saved(standalone_question=None, top_score=0.3, status="refused_threshold", provider=None,
+                                 timings_ms=None))
+    assert kept["standalone_question"] == "[MOCK] còn cái đó?" and kept["rewritten"] is False
+    assert kept["passed_threshold"] is False and kept["timings_ms"] == {}
+    assert mt.diagnostics(_saved(top_score=None))["passed_threshold"] is False
 
 
 def test_collect_turn_marks_error_event():
@@ -220,10 +236,14 @@ def test_step_providers_reads_rewrite_provider_from_server_log(reason, log, rewr
     assert out["generate_provider"] == res["provider"]
 
 
+def _read(message_id):
+    return mt.diagnostics(_saved())
+
+
 def test_http_api_collects_only_new_server_log_lines(tmp_path):
     log = tmp_path / "api.log"
     log.write_text("INFO cũ\n" + LOG_RW + "\n", encoding="utf-8")  # dòng của lượt trước: không được tính
-    body = "\n".join(_sse([("done", {"provider": PRIMARY, "timings_ms": {}})])) + "\n"
+    body = "\n".join(_sse([("done", {"session_id": "s1", "message_id": 1, "status": "answered"})])) + "\n"
 
     import httpx
 
@@ -231,9 +251,9 @@ def test_http_api_collects_only_new_server_log_lines(tmp_path):
         with log.open("a", encoding="utf-8") as fh:
             fh.write("INFO 200 OK\n" + LOG_GEN + "\n")
         return httpx.Response(200, text=body)
-    api = mt.HttpChatAPI("http://mock", transport=httpx.MockTransport(handler), log_path=log)
+    api = mt.HttpChatAPI("http://mock", _read, transport=httpx.MockTransport(handler), log_path=log)
     assert api.chat("[MOCK] hỏi", "s1")["server_log"] == [LOG_GEN]
-    assert "server_log" not in mt.HttpChatAPI("http://mock", transport=httpx.MockTransport(handler)).chat("q", "s")
+    assert "server_log" not in mt.HttpChatAPI("http://mock", _read, transport=httpx.MockTransport(handler)).chat("q", "s")
 
 
 class _Prov:
@@ -302,26 +322,29 @@ def _transport(responses):
 
 def test_http_api_creates_session_streams_sse_and_retries_once_on_rate_limit():
     body = "\n".join(_sse([
-        ("meta", {"session_id": "s9", "standalone_question": "q", "rewritten": False, "rewrite_reason": "first_turn",
-                  "top_score": 0.3, "passed_threshold": False, "retrieved": []}),
+        ("meta", {"session_id": "s9"}),
         ("delta", {"text": "[MOCK] từ chối"}),
-        ("sources", {"status": "refused_threshold", "answer": "[MOCK] từ chối", "sources": []}),
-        ("done", {"provider": None, "timings_ms": {}})])) + "\n"
+        ("sources", {"status": "refused", "answer": "[MOCK] từ chối", "sources": []}),
+        ("done", {"session_id": "s9", "message_id": 7, "status": "refused"})])) + "\n"
     transport, seen = _transport([(201, '{"session_id": "s9", "created_at": "2026-01-01T00:00:00Z"}', {}),
                                   (429, "", {"Retry-After": "1"}), (200, body, {})])
-    slept = []
-    api = mt.HttpChatAPI("http://mock", transport=transport, sleep=slept.append)
+    slept, read = [], []
+
+    def read_diagnostics(message_id):
+        read.append(message_id)
+        return mt.diagnostics(_saved(status="refused_threshold", provider=None))
+    api = mt.HttpChatAPI("http://mock", read_diagnostics, transport=transport, sleep=slept.append)
     sid = api.create_session()
     res = api.chat("[MOCK] hỏi", sid)
     assert sid == "s9" and res["status"] == "refused_threshold" and res["session_id"] == "s9"
-    assert slept == [1.0]
+    assert slept == [1.0] and read == [7]  # status gốc lấy từ DB, SSE chỉ có `refused`
     assert seen[0][:2] == ("POST", "/api/sessions")
     assert seen[-1] == ("POST", "/api/chat", {"message": "[MOCK] hỏi", "session_id": "s9"})
 
 
 def test_http_api_errors():
     transport, _ = _transport([(500, "x", {}), (404, '{"detail":"x"}', {})])
-    api = mt.HttpChatAPI("http://mock", transport=transport)
+    api = mt.HttpChatAPI("http://mock", _read, transport=transport)
     with pytest.raises(mt.StopRun):
         api.create_session()
     res = api.chat("[MOCK] hỏi", "khong-co")
@@ -388,7 +411,7 @@ def test_http_api_maps_client_timeout_and_transport_errors():
 
     def broken(request):
         raise httpx.ConnectError("đứt", request=request)
-    assert mt.HttpChatAPI("http://mock", transport=httpx.MockTransport(timeout)).chat("q", "s")["status"] == \
+    assert mt.HttpChatAPI("http://mock", _read, transport=httpx.MockTransport(timeout)).chat("q", "s")["status"] == \
         "client_timeout"
-    res = mt.HttpChatAPI("http://mock", transport=httpx.MockTransport(broken)).chat("q", "s")
+    res = mt.HttpChatAPI("http://mock", _read, transport=httpx.MockTransport(broken)).chat("q", "s")
     assert res["status"] == "http_error" and "ConnectError" in res["error"]

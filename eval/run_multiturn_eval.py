@@ -2,7 +2,8 @@
 
 Đo: viết lại câu hỏi nối tiếp có mang đúng ngữ cảnh / không bị nhiễm ngữ cảnh cũ, truy xuất sau viết lại có trúng
 chunk kỳ vọng, câu ngoài phạm vi có bị từ chối, độ trễ thật (rewrite, retrieve, TTFT, wall) và lượt nào do model
-dự phòng trả lời. Cần API đang chạy (`PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000`). Mỗi chuỗi một
+dự phòng trả lời. Cần API đang chạy (`PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000`) và `.env` trỏ tới
+đúng DB của API đó: luồng SSE không kèm số đo nội bộ, nên sau mỗi lượt script đọc chúng từ `chat_messages`. Mỗi chuỗi một
 phiên mới; checkpoint ghi sau TỪNG lượt; --resume bỏ qua chuỗi đã xong và chạy tiếp chuỗi dở trong đúng phiên cũ.
 
     PYTHONPATH=src:. uv run python -m eval.run_multiturn_eval --fresh --delay-s 6.5 --api-log api.log  # ~15 request Gemini
@@ -18,7 +19,7 @@ import json
 import os
 import time
 import uuid
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -114,10 +115,7 @@ def collect_turn(events: Iterable[tuple[str, dict[str, Any]]]) -> dict[str, Any]
     for name, data in events:
         out["events"].append(name)
         if name == "meta":
-            out.update(session_id=data["session_id"], standalone_question=data["standalone_question"],
-                       rewritten=data["rewritten"], rewrite_reason=data["rewrite_reason"],
-                       top_score=data["top_score"], passed_threshold=data["passed_threshold"],
-                       retrieved_ids=[c["chunk_id"] for c in data["retrieved"]])
+            out["session_id"] = data["session_id"]
         elif name == "delta":
             out["answer_stream"] += data.get("text", "")
         elif name == "sources":
@@ -125,20 +123,47 @@ def collect_turn(events: Iterable[tuple[str, dict[str, Any]]]) -> dict[str, Any]
                        citations=data.get("citations") or [],
                        source_ids=[s.get("chunk_id") for s in data.get("sources") or []])
         elif name == "done":
-            out.update(provider=data.get("provider"), timings_ms=data.get("timings_ms") or {},
-                       message_id=data.get("message_id"))
+            out["message_id"] = data["message_id"]
         elif name == "error":
             out.update(status="error", error=data)
     return out
 
 
-class HttpChatAPI:
-    """Client của API thật: tạo phiên bằng POST /api/sessions, hỏi bằng POST /api/chat (SSE)."""
+def diagnostics(message: Mapping[str, Any]) -> dict[str, Any]:
+    """Số đo nội bộ của một lượt, từ dòng trả lời trong DB (`PgOpsRepository.trace`). `status` là giá trị gốc, tách
+    Lớp 1/Lớp 2, thay cho `refused` của SSE."""
+    trace = message["retrieval_trace"]
+    top = message["top_score"]
+    return {"status": message["status"], "standalone_question": message["standalone_question"] or message["question"],
+            "rewritten": message["standalone_question"] is not None, "rewrite_reason": trace["rewrite_reason"],
+            "top_score": top, "passed_threshold": top is not None and top >= trace["threshold"],
+            "retrieved_ids": [c["chunk_id"] for c in trace["chunks"]], "provider": message["provider"],
+            "timings_ms": message["timings_ms"] or {}}
 
-    def __init__(self, base_url: str, timeout_s: float = 180.0, transport=None,
-                 sleep: Callable[[float], None] = time.sleep, log_path: str | Path | None = None) -> None:
+
+def db_diagnostics(pool) -> Callable[[int], dict[str, Any]]:
+    from rag.api.repository_ops import PgOpsRepository
+
+    repo = PgOpsRepository(pool)
+
+    def read(message_id: int) -> dict[str, Any]:
+        detail = repo.trace(message_id, None, 0)
+        if detail is None:
+            raise StopRun(f"DB trong .env không có tin nhắn {message_id}: API đang dùng một DB khác")
+        return diagnostics(detail.message)
+    return read
+
+
+class HttpChatAPI:
+    """Client của API thật: tạo phiên bằng POST /api/sessions, hỏi bằng POST /api/chat (SSE), đọc số đo bằng
+    `read_diagnostics(message_id)`."""
+
+    def __init__(self, base_url: str, read_diagnostics: Callable[[int], dict[str, Any]], timeout_s: float = 180.0,
+                 transport=None, sleep: Callable[[float], None] = time.sleep,
+                 log_path: str | Path | None = None) -> None:
         import httpx
 
+        self._read_diagnostics = read_diagnostics
         self._http = httpx.Client(base_url=base_url, timeout=timeout_s, transport=transport)
         self._sleep = sleep
         self._log = Path(log_path) if log_path else None
@@ -169,6 +194,8 @@ class HttpChatAPI:
             return {"status": "client_timeout", "error": f"{type(exc).__name__}: {exc}"}
         except httpx.TransportError as exc:
             return {"status": "http_error", "http_status": None, "error": f"{type(exc).__name__}: {exc}"}
+        if "message_id" in res:
+            res.update(self._read_diagnostics(res["message_id"]))
         lines = self._log_since(offset)
         if lines is not None:
             res["server_log"] = [ln for ln in lines if any(m in ln for m in LOG_MARKERS)]
@@ -222,7 +249,7 @@ def score_turn(spec: dict[str, Any], res: dict[str, Any], primary: str | None) -
 def step_providers(res: dict[str, Any], chain: Sequence[str]) -> dict[str, Any]:
     """Provider thực sự phục vụ bước rewrite và bước generate của một lượt.
 
-    generate: lấy từ `done.provider` (chính xác). rewrite: API không trả provider nên suy từ log server của lượt đó:
+    generate: lấy từ cột `provider` trong DB (chính xác). rewrite: DB không lưu provider nên suy từ log server của lượt đó:
     số lần `generate()` báo chuyển dự phòng = số provider đầu chuỗi bị bỏ qua. Không có log thì ghi "không rõ"."""
     gen = res.get("provider")
     reason = res.get("rewrite_reason")
@@ -568,7 +595,7 @@ def render_report(chains: Sequence[dict], records: Sequence[dict], meta: dict, b
              f"- Model thực sự sinh câu trả lời: {', '.join(s['providers']) if s['n_turns'] else '—'}", "",
              "## 1. Chi tiết 5 chuỗi", "", *_chain_table(chains, active), "",
              "### 1.1. Provider thực sự phục vụ từng bước", "", *_provider_table(active, primary), "",
-             "Bước generate lấy từ `done.provider` của SSE. API không trả provider của bước rewrite, nên cột này suy "
+             "Bước generate lấy từ `chat_messages.provider`. DB không lưu provider của bước rewrite, nên cột này suy "
              "từ log server của đúng lượt đó: trên đường API, rewrite gọi `generate()` còn trả lời gọi `stream()`, "
              "và `FallbackLLMClient` ghi hai câu log khác nhau khi chuyển dự phòng ở mỗi hàm.", "",
              "## 2. Tổng hợp", "",
@@ -648,6 +675,16 @@ def _run_baseline(chains: Sequence[dict], settings) -> None:
     print(f"Đã ghi {BASELINE}: {len(rows)} lượt 2 trong phạm vi")
 
 
+def _run_api(args: argparse.Namespace, chains: Sequence[dict], ckpt: Path, meta: dict[str, Any]) -> dict[str, Any]:
+    from rag.db import close_pool, get_pool
+
+    try:
+        api = HttpChatAPI(args.api, db_diagnostics(get_pool()), log_path=args.api_log)
+        return run_all(api, chains, ckpt, meta["primary"], args.delay_s, providers=meta["chain"])
+    finally:
+        close_pool()
+
+
 def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Đánh giá hội thoại đa lượt qua /api/chat")
     ap.add_argument("--set", default=SET)
@@ -690,8 +727,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise SystemExit(f"{ckpt} đã có kết quả: dùng --resume để chạy tiếp hoặc --fresh để làm lại.")
         if not args.api_log:
             print("Cảnh báo: không có --api-log nên cột 'Bước rewrite do' sẽ ghi 'không rõ'.")
-        summary = run_all(HttpChatAPI(args.api, log_path=args.api_log), selected, ckpt, meta["primary"],
-                          args.delay_s, providers=meta["chain"])
+        summary = _run_api(args, selected, ckpt, meta)
         print(f"Xong {summary['turns']} lượt; dừng sớm: {summary['stopped'] or 'không'}")
         exit_code = EXIT_STOPPED if summary["stopped"] else 0
     report = render_report(chains, load_records(args.checkpoint), meta, _read_json(BASELINE), _read_json(FALLBACK_CHECK))

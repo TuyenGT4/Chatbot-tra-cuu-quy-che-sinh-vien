@@ -1,12 +1,15 @@
 """POST /api/chat: hỏi đáp SSE.
 
 Chuỗi sự kiện (mỗi sự kiện: `event: <tên>` + `data: <JSON>`):
-  meta     phiên, câu hỏi độc lập (sau viết lại), điểm dense cao nhất, ngưỡng, có qua Lớp 1 không, các chunk truy xuất
+  meta     {session_id}
   delta    {"text"}: từng mẩu câu trả lời; với Lớp 1 từ chối chỉ có một delta chứa câu từ chối thống nhất
   sources  {status, answer, sources, citations, warnings}: câu trả lời CUỐI (thay cho phần đã stream nếu khác),
            nguồn đã qua hậu kiểm trích dẫn, danh sách trích dẫn hợp lệ/không hợp lệ và cảnh báo
-  done     {session_id, message_id, status, provider, timings_ms}
+  done     {session_id, message_id, status}
   error    {code, message}: thay cho sources/done khi LLM lỗi, chờ bge-m3 quá hạn hoặc có lỗi nội bộ (không lộ chi tiết)
+
+Luồng này sinh viên đọc được, nên không kèm số đo nội bộ (điểm, ngưỡng, câu viết lại, model, độ trễ, chunk Top-K) và
+gộp hai lớp từ chối thành `refused` (schemas.public_status). Các số đó chỉ lưu trong `chat_messages` cho trang quản trị.
 
 Đã đủ MAX_CONCURRENT_CHATS lượt đang chạy thì trả 503 ngay, chưa tạo phiên và chưa mở luồng SSE.
 
@@ -33,7 +36,7 @@ from .chat_gate import CancellableStream, LeasedStreamingResponse, busy_error
 from .model_worker import EmbedTimeout
 from .rate_limit import chat_rate_limit
 from .repository import ASSISTANT_ERROR, MAX_SESSION_MESSAGES, STOPPED_MESSAGE, pair_turns
-from .schemas import ChatRequest
+from .schemas import ChatRequest, public_status
 from .services import Services, get_services
 from .session import SESSION_NOT_FOUND
 
@@ -54,20 +57,6 @@ def sse(event: str, data: dict[str, Any]) -> str:
 
 def _ms(start: float) -> float:
     return round((time.perf_counter() - start) * 1000, 1)
-
-
-def _meta_payload(session_id: str, rw: RewriteResult, ev: StreamEvent) -> dict[str, Any]:
-    p = ev.prepared
-    return {
-        "session_id": session_id,
-        "standalone_question": rw.query,
-        "rewritten": rw.rewritten,
-        "rewrite_reason": rw.reason,
-        "top_score": p.decision.top_score,
-        "threshold": p.decision.threshold,
-        "passed_threshold": p.decision.passed,
-        "retrieved": [{"chunk_id": c.chunk_id, "citation": c.citation} for c in p.chunks],
-    }
 
 
 def citation_payload(result: AnswerResult) -> list[dict[str, Any]]:
@@ -132,10 +121,10 @@ def _finish(svc: Services, session_id: str, result: AnswerResult, rewrite_ms: fl
         return
     if result.status is AnswerStatus.REFUSED_THRESHOLD:  # không có delta nào từ LLM: phát câu từ chối để UI hiển thị
         yield sse("delta", {"text": result.answer})
-    yield sse("sources", {"status": result.status.value, "answer": result.answer, "sources": sources,
+    status = public_status(result.status.value)
+    yield sse("sources", {"status": status, "answer": result.answer, "sources": sources,
                           "citations": citation_payload(result), "warnings": list(result.warnings)})
-    yield sse("done", {"session_id": session_id, "message_id": message_id, "status": result.status.value,
-                       "provider": result.provider, "timings_ms": timings})
+    yield sse("done", {"session_id": session_id, "message_id": message_id, "status": status})
 
 
 def _record_incomplete_turn(svc: Services, session_id: str, turn: _Turn) -> None:
@@ -177,7 +166,7 @@ def chat_events(svc: Services, session_id: str, message: str, turn: _Turn | None
         for ev in svc.pipeline.stream(rw.query):
             if ev.kind == "meta":
                 turn.trace = _retrieval_trace(svc, rw, ev)
-                yield sse("meta", _meta_payload(session_id, rw, ev))
+                yield sse("meta", {"session_id": session_id})
             elif ev.kind == "delta":
                 yield sse("delta", {"text": ev.text})
             else:

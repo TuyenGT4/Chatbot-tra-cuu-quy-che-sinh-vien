@@ -13,9 +13,19 @@ const final = (over: Partial<SourcesData>): SourcesData => ({
 
 test('answer của sự kiện sources thay phần đã stream', () => {
   const streamed = applyEvent(EMPTY_TURN, { event: 'delta', data: { text: 'nháp' } })
-  const turn = applyEvent(streamed, { event: 'sources', data: final({ status: 'refused_llm' }) })
+  const turn = applyEvent(streamed, { event: 'sources', data: final({}) })
   expect(turn.text).toBe('[MOCK] cuối')
-  expect(turnNotices(turn)[0].kind).toBe('info')
+})
+
+test('từ chối: chỉ hiện câu từ chối, không kèm hộp giải thích kỹ thuật', () => {
+  const live = applyEvent(EMPTY_TURN, { event: 'sources', data: final({ status: 'refused', answer: '[MOCK] từ chối' }) })
+  const restored = turnFromHistory({
+    id: 1, role: 'assistant', content: '[MOCK] từ chối', status: 'refused', sources: [], warnings: [], created_at: '',
+  })
+  for (const turn of [live, restored]) {
+    expect(turn).toMatchObject({ text: '[MOCK] từ chối', error: null, sources: [] })
+    expect(turnNotices(turn)).toEqual([])
+  }
 })
 
 test('unverified và ocr_noisy_table bật cảnh báo, câu trả lời thường thì không', () => {

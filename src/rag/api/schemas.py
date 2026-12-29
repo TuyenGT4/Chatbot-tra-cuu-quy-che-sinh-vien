@@ -38,6 +38,15 @@ class SessionOut(BaseModel):
     created_at: datetime
 
 
+_PUBLIC_REFUSED = "refused"
+_INTERNAL_REFUSALS = ("refused_threshold", "refused_llm")
+
+
+def public_status(status: str | None) -> str | None:
+    """Trạng thái trả cho sinh viên: không cho biết lớp nào đã từ chối. DB và API quản trị vẫn dùng giá trị gốc."""
+    return _PUBLIC_REFUSED if status in _INTERNAL_REFUSALS else status
+
+
 class MessageOut(BaseModel):
     id: int
     role: str

@@ -178,7 +178,7 @@ def logs(
     date_to: date | None = None,
     svc: Services = Depends(get_services),
 ) -> list[LogOut]:
-    """Thân phản hồi giữ nguyên dạng mảng (Streamlit đang dùng); tổng số dòng khớp bộ lọc ở header X-Total-Count."""
+    """Thân phản hồi giữ nguyên dạng mảng; tổng số dòng khớp bộ lọc ở header X-Total-Count."""
     page = enabled(svc.ops).search_logs(
         LogFilter(limit=limit, offset=offset, statuses=tuple(status or ()), provider=provider,
                   has_warning=has_warning, min_score=min_score, max_score=max_score, search=search,

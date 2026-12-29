@@ -1,6 +1,5 @@
 # Dev local chỉ cần DB:   docker compose up -d db
-# Full-stack (DB + API + UI): cp .env.example .env (điền giá trị), rồi  docker compose up -d --build
-# Trang quản trị (tùy chọn):  docker compose --profile admin up -d admin-ui
+# Full-stack (DB + API + widget): cp .env.example .env (điền giá trị), rồi  docker compose up -d --build
 # RAG Ops Console (tùy chọn): docker compose --profile admin up -d --build admin-console
 # Nạp dữ liệu (một lần):      docker compose --profile tools run --rm ingest
 
@@ -77,42 +76,27 @@ services:
       retries: 5
       start_period: 300s  # lần đầu phải tải model bge-m3 (~2,3 GB) rồi mới nhận request
 
-  ui:
-    <<: *app
-    container_name: rag_ui
-    command:
-      - streamlit
-      - run
-      - ui/chat_app.py
-      - --server.address=0.0.0.0
-      - --server.port=8501
-      - --server.headless=true
-    environment:
-      API_BASE_URL: http://api:8000
+  # Chat widget cho sinh viên (React): nginx phục vụ file tĩnh, trình duyệt gọi thẳng API.
+  # Đổi WIDGET_PORT thì phải thêm địa chỉ mới vào CORS_ORIGINS của API.
+  widget:
+    image: rag-chat-widget:local
+    container_name: rag_widget
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${WIDGET_API_BASE_URL:-http://127.0.0.1:${API_PORT:-8000}}
+    restart: unless-stopped
     depends_on:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${UI_PORT:-8501}:8501"
-
-  admin-ui:
-    <<: *app
-    container_name: rag_admin_ui
-    profiles: ["admin"]
-    command:
-      - streamlit
-      - run
-      - ui/admin_app.py
-      - --server.address=0.0.0.0
-      - --server.port=8502
-      - --server.headless=true
-    environment:
-      API_BASE_URL: http://api:8000
-    depends_on:
-      api:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:${ADMIN_UI_PORT:-8502}:8502"
+      - "127.0.0.1:${WIDGET_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   # RAG Ops Console (React): nginx phục vụ file tĩnh và chuyển tiếp /api, /health tới `api`.
   admin-console:

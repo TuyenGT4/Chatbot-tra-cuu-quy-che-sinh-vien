@@ -1,6 +1,6 @@
 import styles from './Suggestions.module.css'
 
-// Cùng danh sách EXAMPLE_QUESTIONS của ui/chat_app.py; câu trả lời luôn lấy từ API.
+// Chỉ là câu hỏi gợi ý; câu trả lời luôn lấy từ API.
 const QUESTIONS = [
   'Điểm chữ B+ quy đổi sang thang điểm 4 là bao nhiêu?',
   'Điều kiện để được xét học bổng khuyến khích học tập (KKHT) là gì?',

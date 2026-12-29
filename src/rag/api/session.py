@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .rate_limit import default_limit, limiter
 from .repository import ASSISTANT_ERROR, STOPPED_MESSAGE, MessageRecord
-from .schemas import MessageOut, SessionDetail, SessionOut
+from .schemas import MessageOut, SessionDetail, SessionOut, public_status
 from .services import Services, get_services
 
 router = APIRouter(prefix="/api")
@@ -22,7 +22,7 @@ STATUS_STOPPED = "stopped"  # chỉ có ở API này, DB lưu `error` kèm STOPP
 
 def _message_out(m: MessageRecord) -> MessageOut:
     stopped = m.status == ASSISTANT_ERROR and m.content == STOPPED_MESSAGE
-    return MessageOut(**{**asdict(m), "status": STATUS_STOPPED if stopped else m.status})
+    return MessageOut(**{**asdict(m), "status": STATUS_STOPPED if stopped else public_status(m.status)})
 
 
 @router.post("/sessions", response_model=SessionOut, status_code=201)

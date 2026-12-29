@@ -1,6 +1,6 @@
-/** Kiểu dữ liệu khớp src/rag/api/schemas.py, chat.py và generation/pipeline.py (sources_as_dicts). */
+/** Kiểu dữ liệu công khai, khớp src/rag/api/schemas.py, chat.py và generation/pipeline.py (sources_as_dicts). */
 
-export type AnswerStatus = 'answered' | 'refused_threshold' | 'refused_llm' | 'unverified' | 'error'
+export type AnswerStatus = 'answered' | 'refused' | 'unverified' | 'error'
 
 export interface Source {
   chunk_id: string
@@ -15,13 +15,6 @@ export interface Source {
 
 export interface MetaData {
   session_id: string
-  standalone_question: string
-  rewritten: boolean
-  rewrite_reason: string
-  top_score: number | null
-  threshold: number
-  passed_threshold: boolean
-  retrieved: { chunk_id: string; citation: string }[]
 }
 
 export interface SourcesData {
@@ -36,8 +29,6 @@ export interface DoneData {
   session_id: string
   message_id: number
   status: AnswerStatus
-  provider: string | null
-  timings_ms: Record<string, number>
 }
 
 export type ChatEvent =
