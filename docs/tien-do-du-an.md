@@ -53,6 +53,8 @@ Cập nhật: 2026-12-28. (Bản trong repo; bản gốc trong thư mục knowle
 - Lưu ý vận hành: bộ đếm rate limit nằm trong RAM của một tiến trình; nhiều worker cần Redis (đã hỗ trợ `REDIS_URL` từ Console Phase 3). Chạy: `PYTHONPATH=src uv run uvicorn rag.api.main:app --host 0.0.0.0 --port 8000`
 
 ## GĐ5 — Admin + UI
+> Hai giao diện Streamlit trong mục này đã được gỡ khỏi repo ngày 2026-12-29, thay bằng `frontend/` và `admin-frontend/`. Nội dung dưới đây giữ lại làm lịch sử.
+
 - [x] Giao diện chat sinh viên `ui/chat_app.py` (Streamlit, gọi `POST /api/chat` SSE): stream từng mẩu, hộp nguồn trích dẫn, cảnh báo OCR/chưa xác minh, thông báo từ chối Lớp 1/Lớp 2, giữ phiên qua `?s=<uuid>`, danh sách văn bản ở thanh bên. Lõi tách ở `src/rag/ui/` (api_client, turn). Test: `tests/test_ui_client.py` (19), `tests/test_ui_app.py` (8, AppTest). Đã chạy thật với API + Gemini: câu trong phạm vi có trích dẫn, câu ngoài phạm vi bị từ chối.
 - [x] Giao diện chat bổ sung: `API_BASE_URL`, danh sách phiên gần đây (theo tab trình duyệt, vì API không liệt kê phiên của người khác), 4 câu gợi ý mẫu, hiện `ap_dung` trong nguồn.
 - [x] Quản trị: `api/auth.py` (đăng nhập argon2 → JWT HS256 có exp/iss/aud, giới hạn 5 lần/phút), `api/admin.py` (`/api/admin/documents`, `PATCH /documents/{doc_id}`, `/reindex`, `/logs`), `ui/admin_app.py`, CLI `python -m rag.create_admin` (không hardcode mật khẩu). Cờ `tim_kiem_mac_dinh` = cờ gốc trong chunks.jsonl VÀ văn bản đang bật, nên bật lại không làm lộ chunk vốn bị loại. Re-index không tính lại embedding. Đã thử trên DB thật: tắt 1 văn bản BM25 336→307, bật lại 336. Test: `tests/test_admin.py` (33), `tests/test_admin_ui.py` (12).
@@ -109,15 +111,20 @@ Sửa kèm test: (1) HIGH — `finalize` luôn bỏ chunk có `tim_kiem_mac_dinh
   - **Gia cố vận hành:** `EMBED_TIMEOUT_S=30`, `MAX_CONCURRENT_CHATS=8`, `REDIS_URL` tùy chọn cho rate limit (mặc định `memory://`), đồng bộ BM25 qua `bm25_index_version`, service `admin-console` (nginx) trong Compose profile `admin`
   - Migration `0007_ingestion_prompts_rbac.sql` đã áp lên DB thật sau khi sao lưu; 13 văn bản, 531 chunk và vector giữ nguyên
   - Kiểm thử trên Chrome thật với database tạm, model và LLM giả: 67/67 kiểm tra đạt ở 1280 và 1440 px. Ba điểm hiển thị phát hiện trong lượt này đã được sửa và kiểm lại với API giả lập
+- [x] **Chốt giao diện và làm sạch API công khai (2026-12-29):**
+  - Gỡ hẳn Streamlit; chỉ còn chat widget (`frontend/`) và RAG Ops Console (`admin-frontend/`). Bớt 42 test của phần đã gỡ
+  - `/api/chat` và lịch sử phiên không còn trả điểm, ngưỡng, câu viết lại, model, độ trễ; hai lớp từ chối gộp thành `refused`. DB vẫn lưu đủ cho trang quản trị; `eval.run_multiturn_eval` đọc số đo từ DB
+  - Lượt bị bấm Dừng được lưu ngay, sau khi tải lại trang hiện thông báo trung tính thay vì hộp lỗi
+  - Compose có service `widget`; `start_all.sh` chạy đủ hai giao diện, đổi được `API_PORT` và không dừng chương trình của dự án khác; CI chạy thêm test và build `frontend/`
 
-### Số liệu hiện tại (chạy lại trên máy phát triển 2026-12-28)
+### Số liệu hiện tại (chạy lại trên máy phát triển 2026-12-29)
 
 | Hạng mục | Kết quả |
 |---|---|
-| Backend, test không cần DB | 674 passed |
+| Backend, test không cần DB | 640 passed |
 | Backend, test cần DB | 91 passed (`ci.yml` khóa đúng con số này) |
 | RAG Ops Console (`admin-frontend/`) | 106 passed |
-| Chat widget (`frontend/`) | 14 passed |
+| Chat widget (`frontend/`) | 16 passed |
 | Văn bản | 13, trong đó 12 bật mặc định (trừ QĐ 1030) |
 | Chunk | 531, trong đó 336 tìm được mặc định |
 

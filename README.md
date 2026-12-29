@@ -110,16 +110,15 @@ flowchart TB
 | Truy xuất | `BAAI/bge-m3` (1024 chiều), BM25, underthesea, RRF |
 | Dữ liệu | PostgreSQL 17 + pgvector, migration SQL có phiên bản (`0001`–`0007`) |
 | LLM | `gemini-3.5-flash`, tự chuyển sang `gemini-3.6-flash` hoặc endpoint chuẩn OpenAI khi lỗi 429, 5xx hay quá thời gian |
-| Giao diện | React + Vite (sinh viên và quản trị), Streamlit (dự phòng) |
+| Giao diện | React + Vite (sinh viên và quản trị) |
 | Chất lượng mã | pytest, Vitest, Ruff, GitHub Actions |
 
 ### Giao diện
 
 | Thư mục | Vai trò | Chức năng |
 |---|---|---|
-| `frontend/` | **Giao diện chính cho sinh viên** | Chat widget React, nhúng vào website bằng `embed.js` |
-| `admin-frontend/` | **Giao diện quản trị chính** | RAG Ops Console (React) gồm 8 màn hình, xem bên dưới |
-| `ui/` | Dự phòng, tương thích ngược | Streamlit: chat dự phòng (`chat_app.py`) và trang quản trị cũ (`admin_app.py`) |
+| `frontend/` | **Giao diện cho sinh viên** | Chat widget React, nhúng vào website bằng `embed.js` |
+| `admin-frontend/` | **Giao diện quản trị** | RAG Ops Console (React) gồm 8 màn hình, xem bên dưới |
 
 **Các màn hình của RAG Ops Console:**
 
@@ -184,27 +183,23 @@ Các lệnh này lần lượt bật PostgreSQL, sinh `chunks.jsonl`, tạo bả
 bash scripts/start_all.sh
 ```
 
-> **Lưu ý:** script dừng mọi tiến trình đang chiếm các cổng 8000, 5173, 8501 và 8502, kể cả của dự án khác, trước khi khởi động.
+Script bật PostgreSQL, API, chat widget và RAG Ops Console; lần đầu sẽ tự cài gói npm. Tiến trình cũ của dự án này được dừng trước. Nếu cổng đang do chương trình khác giữ, script báo lỗi và không dừng chương trình đó. Muốn đổi cổng API, ví dụ khi cổng 8000 đã có người dùng:
+
+```bash
+API_PORT=8010 bash scripts/start_all.sh
+```
+
+Cả hai giao diện tự trỏ tới cổng này.
 
 | Địa chỉ | Nội dung |
 |---|---|
 | http://localhost:5173/demo.html | Trang demo có chat widget |
-| http://localhost:8502 | Trang quản trị cũ (Streamlit) |
-| http://localhost:8501 | Giao diện chat dự phòng |
+| http://localhost:5174 | RAG Ops Console, đăng nhập bằng tài khoản tạo ở bước 2 |
 | http://127.0.0.1:8000/docs | Tài liệu API (Swagger UI) |
 
-Log nằm trong `logs/`. Dừng hệ thống bằng `bash scripts/stop_all.sh`; PostgreSQL vẫn chạy và dữ liệu được giữ nguyên.
+Log nằm trong `logs/`. Dừng hệ thống bằng `bash scripts/stop_all.sh` (đã đổi cổng API thì thêm `API_PORT=...` như lúc bật); PostgreSQL vẫn chạy và dữ liệu được giữ nguyên.
 
-**RAG Ops Console** chưa nằm trong `start_all.sh`. Khi API đã chạy, mở thêm một terminal:
-
-```bash
-npm --prefix admin-frontend install
-npm --prefix admin-frontend run dev
-```
-
-Mở http://127.0.0.1:5174 và đăng nhập bằng tài khoản tạo ở bước 2. Vite chuyển tiếp `/api` và `/health` tới `ADMIN_API_TARGET`, mặc định là `http://127.0.0.1:8000`. Nếu API chạy ở cổng khác, sao chép `admin-frontend/.env.example` thành `admin-frontend/.env.local` rồi sửa biến này.
-
-Docker Compose cũng có sẵn bản build của console, chạy bằng nginx (service `admin-console`, profile `admin`). Muốn chạy từng dịch vụ hoặc cả hệ thống bằng Docker Compose, xem [hướng dẫn phát triển](docs/development.md).
+Muốn chạy từng dịch vụ hoặc cả hệ thống bằng Docker Compose, xem [hướng dẫn phát triển](docs/development.md).
 
 ### Nhúng vào website
 
@@ -261,6 +256,8 @@ curl -N http://127.0.0.1:8000/api/chat \
 
 Các sự kiện trả về theo thứ tự `meta` → `delta` (nhiều lần) → `sources` → `done`, hoặc `error` nếu có lỗi. Gửi kèm `session_id` lấy từ `meta` để hỏi nối tiếp.
 
+Trạng thái câu trả lời là `answered`, `unverified` hoặc `refused`; lịch sử phiên có thêm `stopped` và `error`. Điểm liên quan, model, độ trễ và lớp nào đã từ chối không có trong API này, chỉ xem được ở RAG Ops Console.
+
 ## Cấu trúc thư mục
 
 ```
@@ -268,11 +265,9 @@ Các sự kiện trả về theo thứ tự `meta` → `delta` (nhiều lần) �
 │   ├── retrieval/       Tìm kiếm vector, BM25, RRF, bộ lọc hiệu lực
 │   ├── generation/      Prompt, ngưỡng, gọi LLM, kiểm tra trích dẫn
 │   ├── ingestion/       Đọc file, làm sạch, cắt chunk, xem trước (dùng chung với scripts/)
-│   ├── api/             FastAPI: chat, phiên, quản trị, job nạp chạy nền
-│   └── ui/              Lõi dùng chung của giao diện Streamlit
-├── frontend/            Chat widget React, giao diện chính cho sinh viên
-├── admin-frontend/      RAG Ops Console React, giao diện quản trị chính
-├── ui/                  Streamlit: chat dự phòng, trang quản trị cũ
+│   └── api/             FastAPI: chat, phiên, quản trị, job nạp chạy nền
+├── frontend/            Chat widget React, giao diện cho sinh viên
+├── admin-frontend/      RAG Ops Console React, giao diện quản trị
 ├── prompts/             Prompt hệ thống và prompt viết lại câu hỏi
 ├── db/migrations/       Schema PostgreSQL, SQL đánh số
 ├── dataset_processed/   Văn bản OCR, văn bản sạch, bảng chép tay, metadata
@@ -291,13 +286,13 @@ npm --prefix frontend test
 npm --prefix admin-frontend test
 ```
 
-Test cần PostgreSQL tự bỏ qua khi không kết nối được. CI gồm ba job:
+Test cần PostgreSQL tự bỏ qua khi không kết nối được. CI gồm bốn job:
 
 - **Backend:** Ruff và toàn bộ pytest trên PostgreSQL thật. Job lỗi nếu số test DB khác 91 hoặc có test bị bỏ qua.
-- **`admin-frontend`:** chạy test và build trên Node 24.
-- **Docker:** build image.
+- **`frontend`** và **`admin-frontend`:** chạy test và build trên Node 24.
+- **Docker:** build image của backend.
 
-Test của `frontend/` hiện chỉ chạy ở máy phát triển. CI dùng vector giả nên không đo chất lượng tìm kiếm; phần đó được đo riêng bằng công cụ trong `eval/`.
+CI dùng vector giả nên không đo chất lượng tìm kiếm; phần đó được đo riêng bằng công cụ trong `eval/`.
 
 ## Giới hạn đã biết
 
@@ -310,7 +305,7 @@ Test của `frontend/` hiện chỉ chạy ở máy phát triển. CI dùng vect
 - **Chưa nên nạp đè 13 văn bản gốc qua console.** Bảng chép tay (`manual_tables/`) và danh sách sửa lỗi OCR chỉ được ghép khi chạy `scripts/chunk.py`; nạp đè qua console sẽ thay chunk hiện có bằng bản thiếu các phần này.
 - **Quy mô một máy.** bge-m3 chạy trên CPU và mỗi tiến trình API giữ một bản riêng trong RAM, nên máy ít RAM chỉ nên chạy một tiến trình. Khi quá tải, API từ chối bớt thay vì xếp hàng mãi: mặc định tối đa 8 chat đồng thời (`MAX_CONCURRENT_CHATS`), chờ nhúng câu hỏi tối đa 30 giây (`EMBED_TIMEOUT_S`). Trả lời chậm hơn trong lúc có job nạp đang chạy.
 - **Chạy nhiều tiến trình.** Chỉ mục BM25 và prompt tự đồng bộ giữa các tiến trình, chậm nhất khoảng 30 giây. Bộ đếm tần suất cần `REDIS_URL` để dùng chung.
-- **Giới hạn tần suất theo IP sau proxy.** Uvicorn đã bật sẵn `--proxy-headers` nhưng mặc định chỉ tin proxy ở máy cục bộ (`127.0.0.1`, `::1`). Proxy ở container hoặc máy khác thì phải thêm `--forwarded-allow-ips` với địa chỉ của proxy, nếu không mọi người dùng bị tính chung một IP. Giao diện Streamlit trong Docker Compose cũng gọi API từ một IP duy nhất, nên mọi sinh viên dùng nó chia chung hạn mức chat (mặc định 10 câu mỗi phút).
+- **Giới hạn tần suất theo IP sau proxy.** Uvicorn đã bật sẵn `--proxy-headers` nhưng mặc định chỉ tin proxy ở máy cục bộ (`127.0.0.1`, `::1`). Proxy ở container hoặc máy khác thì phải thêm `--forwarded-allow-ips` với địa chỉ của proxy, nếu không mọi người dùng bị tính chung một IP.
 - **Dọn phiên chat còn làm bằng tay** trong console, chưa có lịch tự động.
 
 ## Tài liệu

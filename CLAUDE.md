@@ -20,7 +20,7 @@ Mục tiêu: đồ án tốt nghiệp, chatbot RAG tra cứu quy chế sinh viê
 
 - GĐ6 XONG (đã merge `main`, tag `v1.0-demo`, 2026-12-15): golden_set_v2 đã duyệt 50/50, Retrieval v2 hybrid R@5 0,917; ngưỡng Lớp 1 chốt 0,50; công cụ `eval/run_e2e_eval.py` (checkpoint, `--resume`, `--strict-primary`); ĐÃ chạy đủ 50/50 bằng gemini-3.5-flash thuần → `docs/eval/eval_e2e_v2.md` (CHÍNH THỨC: trong phạm vi 38/40 trả lời; Lớp 2 từ chối q002 (đúng, thiếu văn bản nguồn) và q010 (nhầm), xem `docs/eval/audit_special_cases_v2.md`; ngoài phạm vi 9/9 từ chối đúng; trích dẫn hợp lệ 60/60; bẫy 331 lọt 0/9; TTFT p50 1,79 s, p95 14,49 s do nghẽn API/mạng ở 5 câu). Đã có giới hạn 200 tin nhắn/phiên (API 409) và `README.md` (số liệu ở mục "Kết quả"); pytest 445/445 PASS.
 
-- RAG Ops Console Phase 1 xong (2026-12-28, đã merge `main` và push `origin/main`): `admin-frontend/` (React + Vite, cổng 5174, thay dần `ui/admin_app.py`, bản Streamlit vẫn giữ) + `/api/admin/overview`, `/logs` (bộ lọc, `X-Total-Count`), `/logs/{id}`, `/playground/retrieve` (chỉ truy xuất, không gọi LLM). Migration `0005` đã áp lên DB thật; `chat_messages.retrieval_trace` chỉ có ở lượt hỏi sau khi API chạy code mới.
+- RAG Ops Console Phase 1 xong (2026-12-28, đã merge `main` và push `origin/main`): `admin-frontend/` (React + Vite, cổng 5174, thay `ui/admin_app.py`) + `/api/admin/overview`, `/logs` (bộ lọc, `X-Total-Count`), `/logs/{id}`, `/playground/retrieve` (chỉ truy xuất, không gọi LLM). Migration `0005` đã áp lên DB thật; `chat_messages.retrieval_trace` chỉ có ở lượt hỏi sau khi API chạy code mới.
 
 - RAG Ops Console Phase 2 xong (2026-12-28), console đủ 6 màn hình: Tổng quan, Nhật ký & Trace (xuất mẫu golden set cho bộ v3 sau này), Kho văn bản, Chunk Inspector, Retrieval Playground, Vận hành & Kiểm toán. Migration `0006_chunk_governance_and_audit.sql` đã áp lên DB thật. Mã mới trong `src/rag/api/`: `admin_chunks.py` + `chunk_service.py` + `reembed.py` + `repository_chunks.py` (sửa chunk), `admin_governance.py` + `repository_governance.py` (audit, dọn phiên), `audit.py`, `golden_export.py`, `eval_reports.py`. Ràng buộc khi sửa mã:
   - Mọi thao tác ghi qua API quản trị phải ghi `admin_audit_logs` trong cùng giao dịch (`audit.write_transaction`); bảng này chỉ cho thêm dòng.
@@ -37,6 +37,11 @@ Số test hiện tại xem bảng "Số liệu hiện tại" trong `docs/tien-do
   - Thao tác làm đổi dữ liệu tìm kiếm phải tăng `bm25_index_version` trong cùng giao dịch.
   - Không nạp đè 13 văn bản gốc qua console: đường này không ghép `manual_tables/`. Không nạp văn bản `[MOCK]` vào DB thật.
 
+- Dọn dẹp giao diện (2026-12-29): đã gỡ hẳn Streamlit (`ui/`, `src/rag/ui/`; các dòng GĐ5 ở trên là lịch sử). Giao diện chính thức chỉ còn `frontend/` (sinh viên) và `admin-frontend/` (quản trị). Ràng buộc khi sửa mã:
+  - `/api/chat` và `GET /api/sessions/{id}` là API công khai: không trả điểm, ngưỡng, câu viết lại, model, độ trễ, chunk Top-K. `refused_threshold`/`refused_llm` gộp thành `refused` qua `schemas.public_status`; DB và `/api/admin/*` giữ giá trị gốc. Danh sách khóa được phép nằm ở `PUBLIC_KEYS` trong `tests/test_api.py`.
+  - Lượt bị dừng lưu `status = error` kèm `STOPPED_MESSAGE`, API công khai trả `stopped`.
+  - `eval.run_multiturn_eval` đọc số đo từ `chat_messages`, nên `.env` phải trỏ đúng DB mà API đang dùng.
+
 Còn mở: báo cáo, slide, demo bảo vệ và hướng mở rộng dài hạn, xem mục "Còn mở / Lộ trình tiếp theo" trong `docs/tien-do-du-an.md`. q010 bị Lớp 2 từ chối nhầm: hiện KHÔNG sửa prompt.
 
 Lệnh chính:
@@ -48,8 +53,9 @@ Lệnh chính:
 - `PYTHONPATH=src uv run python -m rag.retrieval.cli "câu hỏi"` (thử truy xuất)
 - `PYTHONPATH=src:. uv run python -m eval.run_eval` (đánh giá → docs/eval/eval_retrieval.md)
 - `PYTHONPATH=src uv run uvicorn rag.api.main:app --port 8000` (API GĐ4: `/health`, `/api/sessions`, `/api/documents`, `POST /api/chat` SSE; khởi động ~30 s để nạp bge-m3)
-- `PYTHONPATH=src uv run streamlit run ui/chat_app.py` (giao diện chat GĐ5, cổng 8501; cần API đang chạy, `API_BASE_URL` mặc định http://127.0.0.1:8000)
-- `PYTHONPATH=src uv run python -m rag.create_admin --username admin` (tạo admin, hỏi mật khẩu; mặc định `super_admin`, đổi bằng `--role`; `--reset` đặt lại) rồi `PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502`
+- `npm --prefix frontend run dev` (chat widget cho sinh viên, trang demo http://localhost:5173/demo.html; API không ở cổng 8000 thì đặt `VITE_API_BASE_URL` trong `frontend/.env`); `npm --prefix frontend test`, `npm --prefix frontend run build`
+- `API_PORT=8010 bash scripts/start_all.sh` (bật DB, API, widget và console; bỏ `API_PORT` thì API ở cổng 8000), dừng bằng `API_PORT=8010 bash scripts/stop_all.sh`
+- `PYTHONPATH=src uv run python -m rag.create_admin --username admin` (tạo admin, hỏi mật khẩu; mặc định `super_admin`, đổi bằng `--role`; `--reset` đặt lại)
 - `npm --prefix admin-frontend run dev` (RAG Ops Console, cổng 5174; API không ở cổng 8000 thì đặt `ADMIN_API_TARGET` trong `admin-frontend/.env.local`); `npm --prefix admin-frontend test`, `npm --prefix admin-frontend run build`
 - `PYTHONPATH=src uv run python -m rag.cli ["câu hỏi"]` (hỏi đáp GĐ3; bỏ câu hỏi = tương tác; `--json`, `--no-stream`)
 - `PYTHONPATH=src:. uv run python -m eval.run_generation_trial [--ids ...] [--merge] [--pause 25]` (chạy thử GĐ3 → docs/eval/gd3_trial_results.md; tốn 1 request Gemini/câu qua Lớp 1)

@@ -41,19 +41,7 @@ Biến đặt trong `frontend/.env`, đọc lúc chạy dev hoặc build:
 
 Khi chạy dev, `localhost` và `127.0.0.1` cùng cổng được coi là một.
 
-**Giao diện chat dự phòng**, cổng 8501. Biến `API_BASE_URL` mặc định là `http://127.0.0.1:8000`:
-
-```bash
-PYTHONPATH=src uv run streamlit run ui/chat_app.py
-```
-
-**Trang quản trị**, cổng 8502:
-
-```bash
-PYTHONPATH=src uv run streamlit run ui/admin_app.py --server.port 8502
-```
-
-**RAG Ops Console**, trang quản trị React ở `http://127.0.0.1:5174`. Dùng chung tài khoản với trang quản trị Streamlit. Vite chuyển tiếp `/api` và `/health` tới `ADMIN_API_TARGET`, mặc định là `http://127.0.0.1:8000`; muốn đổi thì sao chép `admin-frontend/.env.example` thành `admin-frontend/.env.local`:
+**RAG Ops Console**, trang quản trị React ở `http://127.0.0.1:5174`. Đăng nhập bằng tài khoản tạo bởi `rag.create_admin`. Vite chuyển tiếp `/api` và `/health` tới `ADMIN_API_TARGET`, mặc định là `http://127.0.0.1:8000`; muốn đổi thì sao chép `admin-frontend/.env.example` thành `admin-frontend/.env.local`:
 
 ```bash
 npm --prefix admin-frontend install
@@ -102,7 +90,7 @@ PYTHONPATH=src uv run python -m rag.cli "câu hỏi"
 
 ## 2. Docker Compose
 
-Một `Dockerfile` nhiều giai đoạn đóng gói cả API lẫn giao diện Streamlit, chạy bằng user không phải root. Chat widget React **không** nằm trong Compose. Model bge-m3 (khoảng 2,3 GB) được tải lần đầu vào volume `hf_cache`.
+`Dockerfile` ở thư mục gốc đóng gói backend, chạy bằng user không phải root. Chat widget và RAG Ops Console có `Dockerfile` riêng trong `frontend/` và `admin-frontend/`, phục vụ bằng nginx. Model bge-m3 (khoảng 2,3 GB) được tải lần đầu vào volume `hf_cache`.
 
 Điền `.env` như ở README và sinh `dataset_processed/chunks.jsonl` (bước 1 của mục 3) trước, rồi chạy:
 
@@ -111,15 +99,15 @@ docker compose up -d --build
 docker compose --profile tools run --rm ingest
 docker compose restart api
 docker compose exec api python -m rag.create_admin --username admin
-docker compose --profile admin up -d admin-ui
 docker compose --profile admin up -d --build admin-console
 ```
 
-- `up` chạy `db`, `migrate` (áp migration rồi thoát), `api` và `ui`.
+- `up` chạy `db`, `migrate` (áp migration rồi thoát), `api` và `widget`.
 - `ingest` nạp embedding thật, chỉ cần chạy một lần. API giữ chỉ mục BM25 trong RAM nên phải khởi động lại sau khi nạp.
-- `api` chỉ được đánh dấu healthy khi đã nạp xong bge-m3, lần đầu có thể mất vài phút. `ui` và `admin-ui` chờ `api`.
+- `api` chỉ được đánh dấu healthy khi đã nạp xong bge-m3, lần đầu có thể mất vài phút. `widget` và `admin-console` chờ `api`.
+- `widget` là bản build của chat widget, trang demo ở `http://127.0.0.1:8080/demo.html`. Trình duyệt gọi thẳng API ở `http://127.0.0.1:${API_PORT:-8000}`; địa chỉ này ghi cứng lúc build, đổi bằng `WIDGET_API_BASE_URL` rồi build lại. Đổi `WIDGET_PORT` thì phải thêm địa chỉ mới vào `CORS_ORIGINS`.
 - `admin-console` là RAG Ops Console bản build, ở `http://127.0.0.1:8503` (đổi bằng `ADMIN_CONSOLE_PORT`). nginx chuyển tiếp `/api` và `/health` tới `api`, nên rate limit theo IP và cột IP trong Audit Log thấy địa chỉ của nginx.
-- Trong mạng Compose, `api` gọi DB qua tên `db`, giao diện gọi API qua `http://api:8000`; các giá trị này ghi đè `.env`.
+- Trong mạng Compose, `api` gọi DB qua tên `db`, `admin-console` gọi API qua `http://api:8000`; các giá trị này ghi đè `.env`.
 
 ## 3. Tái tạo dữ liệu và số đo
 
@@ -201,8 +189,9 @@ Khi số văn bản tăng nhiều, nên chuyển dữ liệu sang object storage
 | Job | Nội dung |
 |---|---|
 | `lint-and-test` | Ruff, sinh `chunks.jsonl`, nạp PostgreSQL, `rag.db_check`, test không cần DB, rồi test cần DB. Job lỗi nếu số test DB khác con số khóa trong `ci.yml` (hiện là 91) hoặc có test bị bỏ qua |
+| `frontend` | `npm ci`, test và build chat widget |
 | `admin-frontend` | `npm ci`, test và build RAG Ops Console |
-| `docker-build` | Build image để chắc chắn `Dockerfile` còn dùng được, không push |
+| `docker-build` | Build image backend để chắc chắn `Dockerfile` còn dùng được, không push |
 
 **Vector giả trong CI.** Để không phải tải bge-m3 và tính embedding trên CPU ở mỗi lần chạy, `scripts/ci_seed_db.py` nạp 531 chunk bằng vector sinh từ hash của nội dung. CI vì vậy kiểm tra schema, truy vấn pgvector, bộ lọc hiệu lực, BM25 và API, nhưng không kiểm tra chất lượng ngữ nghĩa. Không chạy script này trên DB thật, vì nó ghi đè vector.
 
