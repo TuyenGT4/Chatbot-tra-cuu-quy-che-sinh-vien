@@ -290,6 +290,7 @@ def test_build_llm_client_passes_first_token_timeout_from_settings(monkeypatch):
     from rag.generation.llm_client import build_llm_client
 
     monkeypatch.setenv("GEMINI_API_KEY", "[MOCK]")
+    monkeypatch.setenv("LLM_PROVIDER_CHAIN", "")  # .env trên máy có thể đang bật chuỗi riêng
     monkeypatch.setenv("LLM_FALLBACK_PROVIDER", "openai_compat")
     monkeypatch.setenv("FALLBACK_API_KEY", "[MOCK]")
     monkeypatch.setenv("LLM_FIRST_TOKEN_TIMEOUT_S", "12.5")

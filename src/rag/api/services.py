@@ -180,7 +180,9 @@ def build_services() -> Services:
         PgIngestionRepository(pool), model.view(Priority.EDIT), model.view(Priority.INGESTION), index.prepare,
         lambda: get_settings().chunks_path, s.ingest_batch_size, playground.reset)
     llm = build_llm_client(s)
-    logger.info("API sẵn sàng: %d chunk trong chỉ mục BM25, LLM %s", len(retriever.bm25_index), llm.provider_names)
+    # Logger của uvicorn: logger "rag" không có handler ở mức INFO nên dòng này sẽ không hiện trong logs/api.log
+    logging.getLogger("uvicorn.error").info("API sẵn sàng: %d chunk trong chỉ mục BM25, LLM %s",
+                                            len(retriever.bm25_index), " -> ".join(llm.provider_names))
     return Services(
         pipeline=RAGPipeline(retriever, llm, threshold=s.similarity_threshold,
                              system_prompt=lambda: prompts.text("system_prompt")),

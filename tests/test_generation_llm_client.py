@@ -9,6 +9,7 @@ import sys
 import httpx
 import pytest
 from google.genai import errors as genai_errors
+from pydantic import ValidationError
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -159,7 +160,8 @@ def test_openai_stream_parses_sse_until_done():
     assert list(p.stream("s", "u")) == ["[MOCK] ", "xong"]
 
 
-@pytest.mark.parametrize("status,retryable", [(429, True), (503, True), (502, True), (400, False), (401, False)])
+@pytest.mark.parametrize("status,retryable", [(429, True), (503, True), (502, True), (402, True), (403, True),
+                                              (408, True), (400, False), (401, False)])
 @pytest.mark.parametrize("mode", ["generate", "stream"])
 def test_openai_http_errors(status, retryable, mode):
     p = openai_provider(lambda req: httpx.Response(status, text="[MOCK] lỗi"))
@@ -277,7 +279,8 @@ def test_fallback_requires_provider():
 
 _ENV_KEYS = (
     "GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_FALLBACK_MODEL", "LLM_FALLBACK_PROVIDER",
-    "FALLBACK_API_KEY", "FALLBACK_MODEL", "FALLBACK_BASE_URL", "LLM_TIMEOUT_S",
+    "FALLBACK_API_KEY", "FALLBACK_MODEL", "FALLBACK_BASE_URL", "LLM_TIMEOUT_S", "LLM_PROVIDER_CHAIN",
+    "LLM_FIRST_TOKEN_TIMEOUT_S",
 )
 
 
@@ -335,3 +338,123 @@ def test_non_retryable_after_retryable_keeps_earlier_errors(mode):
     with pytest.raises(lc.AllProvidersFailedError) as ei:
         client.generate("s", "u") if mode == "generate" else list(client.stream("s", "u"))
     assert ei.value.errors == ("a 429", "b 404")
+
+
+# ---------------- Chuỗi provider tự khai báo (LLM_PROVIDER_CHAIN) ----------------
+
+CHAIN = "openai_compat:mock/a, openai_compat:mock/b:free, gemini:gemini-mock"
+CHAIN_NAMES = ("openai_compat:mock/a", "openai_compat:mock/b:free", "gemini:gemini-mock")
+
+
+def chain_client(env, statuses, gemini_error=None):
+    """Chuỗi 3 tầng dựng từ cấu hình; HTTP và client Gemini đều là giả. `statuses`: model -> mã HTTP trả về."""
+    env.setenv("LLM_PROVIDER_CHAIN", CHAIN)
+    env.setenv("FALLBACK_API_KEY", "test-key")
+    client = lc.build_llm_client(Settings(_env_file=None))
+    called = []
+
+    def handler(req):
+        body = json.loads(req.content)
+        called.append(body["model"])
+        status = statuses.get(body["model"], 200)
+        if status != 200:
+            return httpx.Response(status, text="[MOCK] lỗi")
+        if body["stream"]:
+            piece = json.dumps({"choices": [{"delta": {"content": body["model"]}}]})
+            return httpx.Response(200, text=f"data: {piece}\n\ndata: [DONE]\n")
+        return httpx.Response(200, json={"choices": [{"message": {"content": body["model"]}}]})
+
+    for p in client.providers[:2]:
+        p._http = httpx.Client(transport=httpx.MockTransport(handler))
+    client.providers[2]._client = _Client(text="[MOCK] gemini", pieces=("[MOCK] gemini",), error=gemini_error)
+    return client, called
+
+
+def ask(client, mode):
+    if mode == "generate":
+        res = client.generate("s", "u")
+        return res.text, res.provider, len(res.fallback_errors)
+    s = client.stream("s", "u")
+    return "".join(s), s.provider, len(s.fallback_errors)
+
+
+def test_chain_builds_three_tiers_with_distinct_names(env):
+    env.setenv("LLM_FIRST_TOKEN_TIMEOUT_S", "15")
+    client, _ = chain_client(env, {})
+    assert client.provider_names == CHAIN_NAMES
+    assert [p.first_token_timeout_s for p in client.providers[:2]] == [15.0, 15.0]
+    assert client.providers[2].thinking_level == "minimal"
+
+
+@pytest.mark.parametrize("mode", ["generate", "stream"])
+@pytest.mark.parametrize("statuses,text,tier,called", [
+    ({}, "mock/a", 0, ["mock/a"]),
+    ({"mock/a": 503}, "mock/b:free", 1, ["mock/a", "mock/b:free"]),
+    ({"mock/a": 503, "mock/b:free": 429}, "[MOCK] gemini", 2, ["mock/a", "mock/b:free"]),
+    ({"mock/a": 402, "mock/b:free": 402}, "[MOCK] gemini", 2, ["mock/a", "mock/b:free"]),  # OpenRouter hết credit
+])
+def test_chain_falls_through_tiers(env, mode, statuses, text, tier, called):
+    client, seen = chain_client(env, statuses)
+    assert ask(client, mode) == (text, CHAIN_NAMES[tier], tier)
+    assert seen == called
+
+
+@pytest.mark.parametrize("mode", ["generate", "stream"])
+def test_chain_all_tiers_failed(env, mode):
+    client, _ = chain_client(env, {"mock/a": 402, "mock/b:free": 502}, gemini_error=api_error(429))
+    with pytest.raises(lc.AllProvidersFailedError) as ei:
+        ask(client, mode)
+    assert len(ei.value.errors) == 3 and "test-key" not in str(ei.value)
+
+
+def test_chain_overrides_legacy_variables(env):
+    env.setenv("LLM_PROVIDER_CHAIN", "gemini:gemini-mock")
+    env.setenv("LLM_FALLBACK_PROVIDER", "gemini")
+    assert lc.build_llm_client(Settings(_env_file=None)).provider_names == ("gemini:gemini-mock",)
+
+
+def test_chain_skips_tiers_without_key(env):
+    env.setenv("LLM_PROVIDER_CHAIN", CHAIN)
+    assert lc.build_llm_client(Settings(_env_file=None)).provider_names == ("gemini:gemini-mock",)
+    env.setenv("GEMINI_API_KEY", "")
+    with pytest.raises(ValueError):
+        lc.build_llm_client(Settings(_env_file=None))
+
+
+@pytest.mark.parametrize("bad", ["openrouter:mock/a", "mock/a", "gemini:", "gemini:a,,gemini:b", "gemini:a,gemini:a"])
+def test_chain_rejects_bad_format(env, bad):
+    env.setenv("LLM_PROVIDER_CHAIN", bad)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_chain_default_is_empty_and_first_token_timeout_unchanged(env):
+    s = Settings(_env_file=None)
+    assert (s.llm_provider_chain, s.llm_first_token_timeout_s) == ("", 30.0)
+
+
+# ---------------- Lỗi nằm trong phản hồi HTTP 200 (OpenRouter) ----------------
+
+ERROR_LINE = 'data: {"error":{"code":502,"message":"[MOCK]"},"choices":[{"delta":{"content":""},"finish_reason":"error"}]}'
+
+
+def test_openai_stream_error_event_before_text_is_retryable():
+    p = openai_provider(lambda req: httpx.Response(200, text=f": OPENROUTER PROCESSING\n\n{ERROR_LINE}\n"))
+    s = lc.FallbackLLMClient([p, FakeProvider("fake:b", pieces=["B"])]).stream("s", "u")
+    assert list(s) == ["B"] and s.provider == "fake:b"
+
+
+def test_openai_stream_error_event_after_text_is_raised():
+    text = 'data: {"choices":[{"delta":{"content":"A"}}]}\n' + ERROR_LINE + "\n"
+    p = openai_provider(lambda req: httpx.Response(200, text=text))
+    out = []
+    with pytest.raises(lc.RetryableLLMError, match="502"):
+        for piece in p.stream("s", "u"):
+            out.append(piece)
+    assert out == ["A"]
+
+
+def test_openai_generate_error_body_is_retryable():
+    p = openai_provider(lambda req: httpx.Response(200, json={"error": {"code": 502, "message": "[MOCK]"}}))
+    with pytest.raises(lc.RetryableLLMError, match="502"):
+        p.generate("s", "u")

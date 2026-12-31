@@ -7,8 +7,25 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LLM_PROVIDER_KINDS = ("gemini", "openai_compat")
+
+
+def parse_provider_chain(value: str) -> tuple[tuple[str, str], ...]:
+    """'openai_compat:hãng/model, gemini:model' → ((loại, model), ...); chỉ tách ở dấu ':' đầu vì model có thể chứa ':'."""
+    if not value.strip():
+        return ()
+    chain = []
+    for item in value.split(","):
+        kind, _, model = item.strip().partition(":")
+        if kind not in LLM_PROVIDER_KINDS or not model.strip():
+            raise ValueError(f"tầng {item.strip()!r} phải có dạng <loại>:<model>, loại là {' | '.join(LLM_PROVIDER_KINDS)}")
+        chain.append((kind, model.strip()))
+    if len(set(chain)) != len(chain):
+        raise ValueError("chuỗi provider có tầng bị lặp")
+    return tuple(chain)
 
 
 class Settings(BaseSettings):
@@ -34,11 +51,14 @@ class Settings(BaseSettings):
     llm_timeout_s: float = Field(20.0, gt=0, alias="LLM_TIMEOUT_S")
     # Hạn tổng chờ mẩu text đầu tiên khi stream qua endpoint chuẩn OpenAI (dòng giữ kết nối không gia hạn)
     llm_first_token_timeout_s: float = Field(30.0, gt=0, alias="LLM_FIRST_TOKEN_TIMEOUT_S")
+    # Thứ tự gọi LLM tự khai báo, ví dụ "openai_compat:hãng/model,gemini:model". Có giá trị thì thay cho GEMINI_MODEL,
+    # LLM_FALLBACK_PROVIDER, GEMINI_FALLBACK_MODEL và FALLBACK_MODEL; trống = Gemini chính + dự phòng như dưới đây.
+    llm_provider_chain: str = Field("", alias="LLM_PROVIDER_CHAIN")
     llm_fallback_provider: Literal["gemini", "openai_compat", "none"] = Field(
         "gemini", alias="LLM_FALLBACK_PROVIDER"
     )
     gemini_fallback_model: str = Field("gemini-3.6-flash", alias="GEMINI_FALLBACK_MODEL")
-    # Endpoint chuẩn OpenAI (OpenRouter); chỉ dùng khi LLM_FALLBACK_PROVIDER=openai_compat
+    # Endpoint chuẩn OpenAI (OpenRouter); dùng khi LLM_FALLBACK_PROVIDER=openai_compat hoặc chuỗi trên có openai_compat
     fallback_api_key: str = Field("", alias="FALLBACK_API_KEY")
     fallback_base_url: str = Field("https://openrouter.ai/api/v1", alias="FALLBACK_BASE_URL")
     fallback_model: str = Field("openrouter/free", alias="FALLBACK_MODEL")
@@ -82,6 +102,12 @@ class Settings(BaseSettings):
     redis_url: str = Field("", alias="REDIS_URL")
     ingest_batch_size: int = Field(4, ge=1, le=32, alias="INGEST_BATCH_SIZE")
     eval_reports_dir: str = Field("docs/eval", alias="EVAL_REPORTS_DIR")
+
+    @field_validator("llm_provider_chain")
+    @classmethod
+    def _check_provider_chain(cls, value: str) -> str:
+        parse_provider_chain(value)  # sai định dạng thì báo ngay lúc khởi động
+        return value
 
     @property
     def cors_origin_list(self) -> list[str]:

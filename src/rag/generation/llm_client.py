@@ -1,7 +1,9 @@
-"""Client LLM có dự phòng: Gemini (chính) → Gemini model khác hoặc endpoint chuẩn OpenAI (OpenRouter).
+"""Client LLM có dự phòng: Gemini (chính) → Gemini model khác hoặc endpoint chuẩn OpenAI (OpenRouter);
+thứ tự khác khai báo bằng LLM_PROVIDER_CHAIN.
 
 - Hỗ trợ non-streaming (`generate`) và streaming từng mẩu text (`stream`, dùng cho SSE ở GĐ4).
-- Chuyển sang provider kế tiếp khi gặp lỗi tạm thời: HTTP 429/500/502/503/504 hoặc timeout.
+- Chuyển sang provider kế tiếp khi gặp lỗi tạm thời: HTTP 429/500/502/503/504 hoặc timeout;
+  endpoint chuẩn OpenAI thêm 402/403 (OpenRouter hết credit, hết hạn mức khóa), 408 và lỗi báo trong phản hồi 200.
   Lỗi khác (400, 401, 404…) báo ngay, không thử provider khác (cấu hình sai thì nên lộ ra).
 - Streaming chỉ fallback được TRƯỚC khi mẩu text đầu tiên được phát; lỗi giữa chừng được ném ra.
 - Khóa API lấy từ Settings (.env); không bao giờ ghi khóa vào log hay thông báo lỗi.
@@ -17,9 +19,13 @@ from typing import Protocol
 
 import httpx
 
+from ..config import parse_provider_chain
+
 logger = logging.getLogger(__name__)
 
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
+# OpenRouter: 402 hết credit, 403 hết hạn mức của khóa, 408 quá giờ. Gọi lại vô ích nhưng tầng kế tiếp vẫn có thể trả lời.
+OPENAI_COMPAT_RETRYABLE_STATUS = RETRYABLE_STATUS | {402, 403, 408}
 DEFAULT_TIMEOUT_S = 20.0
 # Hạn TỔNG chờ mẩu text đầu tiên khi stream qua endpoint chuẩn OpenAI. Timeout của httpx chỉ đo khoảng trống giữa
 # hai lần nhận byte, nên server xếp hàng mà vẫn gửi dòng giữ kết nối (": OPENROUTER PROCESSING") có thể treo mãi.
@@ -201,13 +207,26 @@ class OpenAICompatProvider:
         if resp.status_code < 400:
             return
         msg = f"{self.name}: HTTP {resp.status_code}"
-        if resp.status_code in RETRYABLE_STATUS:
+        if resp.status_code in OPENAI_COMPAT_RETRYABLE_STATUS:
             raise RetryableLLMError(msg, status=resp.status_code)
         try:
             body = resp.read().decode("utf-8", "replace")[:_ERROR_BODY_MAX]
         except httpx.HTTPError:
             body = ""
         raise LLMError(f"{msg} {body}".strip())
+
+    def _raise_embedded_error(self, data: str) -> None:
+        """OpenRouter có thể trả HTTP 200 rồi mới báo lỗi trong JSON; bỏ qua thì câu trả lời rỗng bị hiểu là từ chối."""
+        if '"error"' not in data:
+            return
+        try:
+            error = json.loads(data).get("error")
+        except (ValueError, AttributeError):
+            return
+        if error:
+            code = error.get("code") if isinstance(error, dict) else None
+            raise RetryableLLMError(f"{self.name}: lỗi trong phản hồi {code or ''}".strip(),
+                                    status=code if isinstance(code, int) else None)
 
     def generate(self, system: str, user: str) -> str:
         try:
@@ -217,6 +236,7 @@ class OpenAICompatProvider:
         except httpx.HTTPError as exc:
             raise RetryableLLMError(f"{self.name}: lỗi kết nối {type(exc).__name__}") from exc
         self._check(resp)
+        self._raise_embedded_error(resp.text)
         try:
             return resp.json()["choices"][0]["message"]["content"] or ""
         except (ValueError, KeyError, IndexError, TypeError) as exc:
@@ -241,6 +261,8 @@ class OpenAICompatProvider:
                     text = _parse_sse_line(line)
                     if text is None:
                         break
+                    if not text:
+                        self._raise_embedded_error(line.strip().removeprefix("data:"))
                     if text:
                         got_first = True
                         yield text
@@ -354,8 +376,27 @@ class FallbackLLMClient:
         raise AllProvidersFailedError(holder.fallback_errors)
 
 
+def _build_chain(settings, chain: Sequence[tuple[str, str]]) -> FallbackLLMClient:
+    """Chuỗi theo LLM_PROVIDER_CHAIN; tầng thiếu khóa API bị bỏ qua kèm cảnh báo."""
+    providers: list[LLMProvider] = []
+    for kind, model in chain:
+        key, key_name = ((settings.gemini_api_key, "GEMINI_API_KEY") if kind == "gemini"
+                         else (settings.fallback_api_key, "FALLBACK_API_KEY"))
+        if not key:
+            logger.warning("LLM_PROVIDER_CHAIN: thiếu %s, bỏ qua tầng %s:%s", key_name, kind, model)
+        elif kind == "gemini":
+            providers.append(GeminiProvider(key, model, settings.gemini_thinking_level, settings.llm_timeout_s))
+        else:
+            providers.append(OpenAICompatProvider(key, settings.fallback_base_url, model, settings.llm_timeout_s,
+                                                  first_token_timeout_s=settings.llm_first_token_timeout_s))
+    return FallbackLLMClient(providers)
+
+
 def build_llm_client(settings) -> FallbackLLMClient:
-    """Dựng client theo .env: Gemini chính + dự phòng theo LLM_FALLBACK_PROVIDER."""
+    """Dựng client theo .env: LLM_PROVIDER_CHAIN nếu có, không thì Gemini chính + dự phòng theo LLM_FALLBACK_PROVIDER."""
+    chain = parse_provider_chain(settings.llm_provider_chain)
+    if chain:
+        return _build_chain(settings, chain)
     providers: list[LLMProvider] = [
         GeminiProvider(
             settings.gemini_api_key, settings.gemini_model, settings.gemini_thinking_level, settings.llm_timeout_s
