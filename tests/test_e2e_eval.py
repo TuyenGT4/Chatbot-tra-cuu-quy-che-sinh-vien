@@ -287,7 +287,8 @@ def test_main_refuses_to_overwrite_existing_checkpoint_without_resume(tmp_path):
     golden = tmp_path / "g.json"
     golden.write_text(json.dumps({"items": ITEMS}), encoding="utf-8")
     with pytest.raises(SystemExit, match="resume"):
-        run.main(["--golden", str(golden), "--checkpoint", str(ckpt), "--split", "test"])
+        run.main(["--golden", str(golden), "--checkpoint", str(ckpt), "--split", "test",
+                  "--out", str(tmp_path / "out.md")])
 
 
 def test_main_report_only_writes_report_from_checkpoint(tmp_path, records):
@@ -301,3 +302,67 @@ def test_main_report_only_writes_report_from_checkpoint(tmp_path, records):
     code = run.main(["--report-only", "--golden", str(golden), "--checkpoint", str(ckpt), "--chunks", str(chunks),
                      "--out", str(out)])
     assert code == 0 and "## 6." in out.read_text(encoding="utf-8")
+
+
+# ---------------- model chính theo LLM_PROVIDER_CHAIN ----------------
+
+CHAIN = "openai_compat:mock/a, gemini:mock-b"
+
+
+def settings(monkeypatch, chain, compat_key="test-key"):
+    from rag.config import Settings
+
+    for key, value in {"GEMINI_API_KEY": "test-key", "FALLBACK_API_KEY": compat_key, "GEMINI_MODEL": "model-chinh",
+                       "LLM_FALLBACK_PROVIDER": "none", "LLM_PROVIDER_CHAIN": chain}.items():
+        monkeypatch.setenv(key, value)
+    return Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("chain,primary,label", [
+    ("", PRIMARY, "model-chinh"), (CHAIN, "openai_compat:mock/a", "openai_compat:mock/a")])
+def test_report_meta_and_strict_primary_follow_configured_chain(monkeypatch, records, chain, primary, label):
+    from rag.generation.llm_client import build_llm_client
+
+    s = settings(monkeypatch, chain)
+    meta = run.report_meta(s)
+    assert (meta["primary_provider"], meta["primary"]) == (primary, label)
+    llm = run.primary_only(build_llm_client(s), meta["primary_provider"])
+    assert llm.provider_names == (primary,)
+    text = run.render_report(records, ITEMS, CHUNKS, {**meta, "checkpoint": "eval/rieng.jsonl"})
+    assert f"Model chính: `{label}`" in text and "`eval/rieng.jsonl`" in text and f"do `{primary}` trả lời" in text
+    assert ("`LLM_PROVIDER_CHAIN`" in text) is bool(chain)
+
+
+def test_strict_primary_stops_when_first_tier_was_skipped(monkeypatch):
+    from rag.generation.llm_client import build_llm_client
+
+    s = settings(monkeypatch, CHAIN, compat_key="")
+    with pytest.raises(SystemExit, match="mock-b"):
+        run.primary_only(build_llm_client(s), run.report_meta(s)["primary_provider"])
+
+
+@pytest.mark.parametrize("code", ["402", "403", "429"])
+def test_out_of_credit_stops_batch(code):
+    assert run.hit_quota(result("error", warnings=[f"openai_compat:mock/a: HTTP {code}"]))
+
+
+@pytest.mark.parametrize("option", ["--checkpoint", "--out"])
+def test_main_never_touches_default_files_of_another_model(tmp_path, monkeypatch, option):
+    from rag.config import get_settings
+
+    ckpt, out = tmp_path / "v2.jsonl", tmp_path / "v2.md"
+    ckpt.write_text(json.dumps({"id": "q01", "status": "answered", "provider": PRIMARY}) + "\n", encoding="utf-8")
+    out.write_text("- Model chính: `model-chinh`", encoding="utf-8")
+    before = (ckpt.read_bytes(), out.read_bytes())
+    monkeypatch.setattr(run, "CHECKPOINT", str(ckpt))
+    monkeypatch.setattr(run, "REPORT", str(out))
+    settings(monkeypatch, CHAIN)
+    get_settings.cache_clear()
+    other = {"--checkpoint": ["--checkpoint", str(ckpt), "--out", str(tmp_path / "x.md")],
+             "--out": ["--checkpoint", str(tmp_path / "x.jsonl"), "--out", str(out)]}[option]
+    try:
+        with pytest.raises(SystemExit, match=option):
+            run.main(["--fresh", *other])
+    finally:
+        get_settings.cache_clear()
+    assert (ckpt.read_bytes(), out.read_bytes()) == before

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from eval.metrics import percentile
+from eval.provider_chain import configured_chain, keep_other_model_results
 
 SET = "eval/multiturn_set.json"
 CHECKPOINT = "eval/results_multiturn.jsonl"
@@ -424,7 +425,7 @@ def _timing(r: dict, key: str) -> float | None:
     return (r.get("timings_ms") or {}).get(key)
 
 
-GROUP_PRIMARY, GROUP_FALLBACK, GROUP_UNKNOWN = "Gemini (model chính)", "model dự phòng", "không rõ / lỗi"
+GROUP_PRIMARY, GROUP_FALLBACK, GROUP_UNKNOWN = "model chính", "model dự phòng", "không rõ / lỗi"
 
 
 def _group(provider: str | None, primary: str | None) -> str | None:
@@ -439,7 +440,7 @@ def _group(provider: str | None, primary: str | None) -> str | None:
 
 
 def turn_group(r: dict, primary: str | None) -> str:
-    """Nhóm cả lượt: chỉ "Gemini (model chính)" khi MỌI bước có gọi LLM đều do model chính phục vụ."""
+    """Nhóm cả lượt: chỉ "model chính" khi MỌI bước có gọi LLM đều do model chính phục vụ."""
     groups = {g for g in (_group(r.get("rewrite_provider"), primary),
                           _group(r.get("generate_provider", r.get("provider")), primary)) if g}
     if GROUP_FALLBACK in groups:
@@ -450,7 +451,7 @@ def turn_group(r: dict, primary: str | None) -> str:
 
 
 def latency_table(active: dict[str, list[dict]], primary: str | None = None) -> list[tuple[str, str, dict[str, Any]]]:
-    """Các dòng (chỉ số, nhóm provider, thống kê): tách số đo của model dự phòng khỏi số đo của Gemini."""
+    """Các dòng (chỉ số, nhóm provider, thống kê): tách số đo của model dự phòng khỏi số đo của model chính."""
     rows = [r for seq in active.values() for r in seq]
     t2 = [r for r in rows if r["turn"] > 1]
 
@@ -564,7 +565,7 @@ def _baseline_lines(baseline: list[dict] | None, active: dict[str, list[dict]]) 
     return lines + ["", f"Câu gốc không viết lại: vừa trúng chunk kỳ vọng vừa qua Lớp 1 ở {_pct(usable, n)} lượt.", ""]
 
 
-def _fallback_lines(fallback: dict | None) -> list[str]:
+def _fallback_lines(fallback: dict | None, chain: Sequence[str]) -> list[str]:
     lines = ["- **Test giả lập trên API** (`tests/test_api_fallback.py`, chạy trong pytest, không tốn quota): "
              "TestClient + FallbackLLMClient với provider chính giả báo 429/timeout; SSE vẫn đủ "
              "`meta → delta → sources → done`, `provider` là provider dự phòng, không có sự kiện `error`."]
@@ -572,6 +573,8 @@ def _fallback_lines(fallback: dict | None) -> list[str]:
         return lines + ["- Test gọi thật model dự phòng: chưa chạy `--check-fallback`.", ""]
     status = "ĐẠT" if fallback.get("ok") else "KHÔNG ĐẠT"
     err = f"; lỗi: {fallback['error']}" if fallback.get("error") else ""
+    if list(fallback.get("configured_chain", [])) != list(chain):
+        err += "; **đo với chuỗi khác chuỗi đang cấu hình, không phản ánh dự phòng hiện tại**"
     return lines + [
         f"- **Test gọi thật** model dự phòng (`--check-fallback`, {fallback.get('ts', '')}): **{status}**; chuỗi "
         f"cấu hình {', '.join(fallback.get('configured_chain', []))}; generate → `{fallback.get('generate_provider')}`, "
@@ -614,7 +617,7 @@ def render_report(chains: Sequence[dict], records: Sequence[dict], meta: dict, b
              "TTFT đo từ lúc pipeline bắt đầu truy xuất tới mẩu text đầu tiên của LLM; rewrite chạy TRƯỚC đó, nên độ "
              "trễ tới chữ đầu tiên người dùng thấy ở lượt 2 ≈ rewrite + TTFT. TTFT chỉ tính lượt có gọi LLM trả lời.", "",
              "## 4. Đối chứng không viết lại (chỉ truy xuất, không gọi LLM)", "", *_baseline_lines(baseline, active),
-             "## 5. Nhánh fallback", "", *_fallback_lines(fallback),
+             "## 5. Nhánh fallback", "", *_fallback_lines(fallback, meta["chain"]),
              "## Phụ lục: câu trả lời đầy đủ", ""]
     for chain_id, seq in active.items():
         for r in seq:
@@ -627,13 +630,11 @@ def render_report(chains: Sequence[dict], records: Sequence[dict], meta: dict, b
 
 def settings_meta(settings, api: str) -> dict[str, Any]:
     s = settings
-    chain = [f"gemini:{s.gemini_model}"]
-    if s.llm_fallback_provider == "gemini" and s.gemini_fallback_model != s.gemini_model:
-        chain.append(f"gemini:{s.gemini_fallback_model}")
-    elif s.llm_fallback_provider == "openai_compat" and s.fallback_api_key:
-        chain.append(f"openai_compat:{s.fallback_model}")
+    chain = configured_chain(s)
     kind = s.llm_fallback_provider
-    if kind == "openai_compat":
+    if getattr(s, "llm_provider_chain", "").strip():
+        env = "`LLM_PROVIDER_CHAIN` → " + (", ".join(f"`{n}`" for n in chain[1:]) or "không có model dự phòng")
+    elif kind == "openai_compat":
         env = (f"`LLM_FALLBACK_PROVIDER=openai_compat` → `openai_compat:{s.fallback_model}`"
                + ("" if s.fallback_api_key else " (THIẾU `FALLBACK_API_KEY`, dự phòng bị bỏ qua)")
                + f"; KHÔNG phải `gemini:{s.gemini_fallback_model}` (`GEMINI_FALLBACK_MODEL` chỉ dùng khi "
@@ -642,7 +643,7 @@ def settings_meta(settings, api: str) -> dict[str, Any]:
         env = f"`LLM_FALLBACK_PROVIDER=gemini` → `gemini:{s.gemini_fallback_model}`"
     else:
         env = f"`LLM_FALLBACK_PROVIDER={kind}` (không có model dự phòng)"
-    return {"api": api, "primary": f"gemini:{s.gemini_model}", "chain": chain, "fallback_env": env}
+    return {"api": api, "primary": chain[0], "chain": chain, "fallback_env": env}
 
 
 def _read_json(path: str) -> Any:
@@ -688,8 +689,8 @@ def _run_api(args: argparse.Namespace, chains: Sequence[dict], ckpt: Path, meta:
 def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Đánh giá hội thoại đa lượt qua /api/chat")
     ap.add_argument("--set", default=SET)
-    ap.add_argument("--checkpoint", default=CHECKPOINT)
-    ap.add_argument("--out", default=REPORT)
+    ap.add_argument("--checkpoint", "--results", default=CHECKPOINT, help="File JSONL kết quả từng lượt")
+    ap.add_argument("--out", default=REPORT, help="File báo cáo Markdown")
     ap.add_argument("--api", default=os.environ.get("API_BASE_URL", API))
     ap.add_argument("--delay-s", type=float, default=6.5, help="Nghỉ (giây) sau mỗi lượt (slowapi 10 request/phút)")
     ap.add_argument("--api-log", help="File log stdout/stderr của uvicorn, để suy provider của bước rewrite")
@@ -711,6 +712,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     chains = load_chains(args.set)
     selected = [c for c in chains if not args.chains or c["id"] in set(args.chains)]
     meta = settings_meta(settings, args.api)
+    keep_other_model_results(args.checkpoint, CHECKPOINT, f'"provider": "{meta["primary"]}"', "--checkpoint")
+    keep_other_model_results(args.out, REPORT, f"Model chính: `{meta['primary']}`", "--out")
     exit_code = 0
     if args.check_fallback:
         res = check_fallback(settings)

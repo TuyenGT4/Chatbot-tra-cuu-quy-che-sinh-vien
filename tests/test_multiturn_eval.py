@@ -308,6 +308,35 @@ def test_settings_meta_lists_fallback_chain(kind, chain):
         assert "openai_compat:f" in meta["fallback_env"] and "KHÔNG phải `gemini:b`" in meta["fallback_env"]
 
 
+def test_settings_meta_uses_provider_chain_over_legacy_variables():
+    s = SimpleNamespace(gemini_model="a", gemini_fallback_model="b", llm_fallback_provider="gemini",
+                        fallback_api_key="k", fallback_model="f",
+                        llm_provider_chain="openai_compat:mock/x,openai_compat:mock/y,gemini:z")
+    meta = mt.settings_meta(s, "http://x")
+    assert meta["primary"] == "openai_compat:mock/x"
+    assert meta["chain"] == ["openai_compat:mock/x", "openai_compat:mock/y", "gemini:z"]
+    assert "LLM_PROVIDER_CHAIN" in meta["fallback_env"] and "LLM_FALLBACK_PROVIDER" not in meta["fallback_env"]
+    fb = {"ok": True, "configured_chain": ["gemini:a", "openai_compat:f"]}
+    report = mt.render_report(CHAINS, [], meta, None, fb)
+    assert "Model chính: `openai_compat:mock/x`" in report and "đo với chuỗi khác" in report
+
+
+def test_main_refuses_default_report_of_another_model(tmp_path, monkeypatch):
+    from rag.config import get_settings
+
+    out = tmp_path / "chinh-thuc.md"
+    out.write_text("- Model chính: `gemini:model-cu`", encoding="utf-8")
+    monkeypatch.setattr(mt, "REPORT", str(out))
+    monkeypatch.setenv("LLM_PROVIDER_CHAIN", "openai_compat:mock/x")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(SystemExit, match="--out"):
+            mt.main(["--report-only", "--checkpoint", str(tmp_path / "r.jsonl"), "--out", str(out)])
+    finally:
+        get_settings.cache_clear()
+    assert out.read_text(encoding="utf-8") == "- Model chính: `gemini:model-cu`"
+
+
 def _transport(responses):
     import httpx
 

@@ -5,7 +5,10 @@ Chạy theo lô để vừa hạn mức 20 request/ngày/model của Gemini mi�
     PYTHONPATH=src:. uv run python -m eval.run_e2e_eval --split dev --limit 15 --strict-primary --resume
     PYTHONPATH=src:. uv run python -m eval.run_e2e_eval --report-only      # chỉ dựng lại báo cáo từ checkpoint
 
---strict-primary: chỉ gọi model chính (không sang dự phòng); gặp 429 thì dừng gọn, giữ nguyên các câu đã chạy,
+Model chính là tầng đầu của LLM_PROVIDER_CHAIN, hoặc GEMINI_MODEL khi biến đó trống. Đo model khác bản v2 thì ghi ra file
+riêng bằng --checkpoint và --out; script từ chối ghi đè kết quả mặc định của model khác.
+
+--strict-primary: chỉ gọi model chính (không sang dự phòng); gặp 429 hoặc hết credit (402/403) thì dừng gọn, giữ nguyên các câu đã chạy,
 câu đang chạy không được ghi (lần --resume sau sẽ chạy lại). Câu bị Lớp 1 chặn không tốn request LLM.
 Báo cáo: docs/eval/eval_e2e_v2.md (6 nhóm chỉ số); dữ liệu thô: eval/results_e2e_v2.jsonl.
 """
@@ -15,19 +18,21 @@ import argparse
 import json
 import os
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from eval import e2e_metrics as em
+from eval.provider_chain import configured_chain, keep_other_model_results
 
 GOLDEN = "eval/golden_set_v2.json"
 CHECKPOINT = "eval/results_e2e_v2.jsonl"
 REPORT = "docs/eval/eval_e2e_v2.md"
 CHUNKS = "dataset_processed/chunks.jsonl"
 EXIT_QUOTA = 3
-QUOTA_MARKER = "429"
+QUOTA_MARKERS = ("429", "HTTP 402", "HTTP 403")  # 402/403: OpenRouter hết credit hoặc hết hạn mức của khóa
 
 
 # ---------------------------- chạy & checkpoint ----------------------------
@@ -59,7 +64,8 @@ def make_record(item: dict, result: dict[str, Any]) -> dict[str, Any]:
 
 
 def hit_quota(result: dict[str, Any]) -> bool:
-    return result["status"] == em.ERROR and any(QUOTA_MARKER in w for w in result.get("warnings") or ())
+    return result["status"] == em.ERROR and any(
+        marker in w for w in result.get("warnings") or () for marker in QUOTA_MARKERS)
 
 
 def run_batch(ask: Callable[[str], dict[str, Any]], pending: Iterable[dict], checkpoint: str | Path,
@@ -71,7 +77,7 @@ def run_batch(ask: Callable[[str], dict[str, Any]], pending: Iterable[dict], che
         result = ask(item["question"])
         if hit_quota(result):
             summary.update(quota_stop=True, stopped_at=item["id"])
-            log(f"[{item['id']}] 429: dừng gọn, không ghi câu này; các câu đã chạy được giữ nguyên")
+            log(f"[{item['id']}] hết hạn mức hoặc credit (429/402/403): dừng gọn, không ghi câu này; các câu đã chạy được giữ nguyên")
             break
         if result["status"] == em.ERROR:
             summary["errors"].append(item["id"])  # lỗi khác 429: không ghi để lần --resume sau chạy lại
@@ -101,11 +107,21 @@ def pipeline_asker(pipeline) -> Callable[[str], dict[str, Any]]:
     return ask
 
 
+def primary_only(llm, expected: str):
+    """Client chỉ còn tầng đầu; dừng nếu tầng đó không phải model chính đã cấu hình (ví dụ bị bỏ qua vì thiếu khóa)."""
+    from rag.generation.llm_client import FallbackLLMClient
+
+    actual = llm.provider_names[0]
+    if actual != expected:
+        raise SystemExit(f"--strict-primary: tầng đầu là {actual}, khác model chính đã cấu hình {expected} (thiếu khóa API?)")
+    return FallbackLLMClient(llm.providers[:1])
+
+
 def build_eval_pipeline(strict_primary: bool):
     from rag.config import get_settings
     from rag.db import get_pool
     from rag.embedder import BgeM3Embedder
-    from rag.generation.llm_client import FallbackLLMClient, GeminiProvider, build_llm_client
+    from rag.generation.llm_client import build_llm_client
     from rag.generation.pipeline import RAGPipeline
     from rag.retrieval.retriever import HybridRetriever
 
@@ -113,11 +129,9 @@ def build_eval_pipeline(strict_primary: bool):
     retriever = HybridRetriever(get_pool(), BgeM3Embedder(s.embedding_model, s.embedding_dim, s.embedding_batch_size),
                                 top_k=s.retrieval_top_k)
     retriever.retrieve("khởi động", top_k=1)  # nạp bge-m3 + dựng BM25 một lần, loại cold-start khỏi số đo
+    llm = build_llm_client(s)
     if strict_primary:
-        llm = FallbackLLMClient([GeminiProvider(s.gemini_api_key, s.gemini_model, s.gemini_thinking_level,
-                                                s.llm_timeout_s)])
-    else:
-        llm = build_llm_client(s)
+        llm = primary_only(llm, configured_chain(s)[0])
     return RAGPipeline(retriever, llm, threshold=s.similarity_threshold)
 
 
@@ -257,6 +271,25 @@ def _appendix(records, items, chunks) -> list[str]:
     return lines + [""]
 
 
+def _chain_lines(records: Sequence[dict], meta: dict) -> list[str]:
+    if not meta.get("chain"):
+        return []
+    used = Counter(r["provider"] for r in records if r.get("provider"))
+    return [f"- Chuỗi provider cấu hình ({meta['chain_source']}): {' → '.join(f'`{n}`' for n in meta['chain'])}",
+            f"- Model thực sự được gọi: {', '.join(f'`{n}` ({k} câu)' for n, k in used.most_common()) or 'chưa có'}"]
+
+
+def report_meta(settings) -> dict[str, Any]:
+    """Model chính, chuỗi provider và tham số ghi vào đầu báo cáo."""
+    chain = configured_chain(settings)
+    custom = bool(settings.llm_provider_chain.strip())
+    is_gemini = chain[0].startswith("gemini:")
+    return {"primary": chain[0] if custom else settings.gemini_model, "primary_provider": chain[0], "chain": chain,
+            "chain_source": "`LLM_PROVIDER_CHAIN`" if custom else "`GEMINI_MODEL` + `LLM_FALLBACK_PROVIDER`",
+            "thinking": settings.gemini_thinking_level if is_gemini else "không gửi, theo mặc định của endpoint",
+            "threshold": settings.similarity_threshold, "top_k": settings.retrieval_top_k}
+
+
 def render_report(records: Sequence[dict], items_list: Sequence[dict], chunks: dict[str, dict], meta: dict) -> str:
     items = {it["id"]: it for it in items_list}
     cov = em.coverage(records, items_list)
@@ -271,7 +304,8 @@ def render_report(records: Sequence[dict], items_list: Sequence[dict], chunks: d
              f"- Model chính: `{meta['primary']}` (thinking `{meta['thinking']}`); ngưỡng Lớp 1 = {meta['threshold']:.2f}; "
              f"top-k = {meta['top_k']}",
              f"- Golden set: `eval/golden_set_v2.json` ({len(items_list)} câu, đã duyệt 50/50); dữ liệu thô "
-             "`eval/results_e2e_v2.jsonl`",
+             f"`{meta.get('checkpoint', CHECKPOINT)}`",
+             *_chain_lines(records, meta),
              "- Câu `q040` (`known_gap`) tách khỏi các số đo chính, báo riêng ở mục 4",
              *([f"- Có {n_err} bản ghi lỗi LLM trong checkpoint (không tính vào số đo)"] if n_err else []), ""]
     for section in (_section_answer_rates(records), _section_out_scope(records),
@@ -288,12 +322,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Đánh giá toàn trình GĐ6")
     ap.add_argument("--golden", default=GOLDEN)
     ap.add_argument("--chunks", default=CHUNKS)
-    ap.add_argument("--checkpoint", default=CHECKPOINT)
-    ap.add_argument("--out", default=REPORT)
+    ap.add_argument("--checkpoint", "--results", default=CHECKPOINT, help="File JSONL kết quả từng câu")
+    ap.add_argument("--out", default=REPORT, help="File báo cáo Markdown")
     ap.add_argument("--split", choices=("test", "dev", "all"), default="all")
     ap.add_argument("--limit", type=int, default=None, help="Chạy tối đa N câu chưa có kết quả")
     ap.add_argument("--pause", type=float, default=12.0, help="Nghỉ (giây) sau mỗi câu có gọi LLM, tránh 429 theo phút")
-    ap.add_argument("--strict-primary", action="store_true", help="Chỉ gọi model chính; gặp 429 thì dừng gọn")
+    ap.add_argument("--strict-primary", action="store_true", help="Chỉ gọi model chính; hết hạn mức hoặc credit thì dừng gọn")
     grp = ap.add_mutually_exclusive_group()
     grp.add_argument("--resume", action="store_true", help="Bỏ qua các câu đã có trong checkpoint")
     grp.add_argument("--fresh", action="store_true", help="Xóa checkpoint cũ rồi chạy lại từ đầu")
@@ -305,8 +339,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     items = load_items(args.golden)
     ckpt = Path(args.checkpoint)
     s = get_settings()
-    meta = {"primary": s.gemini_model, "primary_provider": f"gemini:{s.gemini_model}",
-            "thinking": s.gemini_thinking_level, "threshold": s.similarity_threshold, "top_k": s.retrieval_top_k}
+    meta = {**report_meta(s), "checkpoint": args.checkpoint}
+    keep_other_model_results(ckpt, CHECKPOINT, f'"provider": "{meta["primary_provider"]}"', "--checkpoint")
+    keep_other_model_results(args.out, REPORT, f"Model chính: `{meta['primary']}`", "--out")
     exit_code = 0
     if not args.report_only:
         if args.fresh and ckpt.exists():
@@ -325,7 +360,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 summary = run_batch(pipeline_asker(pipeline), pending, ckpt, args.pause)
             finally:
                 close_pool()
-            print(f"Xong {summary['done']} câu; lỗi khác 429: {summary['errors']}; dừng do 429: {summary['quota_stop']}")
+            print(f"Xong {summary['done']} câu; lỗi khác 429: {summary['errors']}; dừng do hết hạn mức/credit: {summary['quota_stop']}")
             exit_code = EXIT_QUOTA if summary["quota_stop"] else 0
     records = em.load_records(ckpt)
     report = render_report(records, items, em.load_chunk_index(args.chunks), meta)
