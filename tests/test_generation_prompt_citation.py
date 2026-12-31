@@ -221,6 +221,43 @@ def test_chunk_key_falls_back_to_parsing_citation_when_metadata_missing():
     assert rep.checks[0].valid
 
 
+# ---------------- trích dẫn trong ngoặc tròn ----------------
+
+
+def test_parenthesized_citation_is_verified_like_brackets():
+    chunk = mock_chunk(article="Phụ lục II", chunk_id="p2")
+    answer = (f"* **[MOCK] nhóm A:**\n  1. Đơn đề nghị (mẫu 1, Phụ lục III).\n  *({MOCK_SO_HIEU} - Phụ lục II)*\n"
+              f"* **[MOCK] nhóm B:**\n  *({MOCK_SO_HIEU} – Phụ lục II)*")
+    rep = cit.verify_citations(answer, [chunk])
+    assert [s.chunk_id for s in rep.sources] == ["p2"] and not rep.has_invalid
+    assert rep.checks[0].raw == f"{MOCK_SO_HIEU} - Phụ lục II" and rep.checks[0].exact
+
+
+@pytest.mark.parametrize("prose", [
+    "(thang điểm 4)", "(nếu có)", "(mẫu 1, Phụ lục III)", "(Khoản 2)", "(theo khoản 6 Điều 5 Quy định này)",
+    f"({MOCK_SO_HIEU})", f"(Quyết định số {MOCK_SO_HIEU} ngày 01 tháng 01)", f"({MOCK_SO_HIEU}, áp dụng từ năm học A)",
+    f"(ban hành kèm theo {MOCK_SO_HIEU}, xem Điều 3)",
+])
+def test_parenthesized_prose_is_not_a_citation(prose):
+    assert cit.extract_citations(f"[MOCK] nội dung {prose} tiếp theo.") == []
+
+
+@pytest.mark.parametrize("cited", [
+    f"{MOCK_SO_HIEU} - Điều 99", f"{MOCK_SO_HIEU_2} - Điều 1", f"{MOCK_SO_HIEU} - Điều 1, Khoản 9",
+    f"{MOCK_SO_HIEU} - Phụ lục 3"])
+def test_wrong_parenthesized_citation_is_flagged(cited):
+    rep = cit.verify_citations(f"[MOCK] ý ({cited}).", [mock_chunk(article="Điều 1", khoan="Khoản 1-3")])
+    assert rep.invalid == (cited,) and rep.sources == ()
+
+
+def test_mixed_bracket_and_parenthesis_citations_keep_order_without_double_count():
+    answer = (f"a ({MOCK_SO_HIEU} - Điều 2) b [{MOCK_SO_HIEU} - Điều 1 (sửa đổi)] c ([{MOCK_SO_HIEU} - Điều 3]) "
+              f"d ({MOCK_SO_HIEU} - Điều 4; {MOCK_SO_HIEU} - Điều 5, {MOCK_SO_HIEU_2} - Phụ lục 1)")
+    assert cit.extract_citations(answer) == [
+        f"{MOCK_SO_HIEU} - Điều 2", f"{MOCK_SO_HIEU} - Điều 1 (sửa đổi)", f"{MOCK_SO_HIEU} - Điều 3",
+        f"{MOCK_SO_HIEU} - Điều 4", f"{MOCK_SO_HIEU} - Điều 5", f"{MOCK_SO_HIEU_2} - Phụ lục 1"]
+
+
 def test_make_excerpt_truncates():
     assert cit.make_excerpt("[hdr]\n" + "a " * 400, limit=20).endswith("…")
     assert cit.make_excerpt("ngắn") == "ngắn"

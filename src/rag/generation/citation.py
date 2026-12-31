@@ -1,4 +1,4 @@
-"""Hậu kiểm trích dẫn: tách mọi [..] trong câu trả lời, đối chiếu với citation của các chunk đã đưa vào ngữ cảnh.
+"""Hậu kiểm trích dẫn: tách trích dẫn [..] và (..) trong câu trả lời, đối chiếu với citation của các chunk đã đưa vào ngữ cảnh.
 
 Quy tắc khớp (một trích dẫn hợp lệ nếu khớp ít nhất một chunk trong ngữ cảnh):
 - cùng số hiệu văn bản (so sánh sau chuẩn hóa: "1030/QĐ-ĐHĐL", "1030 / qđ - đhđl" là một);
@@ -8,6 +8,8 @@ Quy tắc khớp (một trích dẫn hợp lệ nếu khớp ít nhất một ch
 - trích dẫn có số Khoản lớn hơn MAX_KHOAN (ví dụ "Khoản 1-1000000") luôn không hợp lệ: LLM bịa ra, dù khoảng đó
   về hình thức có giao với chunk.
 Ngoặc vuông không chứa số hiệu và không nhắc Điều/Khoản/Phụ lục/Mẫu (ví dụ "[KHÔNG RÕ]") bị bỏ qua.
+Prompt yêu cầu ngoặc vuông nhưng LLM đôi khi viết ngoặc tròn. Ngoặc tròn chỉ là trích dẫn khi mở đầu bằng số hiệu và ngay
+sau đó là Điều/Khoản/Phụ lục/...; "(nếu có)", "(mẫu 1, Phụ lục III)", "(Quyết định số ... ngày ...)" là văn xuôi, bỏ qua.
 """
 from __future__ import annotations
 
@@ -24,8 +26,12 @@ MAX_KHOAN = 100  # Khoản lớn nhất trong kho hiện là 17
 
 KhoanRanges = tuple[tuple[int, int], ...]  # các khoảng [đầu, cuối], gồm cả hai đầu
 
-_BRACKET_RE = re.compile(r"\[([^\[\]\n]{2,300})\]")
+# Một biểu thức chung, quét từ trái sang: ngoặc tròn nằm trong [..] thuộc về trích dẫn ngoặc vuông, không tách riêng
+_BRACKET_RE = re.compile(r"\[([^\[\]\n]{2,300})\]|\(([^()\[\]\n]{2,300})\)")
 _SO_HIEU_RE = re.compile(r"(\d+)\s*/\s*([^\W\d_]+)\s*-\s*([^\W\d_]+)", re.UNICODE)
+_PAREN_CITATION_RE = re.compile(  # áp dụng trên chuỗi đã _norm
+    _SO_HIEU_RE.pattern + r"\s*[-,:]?\s*(?:điều|khoản|phụ lục|mẫu|mục|chương|phần)\b")
+_PAREN_SPLIT_RE = re.compile(r"\s*;\s*|\s*,\s*(?=" + _SO_HIEU_RE.pattern.replace("(", "(?:") + ")")
 _DIEU_RE = re.compile(r"điều\s+(\d+)")
 _KHOAN_RE = re.compile(r"khoản\s+(\d+(?:\s*(?:-|–|,|và)\s*\d+)*)")
 _DIEM_RE = re.compile(r",?\s*điểm\s+[a-zđ](?:\s*(?:,|và)\s*[a-zđ])*\b")
@@ -95,10 +101,18 @@ def parse_citation(raw: str) -> CitationRef:
     return CitationRef(raw=text, so_hieu=so_hieu, section=section_key(rest), khoan=parse_khoan(rest))
 
 
+def _paren_citations(content: str) -> list[str]:
+    segments = (seg.strip() for seg in _PAREN_SPLIT_RE.split(content))
+    return [seg for seg in segments if _PAREN_CITATION_RE.match(_norm(seg))]
+
+
 def extract_citations(answer: str) -> list[str]:
     """Các trích dẫn trong câu trả lời (theo thứ tự, bỏ trùng); tách '[A; B]' thành A, B."""
     seen: dict[str, None] = {}
     for m in _BRACKET_RE.finditer(answer or ""):
+        if m.group(2) is not None:
+            seen.update(dict.fromkeys(_paren_citations(m.group(2))))
+            continue
         for seg in re.split(r"\s*;\s*", m.group(1)):
             seg = seg.strip()
             if not seg:

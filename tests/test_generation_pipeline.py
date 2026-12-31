@@ -190,3 +190,11 @@ def test_non_retryable_llm_error_hides_details_from_user():
     r = make([mock_chunk()], FakeProvider(error=LLMError("[MOCK] 400 body bí mật")))[0].answer("[MOCK] q")
     assert r.status is AnswerStatus.ERROR
     assert "bí mật" not in " ".join(r.warnings)
+
+
+def test_parenthesized_citation_is_answered_and_wrong_one_is_unverified():
+    chunk = mock_chunk(article="Phụ lục II", chunk_id="p2")
+    ok = make([chunk], FakeProvider(text=f"[MOCK] hồ sơ (nếu có)\n*({MOCK_SO_HIEU} - Phụ lục II)*"))[0].answer("[MOCK] q")
+    assert ok.status is AnswerStatus.ANSWERED and ok.warnings == () and [s.chunk_id for s in ok.sources] == ["p2"]
+    bad = make([chunk], FakeProvider(text=f"[MOCK] hồ sơ ({MOCK_SO_HIEU} - Phụ lục 9)"))[0].answer("[MOCK] q")
+    assert bad.status is AnswerStatus.UNVERIFIED and bad.sources == () and "Phụ lục 9" in bad.warnings[0]
